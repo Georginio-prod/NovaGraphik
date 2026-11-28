@@ -11,6 +11,7 @@
 //
 // Railway/nixpacks: install Chromium via nix and set PUPPETEER_EXECUTABLE_PATH
 // + PUPPETEER_SKIP_DOWNLOAD=true (see nixpacks.toml).
+// Vercel: uses @sparticuz/chromium (see resolveBrowserLaunchOptions).
 import { createServer } from 'node:http'
 import { readFileSync, existsSync, mkdirSync, writeFileSync, statSync } from 'node:fs'
 import { dirname, resolve, extname, join } from 'node:path'
@@ -75,10 +76,27 @@ function collectRoutes() {
   return [...routes]
 }
 
-// Locate a Chromium executable. On Railway/nixpacks we install `chromium` via
-// nix and skip puppeteer's own download, so resolve it from PATH; locally,
-// returning undefined lets puppeteer use its bundled browser.
-function findChromium() {
+const DEFAULT_LAUNCH_ARGS = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+
+// Pick the browser to prerender with:
+//   1. PUPPETEER_EXECUTABLE_PATH or a Chromium on PATH (Railway installs one via nix);
+//   2. on Vercel, @sparticuz/chromium: the build image lacks the shared libraries
+//      (libnspr4, libnss3…) that puppeteer's own Chrome needs, and this build bundles
+//      them. Keep its major version equal to the Chrome version puppeteer targets;
+//   3. otherwise puppeteer's bundled browser (local development).
+async function resolveBrowserLaunchOptions() {
+  const systemChromium = findSystemChromium()
+  if (systemChromium) return { headless: true, executablePath: systemChromium, args: DEFAULT_LAUNCH_ARGS }
+  if (process.env.VERCEL) return resolveVercelChromium()
+  return { headless: true, args: DEFAULT_LAUNCH_ARGS }
+}
+
+async function resolveVercelChromium() {
+  const { default: chromium } = await import('@sparticuz/chromium')
+  return { headless: 'shell', executablePath: await chromium.executablePath(), args: chromium.args }
+}
+
+function findSystemChromium() {
   if (process.env.PUPPETEER_EXECUTABLE_PATH) return process.env.PUPPETEER_EXECUTABLE_PATH
   const candidates = ['chromium', 'chromium-browser', 'google-chrome-stable', 'google-chrome']
   for (const bin of candidates) {
@@ -113,11 +131,7 @@ async function main() {
   const routes = collectRoutes()
   console.log(`[prerender] ${routes.length} routes (server on :${port})`)
 
-  const browser = await puppeteer.launch({
-    headless: true,
-    executablePath: findChromium(),
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-  })
+  const browser = await puppeteer.launch(await resolveBrowserLaunchOptions())
 
   let ok = 0
   for (const route of routes) {
