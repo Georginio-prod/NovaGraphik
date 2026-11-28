@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import posthog from 'posthog-js'
 import { api } from '@/lib/api'
 import { createOrder } from '@/composables/useOrders'
+import { track } from '@/lib/analytics'
 import { promoUrl } from '@/lib/site'
 import type { Promotion, PromoCode } from '@/lib/api'
 import NContainer from '@/components/base/NContainer.vue'
@@ -110,12 +110,7 @@ async function submit() {
       },
       promo.value.merchant_email || '',
     )
-    if (posthog.__loaded) {
-      posthog.capture('promotion_order_submitted', {
-        promotion_id: promo.value.id,
-        has_promo_code: Boolean(selectedCode.value),
-      })
-    }
+    track('promotion_order_submitted', { promotion_slug: promo.value.slug, has_promo_code: Boolean(selectedCode.value) })
     sent.value = true
   } catch {
     sendError.value = "L'envoi a échoué. Réessayez dans un instant."

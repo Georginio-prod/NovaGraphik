@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue'
 import type { Session, User } from '@supabase/supabase-js'
-import posthog from 'posthog-js'
 import { supabase } from '@/lib/supabase'
+import { identifyUser, resetIdentity } from '@/lib/analytics'
 
 // Module-level singleton state, kept in sync with the Supabase session.
 const session = ref<Session | null>(null)
@@ -9,39 +9,26 @@ const user = ref<User | null>(null)
 const ready = ref(false)
 
 let initPromise: Promise<void> | null = null
-let posthogIdentityEnabled = false
 
-function identifyUser(authenticatedUser: User) {
-  const personProperties = authenticatedUser.email
-    ? { email: authenticatedUser.email }
-    : undefined
-
-  posthog.identify(authenticatedUser.id, personProperties)
+function applySession(nextSession: Session | null) {
+  const previousUser = user.value
+  session.value = nextSession
+  user.value = nextSession?.user ?? null
+  syncAnalyticsIdentity(previousUser, user.value)
 }
 
-function setAuthSession(nextSession: Session | null) {
-  const previousUserId = user.value?.id
-  const nextUser = nextSession?.user ?? null
-
-  session.value = nextSession
-  user.value = nextUser
-
-  if (!posthogIdentityEnabled || previousUserId === nextUser?.id) return
-
-  if (previousUserId) posthog.reset()
-  if (nextUser) identifyUser(nextUser)
+// Token refreshes re-emit the same user: only a sign-in, sign-out or account
+// switch changes who the analytics events belong to.
+function syncAnalyticsIdentity(previousUser: User | null, nextUser: User | null) {
+  if (previousUser?.id === nextUser?.id) return
+  if (previousUser) resetIdentity()
+  if (nextUser) identifyUser(nextUser.id, nextUser.email)
 }
 
 async function init() {
   const { data } = await supabase.auth.getSession()
-  setAuthSession(data.session)
+  applySession(data.session)
   ready.value = true
-}
-
-// Called after the browser SDK has been initialized in main.ts.
-export function enablePosthogIdentity() {
-  posthogIdentityEnabled = true
-  if (user.value) identifyUser(user.value)
 }
 
 function startInit() {
@@ -49,9 +36,9 @@ function startInit() {
   initPromise = init().catch(() => {
     ready.value = true
   })
-  // React to subsequent auth changes (login, logout, token refresh).
+  // React to subsequent auth changes (login, logout, token refresh)
   supabase.auth.onAuthStateChange((_event, nextSession) => {
-    setAuthSession(nextSession)
+    applySession(nextSession)
     ready.value = true
   })
   return initPromise
@@ -68,13 +55,13 @@ export function useAuth() {
   async function login(email: string, password: string): Promise<User> {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw new Error(error.message)
-    setAuthSession(data.session)
+    applySession(data.session)
     return data.user
   }
 
   async function logout(): Promise<void> {
     await supabase.auth.signOut()
-    setAuthSession(null)
+    applySession(null)
   }
 
   // Awaitable across navigation guards — resolves once Supabase has loaded the session.

@@ -20,7 +20,8 @@ NovaGraphik/
 │   └── schema.sql          # tables + RLS + bucket Storage (à exécuter 1x)
 ├── scripts/
 │   └── migrate-to-supabase.mjs   # migration one-shot des anciennes données
-├── nixpacks.toml           # déploiement Railway (front statique)
+├── vercel.json             # déploiement Vercel (production)
+├── nixpacks.toml           # déploiement Railway (ancien hébergement)
 ├── .mcp.json               # MCP Supabase (accès assisté au projet)
 ├── MIGRATION.md            # guide de migration depuis l'ancien backend
 └── package.json            # workspace unique: app
@@ -50,7 +51,41 @@ npm run dev                    # front sur http://localhost:5173
 Règles d'accès (RLS, identiques à l'ancien `requireAdmin`) : lecture publique
 du contenu visible, écriture réservée aux utilisateurs Supabase connectés.
 
-## Déploiement Railway (un seul service statique)
+## Déploiement Vercel (production)
+
+Projet Vercel `novagraphik`, relié au dépôt GitHub : un push sur `develop` déploie
+en production, les autres branches en preview. Tout le build est décrit dans
+`vercel.json` :
+
+- install `npm ci`, build `npm run build`, sortie `app/dist` ;
+- fallback SPA : les routes non pré-rendues (`/admin`…) retombent sur `index.html`,
+  les pages pré-rendues sont servies telles quelles ;
+- cache immuable d'un an sur `/assets/*` (fichiers hashés par Vite).
+
+Le Chrome de Puppeteer ne démarre pas sur l'image de build Vercel (bibliothèques
+système absentes). `scripts/prerender.mjs` y utilise donc `@sparticuz/chromium`, dont
+la version majeure doit rester celle du Chrome visé par `puppeteer`.
+
+**Variables** (Settings → Environment Variables) :
+
+| Clé | Valeur |
+|---|---|
+| `VITE_SUPABASE_URL` | `https://<ref>.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | (anon key) |
+| `VITE_SUPABASE_BUCKET` | `media` |
+| `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` | token et hôte PostHog (statistiques) |
+
+Elles servent au build, sitemap et pré-rendu compris. Cocher aussi **Preview** pour
+que les previews affichent le contenu.
+
+**Domaine** (DNS chez Hostinger, le reste de la zone, dont les e-mails, ne change pas) :
+
+| Nom | Type | Valeur |
+|---|---|---|
+| `@` | A | `216.198.79.1` et `64.29.17.1` |
+| `www` | CNAME | `ae260c17095f70c3.vercel-dns-017.com.` (redirigé vers l'apex) |
+
+## Déploiement Railway (ancien hébergement, un seul service statique)
 
 1. **New Project → Deploy from GitHub** → repo, branche voulue.
 2. **Settings → General** : Root Directory = racine du repo (utilise

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import posthog from 'posthog-js'
 import { useViewport } from '@/composables/useViewport'
+import { useContacts } from '@/composables/useContacts'
 import { useSettings } from '@/composables/useSettings'
+import { track } from '@/lib/analytics'
 import { supabase } from '@/lib/supabase'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -31,16 +32,12 @@ async function subscribe() {
     subState.value = 'error'
     return
   }
-  if (posthog.__loaded) posthog.capture('newsletter_subscribed')
+  track('newsletter_subscribed', { already_subscribed: Boolean(error) })
   subState.value = 'done'
   subEmail.value = ''
 }
 
-const contacts = computed<[string, string][]>(() => [
-  ['mail', get('contact_email', 'contact@novagraphikvisu.com')],
-  ['phone', get('contact_phone', '+228 97 99 63 46')],
-  ['map-pin', get('contact_location', 'Lomé, Togo')],
-])
+const { contacts } = useContacts()
 const socials = computed<[string, string, string][]>(() =>
   (
     [
@@ -84,14 +81,17 @@ const copyright = computed(
         </div>
         <div>
           <div class="font-glyphic text-[11px] font-semibold tracking-[0.18em] uppercase text-nova-lime mb-4">Contacts</div>
-          <a
-            v-for="[icon, label] in contacts"
-            :key="label"
-            class="flex items-start gap-2 text-[13.5px] mb-[11px] cursor-pointer text-fg-on-dark-2 transition-colors duration-nova hover:text-white"
+          <component
+            :is="contact.href ? 'a' : 'div'"
+            v-for="contact in contacts"
+            :key="contact.label"
+            :href="contact.href"
+            class="flex items-start gap-2 text-[13.5px] mb-[11px] text-fg-on-dark-2 no-underline"
+            :class="{ 'cursor-pointer transition-colors duration-nova hover:text-white': contact.href }"
           >
-            <NIcon :name="icon" :size="15" color="#0cf25d" class="shrink-0 mt-0.5" />
-            <span class="min-w-0 break-words">{{ label }}</span>
-          </a>
+            <NIcon :name="contact.icon" :size="15" color="#0cf25d" class="shrink-0 mt-0.5" />
+            <span class="min-w-0 break-words">{{ contact.value }}</span>
+          </component>
         </div>
         <div>
           <div class="font-glyphic text-[11px] font-semibold tracking-[0.18em] uppercase text-nova-lime mb-4">Réseaux sociaux</div>

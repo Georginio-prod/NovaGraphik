@@ -48,6 +48,7 @@ export function useOrders() {
     loading.value = false
   }
 
+  // Resolves to whether the new status was saved.
   async function setStatus(id: number, status: string): Promise<boolean> {
     const it = items.value.find((o) => o.id === id)
     if (it) it.status = status

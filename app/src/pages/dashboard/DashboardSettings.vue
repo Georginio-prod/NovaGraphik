@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import posthog from 'posthog-js'
 import { api } from '@/lib/api'
+import { track } from '@/lib/analytics'
 import { useSettings } from '@/composables/useSettings'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
@@ -49,11 +49,7 @@ async function save() {
   try {
     await api.put('/admin/settings', { settings: form.value })
     await reloadPublic(true)
-    if (posthog.__loaded) {
-      posthog.capture('admin_settings_saved', {
-        setting_count: Object.keys(form.value).length,
-      })
-    }
+    track('admin_settings_saved')
     flash.value = 'Réglages enregistrés'
     setTimeout(() => (flash.value = ''), 2400)
   } catch {
