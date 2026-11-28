@@ -39,9 +39,12 @@
   --color-nova-slate: #6b7d83;
   --color-nova-mist: #aeb9bc;
   --color-nova-cloud: #e6ecec;
-  --color-nova-fog: #f1f5f4;
-  --color-nova-paper: #f8faf9;
+  --color-nova-fog: #e6edeb;
+  --color-nova-paper: #eef3f1;
+  --color-nova-card: #f8faf9;
   --color-nova-surface: #ffffff;
+  --color-nova-line-dark: #1d4a5c;
+  --color-nova-teal-soft: #6fbfae;
 
   --color-fg-1: #0c1a1f;
   --color-fg-2: #41555c;
@@ -71,6 +74,7 @@
   html.dark {
     --color-nova-paper: #0a1519;
     --color-nova-fog: #0f1e24;
+    --color-nova-card: #10222a;
     --color-nova-surface: #152a32;
     --color-nova-cloud: #1e3339;
     --color-nova-mist: #6b7d83;
@@ -108,6 +112,24 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Wide Archivo (variable width axis) — the display voice of the "boussole"
+   direction: headlines are set extra-bold and expanded instead of serif. */
+@utility font-wide {
+  font-stretch: 125%;
+}
+
+/* Page transitions (View Transitions API, wired in main.ts): a short
+   cross-fade by default; elements sharing a view-transition-name (a portfolio
+   cover and the project page cover) morph into each other. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-nova);
 }
 
 /* Scroll reveals and entrance animations are now driven by GSAP

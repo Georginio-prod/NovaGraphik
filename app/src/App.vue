@@ -4,6 +4,8 @@ import { useRoute, RouterView } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import NavBar from '@/components/layout/NavBar.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
+import MobileDock from '@/components/layout/MobileDock.vue'
+import { useViewport } from '@/composables/useViewport'
 import ThemeToggle from '@/components/base/ThemeToggle.vue'
 import CursorGlow from '@/components/base/CursorGlow.vue'
 import RouteProgress from '@/components/base/RouteProgress.vue'
@@ -14,6 +16,10 @@ import { organizationJsonLd } from '@/lib/seo'
 
 const route = useRoute()
 const bare = computed(() => route.meta.bare === true)
+
+// The estimator has its own sticky summary, so the dock would only repeat it.
+const { isMobile } = useViewport()
+const showDock = computed(() => isMobile.value && !bare.value && route.name !== 'estimate' && !route.path.startsWith('/admin'))
 
 // Keep document class in sync when theme changes (also used by NavBar toggle).
 useTheme()
@@ -62,7 +68,8 @@ useHead({
       <ThemeToggle />
     </div>
     <RouterView />
-    <SiteFooter v-if="!bare" />
+    <SiteFooter v-if="!bare" :class="showDock && 'pb-[76px]'" />
+    <MobileDock v-if="showDock" />
     <CursorGlow />
   </UApp>
 </template>

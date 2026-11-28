@@ -16,6 +16,7 @@ const FIELDS: [string, string, string][] = [
   ['tagline', 'Slogan', "L'essence du raffinement"],
   ['contact_email', 'E-mail de contact', 'contact@…'],
   ['contact_phone', 'Téléphone', '+228 …'],
+  ['contact_whatsapp', 'Numéro WhatsApp (si différent du téléphone)', '+228 …'],
   ['contact_location', 'Localisation', 'Lomé, Togo'],
   ['social_instagram', 'Lien Instagram', 'https://instagram.com/…'],
   ['social_facebook', 'Lien Facebook', 'https://facebook.com/…'],

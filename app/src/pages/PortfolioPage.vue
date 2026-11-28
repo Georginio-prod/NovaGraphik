@@ -3,10 +3,10 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { usePortfolio } from '@/composables/usePortfolio'
 import NContainer from '@/components/base/NContainer.vue'
-import NEyebrow from '@/components/base/NEyebrow.vue'
 import NPill from '@/components/base/NPill.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
-import NIcon from '@/components/base/NIcon.vue'
+import NCropFrame from '@/components/base/NCropFrame.vue'
+import { coverTransitionName } from '@/lib/portfolio'
 import NSkeleton from '@/components/base/NSkeleton.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
@@ -65,28 +65,23 @@ const filtered = computed(() => (cat.value === 'Tout' ? items.value : items.valu
           </div>
         </div>
 
-        <div v-else-if="filtered.length" class="grid gap-[22px] grid-cols-1 tab:grid-cols-2 desk:grid-cols-3">
+        <div v-else-if="filtered.length" class="grid gap-x-14 gap-y-16 grid-cols-1 tab:grid-cols-2 desk:grid-cols-3 px-7 tab:px-0">
           <RouterLink
             v-for="(it, i) in filtered"
             :key="it.id"
             :to="`/portfolio/${it.slug}`"
             v-reveal="(i % 3) * 70"
-            class="group rounded-lg overflow-hidden cursor-pointer shadow-nova-sm transition-all duration-nova ease-nova bg-nova-surface border border-line hover:shadow-nova-lg hover:-translate-y-1 no-underline block"
+            class="group flex flex-col gap-8 no-underline"
           >
-            <div class="relative overflow-hidden">
-              <NPlaceholder :idx="i" :height="230" radius="rounded-none" :src="it.cover_image || undefined" />
-              <div
-                class="absolute inset-0 bg-[rgba(2,44,61,0.55)] grid place-items-center opacity-0 transition-opacity duration-nova group-hover:opacity-100"
-              >
-                <span class="inline-flex items-center gap-2 text-white font-glyphic text-xs tracking-[0.18em] uppercase">
-                  Voir le projet <NIcon name="arrow-up-right" :size="16" color="#0cf25d" />
-                </span>
+            <NCropFrame>
+              <div :style="{ viewTransitionName: coverTransitionName(it.slug) }">
+                <NPlaceholder :idx="i" :height="260" radius="rounded-none" :src="it.cover_image || undefined" />
               </div>
-            </div>
-            <div class="px-[18px] py-4">
-              <NEyebrow class="text-[10px]">{{ it.category }}</NEyebrow>
-              <h3 class="font-display text-[21px] font-semibold mt-1.5 mb-0 text-fg-1">{{ it.title }}</h3>
-            </div>
+            </NCropFrame>
+            <span class="flex flex-col gap-0.5">
+              <span class="font-semibold text-[16px] text-fg-1 group-hover:text-nova-teal transition-colors duration-nova">{{ it.title }}</span>
+              <span class="font-display italic text-[19px] text-fg-2">{{ it.client || it.category }}</span>
+            </span>
           </RouterLink>
         </div>
         <p v-else class="text-fg-3">Aucune réalisation pour le moment.</p>

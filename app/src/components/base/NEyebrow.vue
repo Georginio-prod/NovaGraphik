@@ -4,8 +4,8 @@ withDefaults(defineProps<{ onDark?: boolean }>(), { onDark: false })
 
 <template>
   <div
-    class="font-glyphic text-xs font-semibold tracking-[0.22em] uppercase"
-    :class="onDark ? 'text-nova-lime' : 'text-nova-teal'"
+    class="font-sans text-[15px] font-semibold"
+    :class="onDark ? 'text-nova-teal-soft' : 'text-nova-teal dark:text-nova-teal-soft'"
   >
     <slot />
   </div>

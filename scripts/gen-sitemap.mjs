@@ -17,7 +17,7 @@ const SITE_URL = 'https://novagraphikvisu.com'
 const OUT = resolve(root, 'app/public/sitemap.xml')
 
 // Static public routes (path → change frequency hint).
-const STATIC = ['/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire', '/site-web-vtc']
+const STATIC = ['/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire', '/estimer', '/site-web-vtc']
 
 // Dynamic routes: Supabase table → URL prefix. RLS already restricts anon reads
 // to visible rows, and we also filter visible=eq.1 for safety.

@@ -14,7 +14,7 @@ import {
   Lightbulb, Megaphone, Film, Video, Smartphone, ShoppingBag, TrendingUp,
   Compass, Target, Gem, Crown, Brush, ShieldCheck, Pencil, Wand2,
   Maximize, Square, RectangleHorizontal, RectangleVertical, File as FileIcon,
-  Download, RefreshCw, Inbox, Calendar, Copy,
+  Download, RefreshCw, Inbox, Calendar, Copy, MessageCircle, Calculator,
 } from '@lucide/vue'
 import { Instagram, Facebook, Youtube, Tiktok } from './socialIcons'
 
@@ -95,6 +95,8 @@ export const ICONS: Record<string, Component> = {
   'inbox': Inbox,
   'calendar': Calendar,
   'copy': Copy,
+  'message-circle': MessageCircle,
+  'calculator': Calculator,
 }
 
 export type IconName = keyof typeof ICONS

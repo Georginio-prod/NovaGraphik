@@ -71,19 +71,19 @@ function goM(path: string) {
         />
       </RouterLink>
 
-      <nav v-if="!compact" class="flex gap-[26px]">
+      <nav v-if="!compact" class="flex gap-[24px]">
         <RouterLink
           v-for="item in NAV_ITEMS"
           :key="item.path"
           :to="item.path"
-          class="font-sans text-[11.5px] font-medium tracking-[0.12em] uppercase cursor-pointer text-fg-2 no-underline pb-1 border-b-2 border-transparent transition-[color,border-color] duration-nova hover:text-nova-navy"
-          :class="isActive(item.path) && '!text-nova-navy !border-nova-lime'"
+          class="font-sans text-[15px] font-medium cursor-pointer text-fg-2 no-underline pb-1 border-b-2 border-transparent transition-[color,border-color] duration-nova hover:text-fg-1"
+          :class="isActive(item.path) && '!text-fg-1 !border-nova-lime'"
         >{{ item.label }}</RouterLink>
       </nav>
 
       <div v-if="!compact" class="flex gap-3 items-center">
         <ThemeToggle />
-        <NButton variant="accent" size="sm" to="/contact">Demander un devis</NButton>
+        <NButton variant="accent" size="sm" to="/estimer">Estimer mon projet</NButton>
       </div>
 
       <button
@@ -101,13 +101,13 @@ function goM(path: string) {
         v-for="item in NAV_ITEMS"
         :key="item.path"
         :to="item.path"
-        class="font-sans text-[13px] font-semibold tracking-widest uppercase cursor-pointer py-3 px-1 text-fg-2 no-underline border-b border-line"
+        class="font-sans text-[16px] font-semibold cursor-pointer py-3 px-1 text-fg-2 no-underline border-b border-line"
         :class="isActive(item.path) && '!text-nova-navy'"
         @click="goM(item.path)"
       >{{ item.label }}</RouterLink>
       <div class="flex gap-2.5 mt-3.5 items-center">
         <ThemeToggle class="!w-11 !h-11 shrink-0" />
-        <NButton variant="accent" block to="/contact" @click="open = false">Demander un devis</NButton>
+        <NButton variant="accent" block to="/estimer" @click="open = false">Estimer mon projet</NButton>
       </div>
     </div>
   </header>
