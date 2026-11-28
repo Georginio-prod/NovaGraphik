@@ -7,7 +7,7 @@
 ![Nuxt UI](https://img.shields.io/badge/Nuxt_UI-4-00DC82?logo=nuxt.js&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Storage%20%2B%20Auth-3FCF8E?logo=supabase&logoColor=white)
 ![GSAP](https://img.shields.io/badge/GSAP-3-88CE02?logo=greensock&logoColor=white)
-![Railway](https://img.shields.io/badge/Hébergement-Railway-0B0D0E?logo=railway&logoColor=white)
+![Vercel](https://img.shields.io/badge/Hébergement-Vercel-000000?logo=vercel&logoColor=white)
 
 🔗 **Site en production** : <https://novagraphikvisu.com/>
 📦 **Code source** : <https://github.com/Georginio-prod/NovaGraphik>
@@ -60,6 +60,7 @@ Navigateur ──► Vue 3 SPA (pré-rendue) ──► Supabase
 ```
 NovaGraphik/
 ├── package.json              # Workspace npm (un seul paquet : app)
+├── vercel.json               # Build Vercel : commandes, fallback SPA, cache des assets
 ├── nixpacks.toml             # Build Railway : Node 22 + Chromium (pré-rendu)
 ├── DEPLOY.md · MIGRATION.md · EMAIL_SETUP.md
 ├── supabase/
@@ -114,10 +115,12 @@ Première mise en place de Supabase : exécuter `supabase/schema.sql` dans le SQ
 
 ## 🌐 Déploiement
 
-Hébergé sur **Railway** en un seul service statique (`nixpacks.toml`) avec le domaine
-`novagraphikvisu.com`. Les seules variables nécessaires sont les trois `VITE_SUPABASE_*`.
-Le pré-rendu utilise le Chromium fourni par Nix ; s'il est indisponible, le build livre
-la SPA sans échouer. Détails : [DEPLOY.md](DEPLOY.md), e-mail de devis : [EMAIL_SETUP.md](EMAIL_SETUP.md).
+Hébergé sur **Vercel** (projet `novagraphik` relié au dépôt GitHub : chaque push sur
+`develop` part en production, les autres branches en preview) avec le domaine
+`novagraphikvisu.com`, dont le DNS est géré chez Hostinger. Variables : les trois
+`VITE_SUPABASE_*`, plus `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` pour les statistiques.
+Sur Vercel, le pré-rendu utilise `@sparticuz/chromium` ; s'il échoue, le build livre la
+SPA sans échouer. Détails : [DEPLOY.md](DEPLOY.md), e-mail de devis : [EMAIL_SETUP.md](EMAIL_SETUP.md).
 
 ## 🎓 Ce que ce projet démontre
 
