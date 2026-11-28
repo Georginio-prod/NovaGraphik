@@ -8,14 +8,14 @@
 //   supabase functions deploy notify-order --project-ref <ref> --no-verify-jwt
 //   # RESEND_API_KEY is already set for send-quote; reused here.
 
+import { type Email, NOVA_INBOX, SITE_HOST, sendEmail } from '../_shared/email.ts'
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 const LOGO = 'https://iksyoxumzctnwxeziiad.supabase.co/storage/v1/object/public/media/email-logo.png'
-const NOVA_INBOX = 'contact@novagraphikvisu.com'
-const FROM = 'Nova Graphik <onboarding@resend.dev>'
 
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c] as string))
@@ -28,6 +28,11 @@ interface OrderData {
   customer_email: string
   customer_phone: string
   message: string
+}
+
+/** An order email, labelled with who receives it so a rejected send can be traced. */
+interface OrderEmail extends Email {
+  recipient: 'Nova' | 'commerçant' | 'client'
 }
 
 function shell(title: string, intro: string, inner: string, footer: string) {
@@ -71,6 +76,62 @@ function detailsTable(d: OrderData) {
   </table>`
 }
 
+/** Nova — proof of conversion. */
+function buildNovaEmail(d: OrderData): OrderEmail {
+  return {
+    recipient: 'Nova',
+    to: NOVA_INBOX,
+    replyTo: d.customer_email,
+    subject: `Nouvelle commande avec code promo — ${d.promo_code}`,
+    html: shell(
+      'Nouvelle commande via un code promo Nova',
+      `Reçue via le site ${SITE_HOST}`,
+      codeBadge(d.promo_code) + detailsTable(d),
+      'Répondez à cet e-mail pour contacter le client.',
+    ),
+  }
+}
+
+/** Merchant whose promotion it is — receives the lead. */
+function buildMerchantEmail(d: OrderData, merchantEmail: string): OrderEmail {
+  return {
+    recipient: 'commerçant',
+    to: merchantEmail,
+    replyTo: d.customer_email,
+    subject: `Nouvelle commande Nova Graphik — ${d.promo_code}`,
+    html: shell(
+      'Un client a commandé avec votre promotion',
+      'Transmise par Nova Graphik',
+      codeBadge(d.promo_code) + detailsTable(d),
+      'Cette commande vous est transmise par Nova Graphik.',
+    ),
+  }
+}
+
+/** Customer — confirmation with their code. */
+function buildCustomerEmail(d: OrderData): OrderEmail {
+  return {
+    recipient: 'client',
+    to: d.customer_email,
+    replyTo: NOVA_INBOX,
+    subject: `Votre commande est bien enregistrée — ${d.promotion_title}`,
+    html: shell(
+      `Merci ${esc(d.customer_name)} !`,
+      'Votre demande a bien été transmise via Nova Graphik',
+      `<p style="font-size:14px;color:#0c1a1f;margin:0 0 4px">Conservez votre code promo et présentez-le lors de votre commande :</p>${codeBadge(d.promo_code)}${detailsTable(d)}`,
+      'Nova Graphik — communication visuelle.',
+    ),
+  }
+}
+
+function logRejectedSends(emails: OrderEmail[], results: PromiseSettledResult<void>[]) {
+  results.forEach((result, i) => {
+    if (result.status === 'rejected') {
+      console.error(`notify-order : e-mail non envoyé (destinataire : ${emails[i].recipient}).`, result.reason)
+    }
+  })
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: CORS })
@@ -95,66 +156,18 @@ Deno.serve(async (req: Request) => {
     const key = Deno.env.get('RESEND_API_KEY')
     if (!key) return json({ error: 'RESEND_API_KEY manquant.' }, 500)
 
-    const send = (to: string, subject: string, html: string, replyTo?: string) =>
-      fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: FROM, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
-      })
+    const emails = [
+      buildNovaEmail(d),
+      ...(merchantEmail ? [buildMerchantEmail(d, merchantEmail)] : []),
+      buildCustomerEmail(d),
+    ]
+    const results = await Promise.allSettled(emails.map((email) => sendEmail(key, email)))
+    logRejectedSends(emails, results)
 
-    const emails: Promise<Response>[] = []
-
-    // 1) Nova — proof of conversion.
-    emails.push(
-      send(
-        NOVA_INBOX,
-        `Nouvelle commande avec code promo — ${d.promo_code}`,
-        shell(
-          'Nouvelle commande via un code promo Nova',
-          'Reçue via le site novagraphik.fr',
-          codeBadge(d.promo_code) + detailsTable(d),
-          'Répondez à cet e-mail pour contacter le client.',
-        ),
-        d.customer_email,
-      ),
-    )
-
-    // 2) Merchant concerned — receives the lead.
-    if (merchantEmail) {
-      emails.push(
-        send(
-          merchantEmail,
-          `Nouvelle commande Nova Graphik — ${d.promo_code}`,
-          shell(
-            'Un client a commandé avec votre promotion',
-            'Transmise par Nova Graphik',
-            codeBadge(d.promo_code) + detailsTable(d),
-            'Cette commande vous est transmise par Nova Graphik.',
-          ),
-          d.customer_email,
-        ),
-      )
-    }
-
-    // 3) Customer — confirmation with their code.
-    emails.push(
-      send(
-        d.customer_email,
-        `Votre commande est bien enregistrée — ${d.promotion_title}`,
-        shell(
-          `Merci ${esc(d.customer_name)} !`,
-          'Votre demande a bien été transmise via Nova Graphik',
-          `<p style="font-size:14px;color:#0c1a1f;margin:0 0 4px">Conservez votre code promo et présentez-le lors de votre commande :</p>${codeBadge(d.promo_code)}${detailsTable(d)}`,
-          'Nova Graphik — communication visuelle.',
-        ),
-        NOVA_INBOX,
-      ),
-    )
-
-    const results = await Promise.allSettled(emails)
-    const sent = results.filter((r) => r.status === 'fulfilled' && (r.value as Response).ok).length
+    const sent = results.filter((r) => r.status === 'fulfilled').length
     return json({ ok: sent > 0, sent, total: results.length })
   } catch (e) {
+    console.error('notify-order : notification de commande échouée.', e)
     return json({ error: String(e) }, 500)
   }
 })

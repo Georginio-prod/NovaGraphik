@@ -6,13 +6,14 @@
 //   supabase functions deploy send-quote --project-ref <ref> --no-verify-jwt
 //   supabase secrets set RESEND_API_KEY=re_xxx --project-ref <ref>
 
+import { EmailRejectedError, NOVA_INBOX, SITE_HOST, sendEmail } from '../_shared/email.ts'
+
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 const LOGO = 'https://iksyoxumzctnwxeziiad.supabase.co/storage/v1/object/public/media/email-logo.png'
-const INBOX = 'contact@novagraphikvisu.com'
 
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c] as string))
@@ -38,7 +39,7 @@ function buildHtml(d: {
     <div style="background:#022c3d;height:4px;font-size:0;line-height:0">&nbsp;</div>
     <div style="padding:28px;background:#ffffff">
       <h2 style="color:#022c3d;margin:0 0 4px;font-size:20px">Nouvelle demande de devis</h2>
-      <p style="color:#6b7d83;margin:0 0 20px;font-size:13px">Reçue via le site novagraphik.fr</p>
+      <p style="color:#6b7d83;margin:0 0 20px;font-size:13px">Reçue via le site ${SITE_HOST}</p>
       <table style="width:100%;border-collapse:collapse;font-size:14px">
         ${row('Nom', `<strong>${esc(d.name)}</strong>`)}
         ${row('E-mail', `<a href="mailto:${esc(d.email)}" style="color:#02735e">${esc(d.email)}</a>`)}
@@ -76,20 +77,16 @@ Deno.serve(async (req: Request) => {
     const key = Deno.env.get('RESEND_API_KEY')
     if (!key) return json({ error: 'RESEND_API_KEY manquant.' }, 500)
 
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: 'Nova Graphik <onboarding@resend.dev>',
-        to: [INBOX],
-        reply_to: d.email,
-        subject: `Nouvelle demande de devis — ${d.name}`,
-        html: buildHtml(d),
-      }),
+    await sendEmail(key, {
+      to: NOVA_INBOX,
+      replyTo: d.email,
+      subject: `Nouvelle demande de devis — ${d.name}`,
+      html: buildHtml(d),
     })
-    if (!r.ok) return json({ error: 'Envoi e-mail échoué.', detail: await r.text() }, 502)
     return json({ ok: true })
   } catch (e) {
+    console.error('send-quote : demande de devis non envoyée.', e)
+    if (e instanceof EmailRejectedError) return json({ error: 'Envoi e-mail échoué.', detail: e.detail }, 502)
     return json({ error: String(e) }, 500)
   }
 })

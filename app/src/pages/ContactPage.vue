@@ -85,6 +85,11 @@ async function sendViaFunction(fileUrl: string, fileName: string) {
   if (error || !(data as { ok?: boolean } | null)?.ok) throw error ?? new Error('send-quote failed')
 }
 
+interface FormSubmitResponse {
+  success?: string | boolean
+  message?: string
+}
+
 async function sendViaFormSubmit(fileUrl: string) {
   const body: Record<string, string> = {
     Nom: name.value.trim(),
@@ -103,6 +108,10 @@ async function sendViaFormSubmit(fileUrl: string) {
     body: JSON.stringify(body),
   })
   if (!res.ok) throw new Error(`FormSubmit ${res.status}`)
+  // FormSubmit can answer 200 without sending anything (e.g. inbox not activated
+  // yet): only its `success` field tells whether the email left.
+  const result = (await res.json()) as FormSubmitResponse
+  if (String(result.success) !== 'true') throw new Error(`FormSubmit : ${result.message ?? 'envoi refusé'}`)
 }
 function toggleService(s: string) {
   const i = sel.value.indexOf(s)
