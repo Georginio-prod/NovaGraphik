@@ -15,6 +15,7 @@
     "migrate:supabase": "node --experimental-strip-types scripts/migrate-to-supabase.ts"
   },
   "devDependencies": {
+    "@sparticuz/chromium": "149.0.0",
     "puppeteer": "^25.1.0"
   }
 }
