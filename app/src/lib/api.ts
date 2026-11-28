@@ -251,6 +251,12 @@ export interface PortfolioItem {
   cover_image: string
   images: string[]
   external_url: string
+  /** Service this project illustrates (the home compass groups projects by it). */
+  service_id: number | null
+  client: string
+  need: string
+  answer: string
+  result: string
   position: number
   visible: number
 }

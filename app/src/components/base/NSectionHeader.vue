@@ -22,7 +22,7 @@ withDefaults(defineProps<{
   >
     <NEyebrow v-if="eyebrow" :on-dark="onDark" class="mb-3.5">{{ eyebrow }}</NEyebrow>
     <h2
-      class="font-display font-semibold text-[clamp(30px,4vw,46px)] leading-[1.08] tracking-tight m-0"
+      class="font-sans font-extrabold font-wide text-[clamp(28px,3.6vw,44px)] leading-[1.06] tracking-tight m-0"
       :class="onDark ? 'text-white' : 'text-fg-1'"
     >{{ title }}</h2>
     <p

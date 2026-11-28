@@ -19,6 +19,8 @@ const BUSINESS_EVENTS = [
   'admin_page_published',
   'admin_settings_saved',
   'admin_order_status_updated',
+  'whatsapp_clicked',
+  'estimate_completed',
 ] as const
 
 export type BusinessEvent = (typeof BUSINESS_EVENTS)[number]

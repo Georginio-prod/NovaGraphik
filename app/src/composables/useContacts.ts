@@ -3,7 +3,7 @@ import { useSettings } from '@/composables/useSettings'
 
 /** Nova's single inbox: the Edge Functions and the quote-form fallback send here too. */
 export const NOVA_CONTACT_EMAIL = 'contact@novagraphikvisu.com'
-const DEFAULT_PHONE = '+228 97 99 63 46'
+export const DEFAULT_PHONE = '+228 97 99 63 46'
 const DEFAULT_LOCATION = 'Lomé, Togo'
 
 export interface ContactDetail {

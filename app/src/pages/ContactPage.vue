@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { NOVA_CONTACT_EMAIL, mailtoHref, useContacts } from '@/composables/useContacts'
 import { useSettings } from '@/composables/useSettings'
 import { track } from '@/lib/analytics'
@@ -123,6 +124,15 @@ const email = ref('')
 const phone = ref('')
 const message = ref('')
 const errors = ref<{ name?: string; email?: string; phone?: string; message?: string }>({})
+
+// Coming from the estimator (/estimer): its services and recap pre-fill the form.
+const route = useRoute()
+function prefillFromQuery() {
+  const { services, message: recap } = route.query
+  if (typeof services === 'string' && services) sel.value = services.split(',')
+  if (typeof recap === 'string' && recap) message.value = recap
+}
+onMounted(prefillFromQuery)
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

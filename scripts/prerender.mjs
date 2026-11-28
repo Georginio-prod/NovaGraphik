@@ -23,7 +23,7 @@ const root = resolve(__dirname, '..')
 const DIST = resolve(root, 'app/dist')
 const SITE_URL = 'https://novagraphikvisu.com'
 
-const STATIC_ROUTES = ['/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire', '/site-web-vtc']
+const STATIC_ROUTES = ['/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire', '/estimer', '/site-web-vtc']
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',

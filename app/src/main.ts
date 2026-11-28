@@ -12,6 +12,7 @@ import { useAuth } from './composables/useAuth'
 import { initTheme } from './composables/useTheme'
 import { startLoading, doneLoading } from './composables/useLoadingBar'
 import { initAnalytics, captureError } from './lib/analytics'
+import { installViewTransitions } from './lib/viewTransitions'
 
 initTheme()
 initAnalytics()
@@ -36,6 +37,7 @@ const router = createRouter({
     { path: '/contact', name: 'contact', component: () => import('./pages/ContactPage.vue'), meta: { seo: { title: 'Contact', description: 'Contactez Nova Graphik Visu pour votre projet de communication visuelle, design graphique ou site web.' } } },
     { path: '/partenaires', name: 'partenaires', component: () => import('./pages/PartnersPage.vue'), meta: { seo: { title: 'Partenaires', description: 'Ils nous font confiance : les partenaires et clients de Nova Graphik Visu.' } } },
     { path: '/grille-tarifaire', name: 'tarifs', component: () => import('./pages/PricingPage.vue'), meta: { seo: { title: 'Grille tarifaire', description: 'Découvrez les formules et tarifs de Nova Graphik Visu pour vos projets de design et communication.' } } },
+    { path: '/estimer', name: 'estimate', component: () => import('./pages/EstimatePage.vue'), meta: { seo: { title: 'Estimer mon projet', description: 'Estimez en une minute le prix de votre projet de communication visuelle avec Nova Graphik Visu : logo, flyers, réseaux sociaux, site web.' } } },
     { path: '/site-web-vtc', name: 'vtc', component: () => import('./pages/VtcPage.vue'), meta: { seo: { title: 'Site web pour VTC', description: 'Création de sites web professionnels pour chauffeurs VTC par Nova Graphik Visu : réservation, image de marque et visibilité.' } } },
     { path: '/equipe/:slug', name: 'member', component: () => import('./pages/MemberPage.vue') },
     { path: '/portfolio/:slug', name: 'project', component: () => import('./pages/ProjectPage.vue') },
@@ -110,6 +112,7 @@ router.afterEach(() => {
   requestAnimationFrame(() => ScrollTrigger.refresh())
 })
 router.onError(doneLoading)
+installViewTransitions(router)
 
 const app = createApp(App)
 const head = createHead()
