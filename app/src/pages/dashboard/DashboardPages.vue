@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { api, type Section } from '@/lib/api'
+import { track } from '@/lib/analytics'
 import { isBuiltInSectionType } from '@/composables/useSiteContent'
 import { getTemplate, templateUses, type FieldKey } from '@/lib/templates'
 import NIcon from '@/components/base/NIcon.vue'
@@ -61,9 +62,10 @@ function onEdit() {
   clearTimeout(saveTimer)
   saveTimer = setTimeout(saveCurrent, 600)
 }
-async function saveCurrent() {
+// Resolves to false only when the save failed (no open section: nothing to lose).
+async function saveCurrent(): Promise<boolean> {
   const s = cur.value
-  if (!s) return
+  if (!s) return true
   try {
     await api.put(`/admin/sections/${s.id}`, {
       type: s.type,
@@ -76,9 +78,11 @@ async function saveCurrent() {
       visible: s.visible,
     })
     saveState.value = 'saved'
+    return true
   } catch {
     saveState.value = 'idle'
     error.value = 'Échec de l’enregistrement.'
+    return false
   }
 }
 
@@ -163,10 +167,13 @@ async function onDrop() {
 }
 
 async function publish() {
-  await saveCurrent()
+  const saved = await saveCurrent()
   try {
     await api.put('/admin/sections/reorder', { ids: sections.value.map((s) => s.id) })
   } catch { /* non-blocking */ }
+  // The save error is already on screen: don't also claim it was published.
+  if (!saved) return
+  track('admin_page_published', { section_count: sections.value.length })
   flash.value = 'Modifications publiées'
   setTimeout(() => (flash.value = ''), 2400)
 }

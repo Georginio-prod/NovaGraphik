@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useViewport } from '@/composables/useViewport'
 import { useSettings } from '@/composables/useSettings'
+import { track } from '@/lib/analytics'
 import { supabase } from '@/lib/supabase'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -30,6 +31,7 @@ async function subscribe() {
     subState.value = 'error'
     return
   }
+  track('newsletter_subscribed', { already_subscribed: Boolean(error) })
   subState.value = 'done'
   subEmail.value = ''
 }

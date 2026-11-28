@@ -48,10 +48,12 @@ export function useOrders() {
     loading.value = false
   }
 
-  async function setStatus(id: number, status: string) {
+  // Resolves to whether the new status was saved.
+  async function setStatus(id: number, status: string): Promise<boolean> {
     const it = items.value.find((o) => o.id === id)
     if (it) it.status = status
-    await supabase.from('orders').update({ status }).eq('id', id)
+    const { error: updateError } = await supabase.from('orders').update({ status }).eq('id', id)
+    return !updateError
   }
 
   async function remove(id: number) {

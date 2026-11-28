@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter, useRoute, RouterLink } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
+import { track } from '@/lib/analytics'
 import NButton from '@/components/base/NButton.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -22,6 +23,7 @@ async function submit() {
   loading.value = true
   try {
     await login(email.value.trim(), password.value)
+    track('admin_logged_in')
     const redirect = route.query.redirect
     router.push(typeof redirect === 'string' ? redirect : '/admin')
   } catch (e) {
