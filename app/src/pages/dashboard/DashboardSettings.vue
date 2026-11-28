@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { api } from '@/lib/api'
+import { track } from '@/lib/analytics'
 import { useSettings } from '@/composables/useSettings'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
@@ -48,6 +49,7 @@ async function save() {
   try {
     await api.put('/admin/settings', { settings: form.value })
     await reloadPublic(true)
+    track('admin_settings_saved')
     flash.value = 'Réglages enregistrés'
     setTimeout(() => (flash.value = ''), 2400)
   } catch {

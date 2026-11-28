@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
+import { identifyUser, resetIdentity } from '@/lib/analytics'
 
 // Module-level singleton state, kept in sync with the Supabase session.
 const session = ref<Session | null>(null)
@@ -9,10 +10,24 @@ const ready = ref(false)
 
 let initPromise: Promise<void> | null = null
 
+function applySession(nextSession: Session | null) {
+  const previousUser = user.value
+  session.value = nextSession
+  user.value = nextSession?.user ?? null
+  syncAnalyticsIdentity(previousUser, user.value)
+}
+
+// Token refreshes re-emit the same user: only a sign-in, sign-out or account
+// switch changes who the analytics events belong to.
+function syncAnalyticsIdentity(previousUser: User | null, nextUser: User | null) {
+  if (previousUser?.id === nextUser?.id) return
+  if (previousUser) resetIdentity()
+  if (nextUser) identifyUser(nextUser.id, nextUser.email)
+}
+
 async function init() {
   const { data } = await supabase.auth.getSession()
-  session.value = data.session
-  user.value = data.session?.user ?? null
+  applySession(data.session)
   ready.value = true
 }
 
@@ -22,9 +37,8 @@ function startInit() {
     ready.value = true
   })
   // React to subsequent auth changes (login, logout, token refresh)
-  supabase.auth.onAuthStateChange((_event, s) => {
-    session.value = s
-    user.value = s?.user ?? null
+  supabase.auth.onAuthStateChange((_event, nextSession) => {
+    applySession(nextSession)
     ready.value = true
   })
   return initPromise
@@ -41,15 +55,13 @@ export function useAuth() {
   async function login(email: string, password: string): Promise<User> {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw new Error(error.message)
-    session.value = data.session
-    user.value = data.user
+    applySession(data.session)
     return data.user
   }
 
   async function logout(): Promise<void> {
     await supabase.auth.signOut()
-    session.value = null
-    user.value = null
+    applySession(null)
   }
 
   // Awaitable across navigation guards — resolves once Supabase has loaded the session.

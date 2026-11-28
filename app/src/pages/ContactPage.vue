@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useSettings } from '@/composables/useSettings'
+import { track } from '@/lib/analytics'
 import { supabase } from '@/lib/supabase'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
@@ -143,6 +144,7 @@ async function submit() {
       // Edge function unreachable → don't lose the request.
       await sendViaFormSubmit(url)
     }
+    track('quote_request_submitted', { service_count: sel.value.length, has_attachment: Boolean(file.value) })
     sent.value = true
     // Re-show a fresh form automatically after a few seconds.
     clearTimeout(resetTimer)

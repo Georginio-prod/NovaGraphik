@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { api } from '@/lib/api'
 import { createOrder } from '@/composables/useOrders'
+import { track } from '@/lib/analytics'
 import { promoUrl } from '@/lib/site'
 import type { Promotion, PromoCode } from '@/lib/api'
 import NContainer from '@/components/base/NContainer.vue'
@@ -109,6 +110,7 @@ async function submit() {
       },
       promo.value.merchant_email || '',
     )
+    track('promotion_order_submitted', { promotion_slug: promo.value.slug, has_promo_code: Boolean(selectedCode.value) })
     sent.value = true
   } catch {
     sendError.value = "L'envoi a échoué. Réessayez dans un instant."

@@ -11,7 +11,7 @@ import { ScrollTrigger } from './lib/gsap'
 import { useAuth } from './composables/useAuth'
 import { initTheme } from './composables/useTheme'
 import { startLoading, doneLoading } from './composables/useLoadingBar'
-import { initAnalytics } from './lib/analytics'
+import { initAnalytics, captureError } from './lib/analytics'
 
 initTheme()
 initAnalytics()
@@ -119,6 +119,12 @@ app.use(router)
 app.use(ui)
 app.directive('reveal', vReveal)
 app.directive('enter', vEnter)
+
+// Setting a handler replaces Vue's own console logging, so keep it.
+app.config.errorHandler = (error, _instance, info) => {
+  console.error(error)
+  captureError(error, { vue_error_info: info })
+}
 
 app.mount('#app')
 
