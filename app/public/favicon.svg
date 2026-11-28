@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- green leaves flanking the wheel -->
+  <path d="M11 20c-4 8-4 16 0 24 4-8 4-16 0-24z" fill="#6dbc84"/>
+  <path d="M53 16c4 9 3 17-2 24-3-9-2-17 2-24z" fill="#6dbc84"/>
+  <!-- navy ring (donut) -->
+  <circle cx="32" cy="33" r="19" fill="none" stroke="#0c4159" stroke-width="9"/>
+  <!-- thin green outer circle -->
+  <circle cx="32" cy="33" r="24" fill="none" stroke="#6dbc84" stroke-width="1.4"/>
+  <!-- compass rays -->
+  <g stroke="#6dbc84" stroke-width="1.5" stroke-linecap="round">
+    <line x1="32" y1="6" x2="32" y2="60"/>
+    <line x1="5" y1="33" x2="59" y2="33"/>
+    <line x1="14" y1="15" x2="50" y2="51"/>
+    <line x1="50" y1="15" x2="14" y2="51"/>
+  </g>
+  <!-- central 4-point star -->
+  <path d="M32 13l3.2 16.8L52 33l-16.8 3.2L32 53l-3.2-16.8L12 33l16.8-3.2z" fill="#6dbc84"/>
+</svg>

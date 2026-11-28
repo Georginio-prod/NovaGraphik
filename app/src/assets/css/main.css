@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-glyphic: 'Cinzel', 'Times New Roman', serif;
+
+  --breakpoint-tab: 760px;
+  --breakpoint-desk: 1040px;
+
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-nova-xs: 0 1px 2px rgba(3, 65, 89, 0.06);
+  --shadow-nova-sm: 0 2px 8px rgba(3, 65, 89, 0.08);
+  --shadow-nova-md: 0 8px 24px rgba(3, 65, 89, 0.1);
+  --shadow-nova-lg: 0 20px 48px rgba(3, 65, 89, 0.14);
+  --shadow-nova-lime: 0 8px 24px rgba(12, 242, 93, 0.28);
+
+  --color-nova-navy: #034159;
+  --color-nova-navy-900: #022c3d;
+  --color-nova-navy-800: #034159;
+  --color-nova-navy-700: #0a4f68;
+  --color-nova-navy-600: #1a6178;
+  --color-nova-teal: #02735e;
+  --color-nova-teal-deep: #025951;
+  --color-nova-teal-300: #6fbfae;
+  --color-nova-green: #038c3e;
+  --color-nova-lime: #0cf25d;
+  --color-nova-lime-soft: #9cf7bf;
+  --color-nova-ink: #0c1a1f;
+  --color-nova-graphite: #41555c;
+  --color-nova-slate: #6b7d83;
+  --color-nova-mist: #aeb9bc;
+  --color-nova-cloud: #e6ecec;
+  --color-nova-fog: #f1f5f4;
+  --color-nova-paper: #f8faf9;
+  --color-nova-surface: #ffffff;
+
+  --color-fg-1: #0c1a1f;
+  --color-fg-2: #41555c;
+  --color-fg-3: #6b7d83;
+  --color-fg-on-dark-1: #ffffff;
+  --color-fg-on-dark-2: #c2d2d4;
+  --color-fg-on-dark-3: #8aa1a4;
+
+  --color-line: #e6ecec;
+  --color-line-strong: #d3dcdc;
+
+  --color-ok: #038c3e;
+  --color-warn: #d98a1f;
+  --color-err: #c0392b;
+
+  --ease-nova: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration-nova-fast: 140ms;
+  --duration-nova: 240ms;
+  --duration-nova-slow: 420ms;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.dark {
+    --color-nova-paper: #0a1519;
+    --color-nova-fog: #0f1e24;
+    --color-nova-surface: #152a32;
+    --color-nova-cloud: #1e3339;
+    --color-nova-mist: #6b7d83;
+
+    --color-fg-1: #eef4f5;
+    --color-fg-2: #c2d2d4;
+    --color-fg-3: #8aa1a4;
+
+    --color-nova-graphite: #c2d2d4;
+    --color-nova-slate: #8aa1a4;
+
+    --color-line: #1e3339;
+    --color-line-strong: #2a4450;
+
+    --shadow-nova-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-nova-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-nova-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+    --shadow-nova-lg: 0 20px 48px rgba(0, 0, 0, 0.35);
+  }
+
+  body {
+    @apply m-0 bg-nova-paper font-sans text-base leading-relaxed text-nova-graphite antialiased;
+    transition:
+      background-color var(--duration-nova) var(--ease-nova),
+      color var(--duration-nova) var(--ease-nova);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Scroll reveals and entrance animations are now driven by GSAP
+   (see src/lib/gsap.ts and src/directives/{reveal,enter}.ts), which honours
+   prefers-reduced-motion by skipping the tweens entirely. */
+
+/* ----------------------------------------------------------------------------
+   Promotions — predefined entrance animations (src/lib/promoAnimations.ts) and
+   the auto-scrolling carousel marquee. The admin assigns one promo-anim-* class
+   per publication; cards run their keyframes when revealed (.is-in toggled by an
+   IntersectionObserver in PromotionPage). prefers-reduced-motion neutralises all
+   of it via the @media rule in @layer base above.
+   ------------------------------------------------------------------------- */
+[class*='promo-anim-'] {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.promo-anim-fade.is-in { animation: promoFade 0.7s var(--ease-nova) both; }
+.promo-anim-rise.is-in { animation: promoRise 0.7s var(--ease-nova) both; }
+.promo-anim-slide-left.is-in { animation: promoSlideLeft 0.7s var(--ease-nova) both; }
+.promo-anim-slide-right.is-in { animation: promoSlideRight 0.7s var(--ease-nova) both; }
+.promo-anim-zoom.is-in { animation: promoZoom 0.7s var(--ease-nova) both; }
+.promo-anim-flip.is-in { animation: promoFlip 0.8s var(--ease-nova) both; }
+.promo-anim-pop.is-in { animation: promoPop 0.7s cubic-bezier(0.18, 1.3, 0.5, 1) both; }
+
+@keyframes promoFade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes promoRise { from { opacity: 0; transform: translateY(38px) } to { opacity: 1; transform: none } }
+@keyframes promoSlideLeft { from { opacity: 0; transform: translateX(-56px) } to { opacity: 1; transform: none } }
+@keyframes promoSlideRight { from { opacity: 0; transform: translateX(56px) } to { opacity: 1; transform: none } }
+@keyframes promoZoom { from { opacity: 0; transform: scale(0.86) } to { opacity: 1; transform: none } }
+@keyframes promoFlip { from { opacity: 0; transform: perspective(900px) rotateY(34deg) } to { opacity: 1; transform: none } }
+@keyframes promoPop { 0% { opacity: 0; transform: scale(0.7) } 60% { opacity: 1; transform: scale(1.05) } 100% { transform: scale(1) } }
+
+/* Seamless, slow, non-accelerating marquee for the secondary promotions. The
+   track holds two copies of the list; translating by -50% loops invisibly. */
+.promo-marquee { overflow: hidden; }
+.promo-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: promoMarquee var(--promo-marquee-duration, 40s) linear infinite;
+}
+.promo-marquee:hover .promo-marquee__track { animation-play-state: paused; }
+@keyframes promoMarquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='promo-anim-'] { opacity: 1 !important; }
+  .promo-marquee__track { animation: none !important; }
+}
+
+/* ----------------------------------------------------------------------------
+   Skeleton shimmer (src/components/base/NSkeleton.vue) — a soft sweeping
+   highlight over a neutral block, themed for light + dark. Used as the loading
+   state for async content sections.
+   ------------------------------------------------------------------------- */
+.nova-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-nova-cloud);
+}
+.nova-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-nova-surface) 65%, transparent),
+    transparent
+  );
+  animation: novaShimmer 1.4s ease-in-out infinite;
+}
+@keyframes novaShimmer {
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-skeleton::after { animation: none; }
+}
+
+/* ----------------------------------------------------------------------------
+   Boot splash (index.html #boot-loader) — shown before Vue mounts, faded out
+   from main.ts. Kept here so it themes with the design tokens.
+   ------------------------------------------------------------------------- */
+#boot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: var(--color-nova-paper);
+  transition: opacity 0.45s ease;
+}
+#boot-loader.is-hiding { opacity: 0; }
+.boot-spinner {
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  border: 3px solid var(--color-nova-cloud);
+  border-top-color: var(--color-nova-lime);
+  animation: bootSpin 0.8s linear infinite;
+}
+@keyframes bootSpin {
+  100% { transform: rotate(360deg); }
+}
