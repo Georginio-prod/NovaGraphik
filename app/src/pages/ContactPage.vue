@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { NOVA_CONTACT_EMAIL, mailtoHref, useContacts } from '@/composables/useContacts'
 import { useSettings } from '@/composables/useSettings'
 import { supabase } from '@/lib/supabase'
 import NContainer from '@/components/base/NContainer.vue'
@@ -16,11 +17,7 @@ const { get, load } = useSettings()
 onMounted(load)
 
 const SERVICES_OPTS = ['Identité visuelle', 'Supports imprimés', 'Réseaux sociaux', 'Motion design', '3D / 2D', 'Photo / Reportage', 'Site web (UX/UI)', 'Autre']
-const CONTACTS = computed<[string, string, string][]>(() => [
-  ['mail', 'E-mail', get('contact_email', 'contact@novagraphikvisu.com')],
-  ['phone', 'Téléphone', get('contact_phone', '+228 97 99 63 46')],
-  ['map-pin', 'Localisation', get('contact_location', 'Lomé, Togo')],
-])
+const { contacts } = useContacts()
 const socials = computed<[string, string][]>(() =>
   (
     [
@@ -32,18 +29,18 @@ const socials = computed<[string, string][]>(() =>
   ).filter((s) => s[1]),
 )
 
-// Devis requests are emailed to contact@novagraphikvisu.com by the `send-quote`
-// Supabase Edge Function, which builds a branded HTML email (Nova logo + a
-// "Télécharger la pièce jointe" button) and sends it through Resend. The Resend
-// key stays server-side. Any attached file is first uploaded to Supabase Storage
-// and its download link is included in the email. If the function is ever
-// unreachable, we fall back to FormSubmit so a request is never lost.
-const DEVIS_INBOX = 'contact@novagraphikvisu.com'
+// Devis requests are emailed to Nova's inbox by the `send-quote` Supabase Edge
+// Function, which builds a branded HTML email (Nova logo + a "Télécharger la
+// pièce jointe" button) and sends it through Resend. The Resend key stays
+// server-side. Any attached file is first uploaded to Supabase Storage and its
+// download link is included in the email. If the function is ever unreachable,
+// we fall back to FormSubmit so a request is never lost.
+const DEVIS_INBOX = NOVA_CONTACT_EMAIL
 
 const sel = ref<string[]>(['Identité visuelle'])
 const sent = ref(false)
 const sending = ref(false)
-const sendError = ref('')
+const sendFailed = ref(false)
 const file = ref<File | null>(null)
 const fileError = ref('')
 let resetTimer: ReturnType<typeof setTimeout>
@@ -134,7 +131,7 @@ function validate() {
 async function submit() {
   if (!validate() || sending.value) return
   sending.value = true
-  sendError.value = ''
+  sendFailed.value = false
   try {
     const { url, name: fname } = await uploadFile()
     try {
@@ -148,7 +145,7 @@ async function submit() {
     clearTimeout(resetTimer)
     resetTimer = setTimeout(reset, 5000)
   } catch {
-    sendError.value = `L'envoi a échoué. Réessayez, ou écrivez-nous directement à ${DEVIS_INBOX}.`
+    sendFailed.value = true
   } finally {
     sending.value = false
   }
@@ -157,7 +154,7 @@ function reset() {
   clearTimeout(resetTimer)
   sent.value = false
   sending.value = false
-  sendError.value = ''
+  sendFailed.value = false
   name.value = ''
   email.value = ''
   phone.value = ''
@@ -184,15 +181,26 @@ function reset() {
           <div>
             <NSectionHeader eyebrow="Coordonnées" title="Nova Graphik" />
             <div class="flex flex-col gap-[18px] mt-7">
-              <div v-for="c in CONTACTS" :key="c[1]" class="flex items-center gap-3.5">
+              <component
+                :is="contact.href ? 'a' : 'div'"
+                v-for="contact in contacts"
+                :key="contact.label"
+                :href="contact.href"
+                class="group flex items-center gap-3.5 no-underline"
+              >
                 <div class="w-11 h-11 rounded-md bg-nova-fog grid place-items-center shrink-0">
-                  <NIcon :name="c[0]" :size="18" color="#02735e" />
+                  <NIcon :name="contact.icon" :size="18" color="#02735e" />
                 </div>
-                <div>
-                  <div class="text-[11px] tracking-wider uppercase text-fg-3 font-semibold">{{ c[1] }}</div>
-                  <div class="text-[15px] text-fg-1 font-medium">{{ c[2] }}</div>
+                <div class="min-w-0">
+                  <div class="text-[11px] tracking-wider uppercase text-fg-3 font-semibold">{{ contact.label }}</div>
+                  <div
+                    class="text-[15px] text-fg-1 font-medium break-words"
+                    :class="{ 'transition-colors duration-nova group-hover:text-nova-teal': contact.href }"
+                  >
+                    {{ contact.value }}
+                  </div>
                 </div>
-              </div>
+              </component>
             </div>
             <div class="mt-8 flex gap-3">
               <a
@@ -261,7 +269,10 @@ function reset() {
               <NButton variant="accent" size="lg" icon="arrow-right" block class="mt-[22px]" :disabled="sending" @click="submit">
                 {{ sending ? 'Envoi…' : 'Envoyer ma demande' }}
               </NButton>
-              <p v-if="sendError" class="text-err text-[13px] mt-3 mb-0">{{ sendError }}</p>
+              <p v-if="sendFailed" class="text-err text-[13px] mt-3 mb-0">
+                L'envoi a échoué. Réessayez, ou écrivez-nous directement à
+                <a :href="mailtoHref(DEVIS_INBOX)" class="font-semibold underline">{{ DEVIS_INBOX }}</a>.
+              </p>
             </template>
           </div>
         </div>
