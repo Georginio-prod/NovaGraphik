@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { api, type PortfolioItem } from '@/lib/api'
+import { useServices } from '@/composables/useEditable'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -20,8 +21,12 @@ const saveState = ref<'idle' | 'saving' | 'saved'>('saved')
 
 const cur = computed(() => items.value.find((i) => i.id === editingId.value) ?? null)
 const knownCategories = computed(() => [...new Set(items.value.map((i) => i.category).filter(Boolean))])
+const { items: services, load: loadServices } = useServices()
 
-onMounted(load)
+onMounted(() => {
+  load()
+  loadServices()
+})
 
 async function load() {
   loading.value = true
@@ -53,6 +58,11 @@ async function save() {
       cover_image: it.cover_image,
       images: (it.images || []).filter(Boolean),
       external_url: it.external_url || '',
+      service_id: it.service_id ?? null,
+      client: it.client || '',
+      need: it.need || '',
+      answer: it.answer || '',
+      result: it.result || '',
       visible: it.visible,
     })
     saveState.value = 'saved'
@@ -203,6 +213,27 @@ async function onDrop() {
 
       <label :class="labelClass">Description</label>
       <textarea v-model="cur.description" rows="4" :class="[inputClass, 'text-sm resize-y']" @input="onEdit" />
+
+      <label :class="labelClass">Service illustré (boussole de l'accueil)</label>
+      <select v-model="cur.service_id" :class="inputClass" @change="onEdit">
+        <option :value="null">Aucun</option>
+        <option v-for="s in services" :key="s.id" :value="s.id">{{ s.title }}</option>
+      </select>
+
+      <label :class="labelClass">Client</label>
+      <input v-model="cur.client" :class="inputClass" placeholder="Nom du client (optionnel)" @input="onEdit" />
+
+      <span class="block text-[11px] font-semibold tracking-wider uppercase text-fg-2 mt-6">Étude de cas</span>
+      <p class="text-[12px] text-fg-3 mt-1">Affichée sur la page projet quand au moins un champ est rempli.</p>
+
+      <label :class="labelClass">Le besoin</label>
+      <textarea v-model="cur.need" rows="3" :class="[inputClass, 'text-sm resize-y']" placeholder="Ce que le client voulait obtenir" @input="onEdit" />
+
+      <label :class="labelClass">Notre réponse</label>
+      <textarea v-model="cur.answer" rows="3" :class="[inputClass, 'text-sm resize-y']" placeholder="Ce que Nova a conçu" @input="onEdit" />
+
+      <label :class="labelClass">Le résultat</label>
+      <textarea v-model="cur.result" rows="3" :class="[inputClass, 'text-sm resize-y']" placeholder="Chiffres ou retours du client" @input="onEdit" />
 
       <label :class="labelClass">Lien externe (projet en ligne)</label>
       <input v-model="cur.external_url" :class="inputClass" placeholder="https://… (optionnel)" @input="onEdit" />
