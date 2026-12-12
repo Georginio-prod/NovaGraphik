@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { useViewport } from '@/composables/useViewport'
 import { usePricingFormulas, usePricingItems } from '@/composables/useEditable'
+import { groupPricingItems } from '@/lib/quote'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
@@ -19,15 +20,7 @@ onMounted(() => { loadFormulas(); loadItems() })
 const FORMULES = computed(() => liveFormulas.value)
 
 // Group the flat pricing_items rows by (group_title, group_icon) for the table.
-const PRICE_GROUPS = computed(() => {
-  const groups = new Map<string, { title: string; icon: string; rows: any[] }>()
-  for (const it of liveItems.value) {
-    const key = it.group_title || 'Autres'
-    if (!groups.has(key)) groups.set(key, { title: key, icon: it.group_icon || 'sparkles', rows: [] })
-    groups.get(key)!.rows.push(it)
-  }
-  return [...groups.values()]
-})
+const PRICE_GROUPS = computed(() => groupPricingItems(liveItems.value))
 const ready = computed(() => fLoaded.value && pLoaded.value)
 </script>
 
@@ -97,7 +90,7 @@ const ready = computed(() => fLoaded.value && pLoaded.value)
           </div>
           <div class="bg-nova-surface border border-line rounded-lg overflow-hidden shadow-nova-xs">
             <div
-              v-for="r in g.rows"
+              v-for="r in g.items"
               :key="r.id ?? r.name"
               class="border-t border-line first:border-t-0"
               :class="
