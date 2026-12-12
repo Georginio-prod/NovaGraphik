@@ -2,13 +2,14 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { usePortfolio } from '@/composables/usePortfolio'
+import { buildShowcaseSlides } from '@/lib/hero'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NPill from '@/components/base/NPill.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NSkeleton from '@/components/base/NSkeleton.vue'
-import PageBanner from '@/components/sections/PageBanner.vue'
+import PortfolioShowcaseHero from '@/components/sections/PortfolioShowcaseHero.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 
 const { items, categories, loaded, load } = usePortfolio()
@@ -33,16 +34,22 @@ function setCat(c: string) {
 
 const cats = computed(() => ['Tout', ...categories.value])
 const filtered = computed(() => (cat.value === 'Tout' ? items.value : items.value.filter((i) => i.category === cat.value)))
+
+const MAX_SHOWCASE_SLIDES = 6
+const GRID_ID = 'realisations'
+const showcaseSlides = computed(() => buildShowcaseSlides(items.value, MAX_SHOWCASE_SLIDES))
 </script>
 
 <template>
   <div>
-    <PageBanner
+    <PortfolioShowcaseHero
       eyebrow="Portfolios Graphik"
       title="Plongez dans nos projets"
       intro="Laissez-vous inspirer par notre univers créatif — chaque réalisation raconte une histoire de marque."
+      :slides="showcaseSlides"
+      :grid-anchor="`#${GRID_ID}`"
     />
-    <section class="py-10 tab:py-14 pb-16 tab:pb-24 bg-nova-paper">
+    <section :id="GRID_ID" class="py-10 tab:py-14 pb-16 tab:pb-24 bg-nova-paper scroll-mt-[var(--nav-h)]">
       <NContainer>
         <div v-if="cats.length > 1" class="flex gap-2.5 flex-wrap mb-9">
           <NPill
