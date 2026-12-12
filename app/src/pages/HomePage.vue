@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
-import { gsap, prefersReducedMotion } from '@/lib/gsap'
+import { computed, onMounted } from 'vue'
 import { useViewport } from '@/composables/useViewport'
 import { useSiteContent } from '@/composables/useSiteContent'
 import NContainer from '@/components/base/NContainer.vue'
-import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
 import NSectionHeader from '@/components/base/NSectionHeader.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import { novaGrad } from '@/lib/gradients'
+import { pickBackdrops } from '@/lib/hero'
+import HomeHero from '@/components/sections/HomeHero.vue'
 import ServiceCard from '@/components/sections/ServiceCard.vue'
-import CtaBand from '@/components/sections/CtaBand.vue'
+import QuoteConfigurator from '@/components/sections/QuoteConfigurator.vue'
 import { RouterLink } from 'vue-router'
 import CmsContentSection from '@/components/sections/CmsContentSection.vue'
 import AboutSection from '@/components/sections/AboutSection.vue'
@@ -46,39 +46,15 @@ const site = useSiteContent('home')
 const { customSections } = site
 const { members: teamMembers, load: loadTeam } = useTeam()
 const { items: portfolioItems, load: loadPortfolio } = usePortfolio()
-// Hero compass: a slow, subtle parallax + drift as the hero scrolls away.
-const heroSection = ref<HTMLElement | null>(null)
-const heroMark = ref<HTMLImageElement | null>(null)
-let heroParallax: gsap.core.Tween | null = null
-
 onMounted(() => {
   site.load()
   loadTeam()
   loadPortfolio()
   loadServices()
-
-  if (!prefersReducedMotion && heroMark.value && heroSection.value) {
-    // Own the transform from GSAP: yPercent -50 reproduces the Tailwind
-    // `-translate-y-1/2` centering, then we drift down + rotate on scroll.
-    gsap.set(heroMark.value, { yPercent: -50 })
-    heroParallax = gsap.to(heroMark.value, {
-      yPercent: -32,
-      rotate: 12,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: heroSection.value,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-      },
-    })
-  }
 })
 
-onBeforeUnmount(() => {
-  heroParallax?.scrollTrigger?.kill()
-  heroParallax?.kill()
-})
+const HERO_BACKDROP_COUNT = 4
+const heroBackdrops = computed(() => pickBackdrops(portfolioItems.value, HERO_BACKDROP_COUNT))
 
 // Distinct categories with the first item's cover as the category card image —
 // these become the home portfolio teaser cards.
@@ -100,6 +76,7 @@ const ABOUT_TYPE = 'Qui sommes-nous'
 const aboutSection = computed(() => customSections.value.find((s) => s.type === ABOUT_TYPE))
 const trailingSections = computed(() => customSections.value.filter((s) => s.type !== ABOUT_TYPE))
 
+const HERO_EYEBROW = 'Agence créative · Communication visuelle'
 const HERO_TITLE_DEFAULT = "L'essence du raffinement visuel."
 const HERO_SUB_DEFAULT =
   "Nous accompagnons les entreprises, marques et particuliers dans la création d'une communication visuelle forte, moderne et impactante."
@@ -110,48 +87,16 @@ const PORTFOLIO_TITLE_DEFAULT = 'Notre univers créatif'
 const TEAM_TITLE_DEFAULT = "L'équipe Nova"
 const TEAM_INTRO_DEFAULT =
   'Une équipe passionnée qui met sa créativité et son sens du détail au service de votre réussite.'
-
-const heroParts = computed(() => {
-  const t = site.title('Hero', HERO_TITLE_DEFAULT)
-  const m = t.match(/raffinement/i)
-  if (!m || m.index === undefined) return { before: t, accent: '', after: '' }
-  return {
-    before: t.slice(0, m.index),
-    accent: t.slice(m.index, m.index + m[0].length),
-    after: t.slice(m.index + m[0].length),
-  }
-})
 </script>
 
 <template>
   <div>
-    <section ref="heroSection" class="bg-gradient-to-br from-nova-navy-900 from-0% via-nova-navy via-45% to-nova-teal-deep relative overflow-hidden">
-      <img
-        ref="heroMark"
-        src="/assets/compass-mark-white.png"
-        alt=""
-        class="absolute -right-[120px] top-1/2 -translate-y-1/2 w-[620px] opacity-[0.07] pointer-events-none will-change-transform"
-      />
-      <NContainer>
-        <div class="relative" :class="isMobile ? 'py-16 pb-[72px]' : 'py-[110px] pb-[120px]'">
-          <NEyebrow on-dark v-enter="0" class="mb-[22px]">Agence créative · Communication visuelle</NEyebrow>
-          <h1
-            v-enter="1"
-            class="font-display font-semibold text-white text-[clamp(44px,7vw,84px)] leading-[0.98] tracking-tight m-0 max-w-[900px]"
-          >
-            <template v-if="heroParts.accent">{{ heroParts.before }}<br /><span class="italic text-nova-lime">{{ heroParts.accent }}</span>{{ heroParts.after }}</template>
-            <template v-else>{{ heroParts.before }}</template>
-          </h1>
-          <p v-enter="2" class="text-[19px] leading-relaxed text-fg-on-dark-2 max-w-[560px] my-7 mb-10">
-            {{ site.body('Hero', HERO_SUB_DEFAULT) }}
-          </p>
-          <div v-enter="3" class="flex gap-3.5 flex-wrap">
-            <NButton variant="accent" size="lg" icon="arrow-right" to="/contact">Demander un devis</NButton>
-            <NButton variant="ghostDark" size="lg" to="/portfolios">Découvrir nos services</NButton>
-          </div>
-        </div>
-      </NContainer>
-    </section>
+    <HomeHero
+      :eyebrow="HERO_EYEBROW"
+      :title="site.title('Hero', HERO_TITLE_DEFAULT)"
+      :subtitle="site.body('Hero', HERO_SUB_DEFAULT)"
+      :backdrops="heroBackdrops"
+    />
 
     <!-- Qui sommes-nous (after Hero, before Services) -->
     <AboutSection v-if="aboutSection" :section="aboutSection" :team-count="teamMembers.length" />
@@ -252,6 +197,6 @@ const heroParts = computed(() => {
       :alt="i % 2 === 1"
     />
 
-    <CtaBand />
+    <QuoteConfigurator />
   </div>
 </template>

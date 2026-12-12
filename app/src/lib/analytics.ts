@@ -13,6 +13,7 @@ const POSTHOG_HOST = (import.meta.env.VITE_POSTHOG_HOST as string) || 'https://u
 // Events the app sends on purpose, at the moment the action has succeeded.
 const BUSINESS_EVENTS = [
   'quote_request_submitted',
+  'quote_estimate_shared',
   'newsletter_subscribed',
   'promotion_order_submitted',
   'admin_logged_in',

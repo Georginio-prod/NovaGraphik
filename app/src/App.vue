@@ -5,7 +5,7 @@ import { useHead } from '@unhead/vue'
 import NavBar from '@/components/layout/NavBar.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
 import ThemeToggle from '@/components/base/ThemeToggle.vue'
-import CursorGlow from '@/components/base/CursorGlow.vue'
+import CompassCursor from '@/components/base/CompassCursor.vue'
 import RouteProgress from '@/components/base/RouteProgress.vue'
 import { useTheme } from '@/composables/useTheme'
 import { useSeo } from '@/composables/useSeo'
@@ -63,6 +63,6 @@ useHead({
     </div>
     <RouterView />
     <SiteFooter v-if="!bare" />
-    <CursorGlow />
+    <CompassCursor />
   </UApp>
 </template>

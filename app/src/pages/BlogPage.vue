@@ -10,7 +10,7 @@ import NIcon from '@/components/base/NIcon.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NSkeleton from '@/components/base/NSkeleton.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
-import CtaBand from '@/components/sections/CtaBand.vue'
+import QuoteConfigurator from '@/components/sections/QuoteConfigurator.vue'
 
 const { isMobile } = useViewport()
 
@@ -123,6 +123,6 @@ const ARTICLES_SM = computed<Article[]>(() => all.value.slice(3))
         </div>
       </NContainer>
     </section>
-    <CtaBand />
+    <QuoteConfigurator />
   </div>
 </template>

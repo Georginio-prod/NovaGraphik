@@ -8,7 +8,7 @@ import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
-import CtaBand from '@/components/sections/CtaBand.vue'
+import QuoteConfigurator from '@/components/sections/QuoteConfigurator.vue'
 import MediaLightbox from '@/components/base/MediaLightbox.vue'
 import VideoPlayer from '@/components/base/VideoPlayer.vue'
 import { useSeo } from '@/composables/useSeo'
@@ -133,7 +133,7 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
       </NContainer>
     </section>
 
-    <CtaBand />
+    <QuoteConfigurator />
 
     <MediaLightbox v-if="lightboxSrc" :src="lightboxSrc" @close="lightboxSrc = null" />
   </div>

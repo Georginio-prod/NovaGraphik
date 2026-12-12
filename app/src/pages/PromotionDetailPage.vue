@@ -14,7 +14,7 @@ import NField from '@/components/base/NField.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NQrCode from '@/components/base/NQrCode.vue'
 import PhoneInput from '@/components/base/PhoneInput.vue'
-import CtaBand from '@/components/sections/CtaBand.vue'
+import QuoteConfigurator from '@/components/sections/QuoteConfigurator.vue'
 import { useSeo } from '@/composables/useSeo'
 
 const route = useRoute()
@@ -248,7 +248,7 @@ async function submit() {
         </NContainer>
       </section>
 
-      <CtaBand />
+      <QuoteConfigurator />
     </template>
   </div>
 </template>

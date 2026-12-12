@@ -10,7 +10,7 @@ import NIcon from '@/components/base/NIcon.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NSkeleton from '@/components/base/NSkeleton.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
-import CtaBand from '@/components/sections/CtaBand.vue'
+import QuoteConfigurator from '@/components/sections/QuoteConfigurator.vue'
 
 // Démos affichées tant qu'aucune promotion n'a été publiée depuis le dashboard.
 const mk = (
@@ -178,6 +178,6 @@ function setupReveal() {
       </NContainer>
     </section>
 
-    <CtaBand />
+    <QuoteConfigurator />
   </div>
 </template>

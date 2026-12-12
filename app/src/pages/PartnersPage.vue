@@ -8,7 +8,7 @@ import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NSectionHeader from '@/components/base/NSectionHeader.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
-import CtaBand from '@/components/sections/CtaBand.vue'
+import QuoteConfigurator from '@/components/sections/QuoteConfigurator.vue'
 
 const FALLBACK_PARTNERS = [
   { id: -1, name: 'Visiosphere', logo_url: '' },
@@ -81,6 +81,6 @@ const TESTIMONIALS = computed<any[]>(() => (tLoaded.value && liveTestis.value.le
       </NContainer>
     </section>
 
-    <CtaBand />
+    <QuoteConfigurator />
   </div>
 </template>

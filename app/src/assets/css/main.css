@@ -68,6 +68,17 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Height of the sticky header around the floating navbar pill. Full-bleed
+     heroes pull themselves up by this much to slide under the pill. */
+  :root {
+    --nav-h: 68px;
+  }
+  @media (min-width: 760px) {
+    :root {
+      --nav-h: 80px;
+    }
+  }
+
   html.dark {
     --color-nova-paper: #0a1519;
     --color-nova-fog: #0f1e24;

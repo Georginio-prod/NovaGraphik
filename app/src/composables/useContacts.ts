@@ -19,19 +19,24 @@ export const mailtoHref = (email: string) => `mailto:${email.trim()}`
 // RFC 3966 forbids spaces in a tel: URI, so keep only the digits and the leading +.
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`
 
+// wa.me wants the international number as digits only, then the prefilled message.
+export const whatsappHref = (phone: string, text: string) =>
+  `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`
+
 /** Nova's public contact details (dashboard settings, with defaults), each with its link. */
 export function useContacts() {
   const { get } = useSettings()
 
+  const phone = computed(() => get('contact_phone', DEFAULT_PHONE))
+
   const contacts = computed<ContactDetail[]>(() => {
     const email = get('contact_email', NOVA_CONTACT_EMAIL)
-    const phone = get('contact_phone', DEFAULT_PHONE)
     return [
       { icon: 'mail', label: 'E-mail', value: email, href: mailtoHref(email) },
-      { icon: 'phone', label: 'Téléphone', value: phone, href: telHref(phone) },
+      { icon: 'phone', label: 'Téléphone', value: phone.value, href: telHref(phone.value) },
       { icon: 'map-pin', label: 'Localisation', value: get('contact_location', DEFAULT_LOCATION) },
     ]
   })
 
-  return { contacts }
+  return { contacts, phone }
 }

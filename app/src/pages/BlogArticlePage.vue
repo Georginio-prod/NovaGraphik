@@ -7,7 +7,7 @@ import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
-import CtaBand from '@/components/sections/CtaBand.vue'
+import QuoteConfigurator from '@/components/sections/QuoteConfigurator.vue'
 import { useSeo } from '@/composables/useSeo'
 
 const route = useRoute()
@@ -108,6 +108,6 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
       </NContainer>
     </section>
 
-    <CtaBand />
+    <QuoteConfigurator />
   </div>
 </template>

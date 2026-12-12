@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useViewport } from '@/composables/useViewport'
 import NEyebrow from '@/components/base/NEyebrow.vue'
+import { useHeroUnderNav } from '@/composables/useNavSurface'
 
 defineProps<{
   eyebrow: string
@@ -9,10 +10,13 @@ defineProps<{
 }>()
 
 const { isMobile } = useViewport()
+
+// The banner slides under the floating navbar pill, which stays see-through over it.
+useHeroUnderNav(() => 'dark')
 </script>
 
 <template>
-  <section class="bg-nova-navy-900 relative overflow-hidden">
+  <section class="bg-nova-navy-900 relative overflow-hidden -mt-[var(--nav-h)]">
     <img
       src="/assets/compass-mark-white.png"
       alt=""
@@ -20,7 +24,7 @@ const { isMobile } = useViewport()
     />
     <div
       class="mx-auto max-w-[1200px] relative"
-      :class="isMobile ? 'px-5 py-14 pb-12' : 'px-8 pt-[88px] pb-[72px]'"
+      :class="isMobile ? 'px-5 pt-[calc(var(--nav-h)+48px)] pb-12' : 'px-8 pt-[calc(var(--nav-h)+80px)] pb-[72px]'"
     >
       <NEyebrow on-dark v-enter="0" class="mb-[18px]">{{ eyebrow }}</NEyebrow>
       <h1

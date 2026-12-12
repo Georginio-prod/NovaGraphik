@@ -9,7 +9,7 @@ import NSectionHeader from '@/components/base/NSectionHeader.vue'
 import NField from '@/components/base/NField.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
-import CtaBand from '@/components/sections/CtaBand.vue'
+import QuoteConfigurator from '@/components/sections/QuoteConfigurator.vue'
 
 // ─── Content (rebuilt from the live VTC landing) ──────────────────────────────
 // Numeric stats animate with a count-up; non-numeric values render as-is.
@@ -585,6 +585,6 @@ function fmtStat(i: number): string {
       </NContainer>
     </section>
 
-    <CtaBand />
+    <QuoteConfigurator />
   </div>
 </template>

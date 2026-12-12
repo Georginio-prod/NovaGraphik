@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { NOVA_CONTACT_EMAIL, mailtoHref, useContacts } from '@/composables/useContacts'
 import { useSettings } from '@/composables/useSettings'
 import { track } from '@/lib/analytics'
+import { QUOTE_SUMMARY_PARAM } from '@/lib/quote'
 import { supabase } from '@/lib/supabase'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
@@ -121,7 +123,10 @@ function toggleService(s: string) {
 const name = ref('')
 const email = ref('')
 const phone = ref('')
-const message = ref('')
+// The quote configurator sends its recap along so the visitor only adds details.
+const route = useRoute()
+const quoteSummary = route.query[QUOTE_SUMMARY_PARAM]
+const message = ref(typeof quoteSummary === 'string' ? quoteSummary : '')
 const errors = ref<{ name?: string; email?: string; phone?: string; message?: string }>({})
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
