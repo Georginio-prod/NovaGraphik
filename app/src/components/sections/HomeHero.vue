@@ -73,7 +73,7 @@ useHeroUnderNav(() => 'dark')
       <p v-enter="2" class="m-0 text-[17px] tab:text-[18px] leading-relaxed text-fg-on-dark-2 max-w-[600px]">{{ subtitle }}</p>
 
       <div v-enter="3" class="flex gap-3 flex-wrap justify-center">
-        <NButton v-magnetic variant="accent" size="lg" icon="arrow-right" to="/contact" class="!rounded-full">Demander un devis</NButton>
+        <NButton variant="accent" size="lg" icon="arrow-right" to="/contact" class="!rounded-full">Demander un devis</NButton>
         <RouterLink
           to="/portfolios"
           class="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-nova-navy-900/45 backdrop-blur-[14px] px-[26px] py-[15px] text-[15px] font-semibold text-white no-underline transition-colors duration-nova hover:border-nova-lime"

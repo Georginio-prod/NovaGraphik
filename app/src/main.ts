@@ -7,7 +7,6 @@ import ui from '@nuxt/ui/vue-plugin'
 import App from './App.vue'
 import { vReveal } from './directives/reveal'
 import { vEnter } from './directives/enter'
-import { vMagnetic } from './directives/magnetic'
 import { ScrollTrigger } from './lib/gsap'
 import { useAuth } from './composables/useAuth'
 import { initTheme } from './composables/useTheme'
@@ -121,7 +120,6 @@ app.use(router)
 app.use(ui)
 app.directive('reveal', vReveal)
 app.directive('enter', vEnter)
-app.directive('magnetic', vMagnetic)
 
 // Setting a handler replaces Vue's own console logging, so keep it.
 app.config.errorHandler = (error, _instance, info) => {

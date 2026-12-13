@@ -150,7 +150,7 @@ function onFocusOut(event: FocusEvent) {
 
           <div v-if="isFullNav" class="flex gap-2.5 items-center">
             <ThemeToggle on-dark />
-            <NButton v-magnetic variant="accent" size="sm" to="/contact" class="!rounded-full !px-5 !py-3">Demander un devis</NButton>
+            <NButton variant="accent" size="sm" to="/contact" class="!rounded-full !px-5 !py-3">Demander un devis</NButton>
           </div>
 
           <button
