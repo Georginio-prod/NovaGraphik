@@ -30,7 +30,7 @@ const classes = computed(() => {
   }
   const variants = {
     accent:
-      'bg-nova-lime text-[#042b16] shadow-nova-lime hover:brightness-105 hover:-translate-y-px',
+      'bg-nova-lime text-[#042b16] shadow-nova-lime hover:brightness-105',
     primary: 'bg-nova-navy text-white hover:bg-nova-navy-700',
     ghost: 'bg-transparent text-nova-navy border-line-strong hover:border-nova-navy',
     ghostDark:
