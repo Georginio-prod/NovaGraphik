@@ -38,6 +38,7 @@ const router = createRouter({
     { path: '/partenaires', name: 'partenaires', component: () => import('./pages/PartnersPage.vue'), meta: { seo: { title: 'Partenaires', description: 'Ils nous font confiance : les partenaires et clients de Nova Graphik Visu.' } } },
     { path: '/grille-tarifaire', name: 'tarifs', component: () => import('./pages/PricingPage.vue'), meta: { seo: { title: 'Grille tarifaire', description: 'Découvrez les formules et tarifs de Nova Graphik Visu pour vos projets de design et communication.' } } },
     { path: '/site-web-vtc', name: 'vtc', component: () => import('./pages/VtcPage.vue'), meta: { seo: { title: 'Site web pour VTC', description: 'Création de sites web professionnels pour chauffeurs VTC par Nova Graphik Visu : réservation, image de marque et visibilité.' } } },
+    { path: '/politique-de-confidentialite', name: 'confidentialite', component: () => import('./pages/PrivacyPolicyPage.vue'), meta: { seo: { title: 'Politique de confidentialité', description: 'Comment Nova Graphik Visu collecte, utilise et protège vos données personnelles, et comment exercer vos droits.' } } },
     { path: '/equipe/:slug', name: 'member', component: () => import('./pages/MemberPage.vue') },
     { path: '/portfolio/:slug', name: 'project', component: () => import('./pages/ProjectPage.vue') },
     { path: '/admin/login', name: 'login', component: () => import('./pages/LoginPage.vue'), meta: { bare: true, seo: { noindex: true } } },
