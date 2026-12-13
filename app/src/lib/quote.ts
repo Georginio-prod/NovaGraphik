@@ -129,7 +129,7 @@ export function formatSurchargeRate(rate: number): string {
 }
 
 const WHATSAPP_GREETING = 'Bonjour Nova Graphik, voici mon projet :'
-const NO_SERVICE_PLACEHOLDER = '—'
+const NO_SERVICE_PLACEHOLDER = 'Aucune prestation'
 
 /** Plain-text recap of the estimate: one line per prestation, the deadline, then the total. */
 export function quoteRecap(estimate: QuoteEstimate, deadline: Deadline): string {

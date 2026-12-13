@@ -247,8 +247,8 @@ function fmtStat(i: number): string {
                   <span class="text-[11px] font-glyphic uppercase tracking-[0.18em] text-fg-on-dark-3">Réserver</span>
                 </div>
                 <div class="space-y-3">
-                  <div class="rounded-md bg-white/[0.06] px-3 py-2.5 text-[13px] text-fg-on-dark-2">📍 Départ — Aéroport</div>
-                  <div class="rounded-md bg-white/[0.06] px-3 py-2.5 text-[13px] text-fg-on-dark-2">🏁 Arrivée — Centre-ville</div>
+                  <div class="rounded-md bg-white/[0.06] px-3 py-2.5 text-[13px] text-fg-on-dark-2">📍 Départ : Aéroport</div>
+                  <div class="rounded-md bg-white/[0.06] px-3 py-2.5 text-[13px] text-fg-on-dark-2">🏁 Arrivée : Centre-ville</div>
                   <div class="flex items-center justify-between rounded-md bg-nova-lime/15 px-3 py-2.5">
                     <span class="text-[13px] text-white">Estimation</span>
                     <span class="font-display text-lg font-semibold text-nova-lime">48 €</span>

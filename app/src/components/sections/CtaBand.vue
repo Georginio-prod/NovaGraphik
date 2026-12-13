@@ -14,7 +14,7 @@ import NButton from '@/components/base/NButton.vue'
         Donnons vie à votre marque.
       </h2>
       <p class="text-[17px] text-white/85 max-w-[520px] mx-auto my-[18px] mb-8">
-        Parlons de votre projet — nous répondons sous 24 h avec une proposition sur mesure.
+        Parlons de votre projet : nous répondons sous 24 h avec une proposition sur mesure.
       </p>
       <div class="flex gap-3.5 justify-center flex-wrap">
         <NButton variant="accent" size="lg" icon="arrow-right" to="/contact">Demander un devis</NButton>

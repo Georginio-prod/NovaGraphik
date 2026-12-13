@@ -153,7 +153,7 @@ describe('quoteServices', () => {
   })
 
   it('shows a dash when nothing is selected', () => {
-    expect(quoteServices(estimateQuote([], NO_RUSH))).toBe('—')
+    expect(quoteServices(estimateQuote([], NO_RUSH))).toBe('Aucune prestation')
   })
 })
 

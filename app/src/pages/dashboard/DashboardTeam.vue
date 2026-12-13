@@ -190,7 +190,7 @@ async function onDrop() {
           <input v-model="cur.role" :class="inputClass" placeholder="Ex. Graphiste Designer" @input="onEdit" />
           <label :class="labelClass">Supérieur (organigramme)</label>
           <select :value="cur.parent_id ?? ''" :class="inputClass" @change="setParent">
-            <option value="">— Aucun (racine) —</option>
+            <option value="">Aucun (racine)</option>
             <option v-for="p in parentOptions" :key="p.id" :value="p.id">{{ p.name }}</option>
           </select>
         </div>

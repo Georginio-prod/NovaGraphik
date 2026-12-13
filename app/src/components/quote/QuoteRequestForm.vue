@@ -171,7 +171,7 @@ function reset() {
           <NIcon name="check" :size="30" color="#042b16" :stroke-width="2.5" />
         </div>
         <h3 class="font-display text-[28px] font-semibold m-0 mb-2 text-fg-1">Demande envoyée !</h3>
-        <p class="text-[15px] text-fg-2 m-0 mb-6">Merci — nous vous répondons sous 24 h.</p>
+        <p class="text-[15px] text-fg-2 m-0 mb-6">Merci, nous vous répondons sous 24 h.</p>
         <NButton variant="ghost" class="!rounded-full" @click="reset">Nouvelle demande</NButton>
       </div>
 

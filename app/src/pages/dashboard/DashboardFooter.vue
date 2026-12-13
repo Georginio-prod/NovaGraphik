@@ -12,7 +12,7 @@ const labelClass = 'block text-[11px] font-semibold tracking-wider uppercase tex
 
 // key, label, placeholder, type ('text' | 'textarea')
 const FIELDS: [string, string, string, 'text' | 'textarea'][] = [
-  ['footer_description', 'Description (sous le logo)', 'Agence de communication visuelle — identité, print, digital & motion design.', 'textarea'],
+  ['footer_description', 'Description (sous le logo)', 'Agence de communication visuelle : identité, print, digital & motion design.', 'textarea'],
   ['footer_newsletter_title', 'Titre du bloc abonnement', "S'abonner", 'text'],
   ['footer_newsletter_text', 'Texte du bloc abonnement', 'Recevez nos derniers projets.', 'text'],
   ['footer_copyright', 'Mention en bas de page', '© 2026 Nova Graphik. Tous droits réservés.', 'text'],

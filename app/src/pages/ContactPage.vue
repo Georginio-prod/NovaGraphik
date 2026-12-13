@@ -31,7 +31,7 @@ const socials = computed<[string, string][]>(() =>
     <PageBanner
       eyebrow="Contact · Devis"
       title="Parlons de votre projet"
-      intro="Composez votre projet, l'estimation suit chaque choix — nous revenons vers vous sous 24 h avec une proposition sur mesure."
+      intro="Composez votre projet, l'estimation suit chaque choix : nous revenons vers vous sous 24 h avec une proposition sur mesure."
     />
     <section class="py-11 tab:py-16 pb-16 tab:pb-24 bg-nova-paper" aria-labelledby="quote-request-title">
       <NContainer>

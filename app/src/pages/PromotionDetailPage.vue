@@ -164,7 +164,7 @@ async function submit() {
 
               <div v-if="codes.length" class="mt-9">
                 <NEyebrow>Codes promo Nova</NEyebrow>
-                <p class="text-[13.5px] text-fg-3 mt-1.5 mb-4">Chaque code commence par <strong class="text-nova-teal">NOVA</strong> — il atteste que l'offre vous est proposée par Nova Graphik.</p>
+                <p class="text-[13.5px] text-fg-3 mt-1.5 mb-4">Chaque code commence par <strong class="text-nova-teal">NOVA</strong> : il atteste que l'offre vous est proposée par Nova Graphik.</p>
                 <div class="grid gap-3 grid-cols-1 tab:grid-cols-2">
                   <div
                     v-for="c in codes"
@@ -218,7 +218,7 @@ async function submit() {
                   <label class="block text-[11px] font-semibold tracking-wider uppercase text-fg-2 mb-2">Offre choisie</label>
                   <select v-model="selectedCode" class="w-full box-border font-sans text-fg-1 bg-nova-paper border border-line-strong rounded-sm px-3.5 py-3 outline-none mb-4 focus:border-nova-lime focus:shadow-[0_0_0_3px_rgba(12,242,93,0.18)]">
                     <option v-for="c in codes" :key="c.code" :value="c.code">
-                      {{ c.code }}{{ c.label ? ' — ' + c.label : '' }}
+                      {{ c.code }}{{ c.label ? ' · ' + c.label : '' }}
                     </option>
                   </select>
                 </div>
