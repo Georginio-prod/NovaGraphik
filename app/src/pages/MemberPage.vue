@@ -15,7 +15,7 @@ const loading = ref(true)
 const notFound = ref(false)
 
 useSeo({
-  title: () => (member.value ? `${member.value.name} — ${member.value.role}` : undefined),
+  title: () => (member.value ? `${member.value.name}, ${member.value.role}` : undefined),
   description: () => member.value?.bio || undefined,
   image: () => member.value?.photo || undefined,
   noindex: () => notFound.value,

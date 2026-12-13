@@ -26,7 +26,7 @@ export const TEMPLATES: SectionTemplate[] = [
   {
     key: 'text',
     label: 'Texte centré',
-    description: 'Un intertitre, un titre et un paragraphe — sobre et éditorial.',
+    description: 'Un intertitre, un titre et un paragraphe, sobre et éditorial.',
     previewIcon: 'file-text',
     fields: ['eyebrow', 'title', 'body'],
     defaults: { type: 'Section', title: 'Nouveau titre', body: 'Votre contenu ici…' },
@@ -71,7 +71,7 @@ export const TEMPLATES: SectionTemplate[] = [
   {
     key: 'banner',
     label: 'Bannière sombre',
-    description: 'Bloc plein cadre teal-navy avec titre — fort impact.',
+    description: 'Bloc plein cadre teal-navy avec titre, fort impact.',
     previewIcon: 'layers',
     fields: ['eyebrow', 'title', 'body'],
     defaults: { type: 'Bannière', title: 'Un message fort', body: 'Sous-titre de la bannière…' },
@@ -79,13 +79,13 @@ export const TEMPLATES: SectionTemplate[] = [
   {
     key: 'cta',
     label: 'Appel à l’action',
-    description: 'Titre, texte et un bouton — pour inciter à vous contacter.',
+    description: 'Titre, texte et un bouton pour inciter à vous contacter.',
     previewIcon: 'megaphone',
     fields: ['title', 'body', 'button'],
     defaults: {
       type: 'CTA',
       title: 'Donnons vie à votre marque.',
-      body: 'Parlons de votre projet — réponse sous 24 h.',
+      body: 'Parlons de votre projet : réponse sous 24 h.',
       data: { buttonLabel: 'Demander un devis', buttonLink: '/contact' },
     },
   },

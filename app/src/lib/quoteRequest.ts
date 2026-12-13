@@ -67,7 +67,7 @@ async function sendViaFormSubmit(request: QuoteRequest, attachment: UploadedAtta
     'Téléphone': request.phone,
     Prestations: request.services,
     Message: request.message,
-    _subject: `Nouvelle demande de devis — ${request.name}`,
+    _subject: `Nouvelle demande de devis : ${request.name}`,
     _template: 'table',
     _replyto: request.email,
   }

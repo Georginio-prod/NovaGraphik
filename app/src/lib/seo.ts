@@ -16,7 +16,7 @@ export const TITLE_SUFFIX = SITE_NAME
 
 /** Default social-share / fallback description (≤ 160 chars). */
 export const DEFAULT_DESCRIPTION =
-  'Nova Graphik Visu — agence de communication visuelle : identité de marque, ' +
+  'Nova Graphik Visu, agence de communication visuelle : identité de marque, ' +
   'supports imprimés, motion design, 3D, photo et sites web sur mesure.'
 
 /** Default Open Graph image (place a 1200×630 file at public/og-cover.jpg). */
@@ -35,7 +35,7 @@ export function absoluteUrl(path = '/'): string {
 
 /** Compose a full <title>: "Page | Nova Graphik Visu" (home uses the brand). */
 export function pageTitle(title?: string): string {
-  if (!title) return `${SITE_NAME} — Communication visuelle & design`
+  if (!title) return `${SITE_NAME} | Communication visuelle & design`
   return `${title} | ${TITLE_SUFFIX}`
 }
 

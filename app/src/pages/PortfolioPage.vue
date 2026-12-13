@@ -45,7 +45,7 @@ const showcaseSlides = computed(() => buildShowcaseSlides(items.value, MAX_SHOWC
     <PortfolioShowcaseHero
       eyebrow="Portfolios Graphik"
       title="Plongez dans nos projets"
-      intro="Laissez-vous inspirer par notre univers créatif — chaque réalisation raconte une histoire de marque."
+      intro="Laissez-vous inspirer par notre univers créatif : chaque réalisation raconte une histoire de marque."
       :slides="showcaseSlides"
       :grid-anchor="`#${GRID_ID}`"
     />

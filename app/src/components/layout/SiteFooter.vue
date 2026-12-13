@@ -52,7 +52,7 @@ const tagline = computed(() => get('tagline', "L'essence du raffinement").toUppe
 const siteTitle = computed(() => get('site_title', 'Nova Graphik'))
 // Footer texts — editable from the dashboard "Pied de page" section.
 const description = computed(() =>
-  get('footer_description', 'Agence de communication visuelle — identité, print, digital & motion design.'),
+  get('footer_description', 'Agence de communication visuelle : identité, print, digital & motion design.'),
 )
 const newsletterTitle = computed(() => get('footer_newsletter_title', "S'abonner"))
 const newsletterText = computed(() => get('footer_newsletter_text', 'Recevez nos derniers projets.'))
@@ -138,7 +138,13 @@ const copyright = computed(
         :class="isMobile ? 'mt-9' : 'mt-14'"
       >
         <span class="font-glyphic text-[11px] tracking-[0.22em] text-fg-on-dark-3">{{ tagline }}</span>
-        <span class="text-xs text-fg-on-dark-3">{{ copyright }}</span>
+        <div class="flex items-center gap-4 flex-wrap">
+          <RouterLink
+            to="/politique-de-confidentialite"
+            class="text-xs text-fg-on-dark-3 no-underline transition-colors duration-nova hover:text-white"
+          >Politique de confidentialité</RouterLink>
+          <span class="text-xs text-fg-on-dark-3">{{ copyright }}</span>
+        </div>
       </div>
     </div>
   </footer>
