@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useIntervalFn } from '@vueuse/core'
 import type { ShowcaseSlide, ShowcaseTone } from '@/lib/hero'
 import { showcaseWordSize, slidePosition, wrapIndex } from '@/lib/hero'
 import { type HeroTone, useHeroUnderNav } from '@/composables/useNavSurface'
@@ -78,6 +79,20 @@ const eyebrowText = computed(() => (hasSeveralSlides.value ? `${props.eyebrow} Â
 function goTo(index: number) {
   activeIndex.value = wrapIndex(index, props.slides.length)
 }
+
+const AUTOPLAY_INTERVAL_MS = 5000
+const autoplay = useIntervalFn(() => goTo(activeIndex.value + 1), AUTOPLAY_INTERVAL_MS, { immediate: false })
+
+// Any slide change (arrow, dot or autoplay tick) restarts the countdown, so a
+// slide picked by hand always stays a full interval before moving on.
+watch(
+  [hasSeveralSlides, activeIndex],
+  () => {
+    autoplay.pause()
+    if (hasSeveralSlides.value) autoplay.resume()
+  },
+  { immediate: true },
+)
 
 useHeroUnderNav(() => palette.value.navTone)
 </script>
