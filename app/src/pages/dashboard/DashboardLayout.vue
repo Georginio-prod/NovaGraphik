@@ -19,6 +19,7 @@ const NAV: [string, string, string][] = [
   ['inbox', 'Commandes', '/admin/commandes'],
   ['award', 'Partenaires', '/admin/partenaires'],
   ['tag', 'Tarifs', '/admin/tarifs'],
+  ['circle-help', 'FAQ', '/admin/faq'],
   ['menu', 'Navigation', '/admin/navigation'],
   ['layers', 'Pied de page', '/admin/footer'],
   ['settings', 'Réglages', '/admin/settings'],

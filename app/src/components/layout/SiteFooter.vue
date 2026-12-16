@@ -140,6 +140,10 @@ const copyright = computed(
         <span class="font-glyphic text-[11px] tracking-[0.22em] text-fg-on-dark-3">{{ tagline }}</span>
         <div class="flex items-center gap-4 flex-wrap">
           <RouterLink
+            to="/faq"
+            class="text-xs text-fg-on-dark-3 no-underline transition-colors duration-nova hover:text-white"
+          >FAQ</RouterLink>
+          <RouterLink
             to="/politique-de-confidentialite"
             class="text-xs text-fg-on-dark-3 no-underline transition-colors duration-nova hover:text-white"
           >Politique de confidentialité</RouterLink>

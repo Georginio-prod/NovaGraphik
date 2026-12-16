@@ -44,6 +44,7 @@ const RES: Record<string, Res> = {
   'pricing-items': { table: 'pricing_items', list: 'items', item: 'item' },
   'pricing-formulas': { table: 'pricing_formulas', list: 'items', item: 'item' },
   promotions: { table: 'promotions', list: 'items', item: 'item', slugFrom: 'title' },
+  faq: { table: 'faq_items', list: 'items', item: 'item' },
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -298,6 +299,14 @@ export interface Testimonial {
   quote: string
   author_name: string
   author_role: string
+  position: number
+  visible: number
+}
+
+export interface FaqItem {
+  id: number
+  question: string
+  answer: string
   position: number
   visible: number
 }

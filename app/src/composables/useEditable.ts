@@ -10,6 +10,7 @@ import type {
   PricingItem,
   PricingFormula,
   Promotion,
+  FaqItem,
 } from '@/lib/api'
 
 /**
@@ -44,3 +45,4 @@ export const useTestimonials = makeLoader<Testimonial>('/testimonials')
 export const usePricingItems = makeLoader<PricingItem>('/pricing-items')
 export const usePricingFormulas = makeLoader<PricingFormula>('/pricing-formulas')
 export const usePromotions = makeLoader<Promotion>('/promotions')
+export const useFaq = makeLoader<FaqItem>('/faq')
