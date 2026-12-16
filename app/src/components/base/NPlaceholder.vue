@@ -9,6 +9,8 @@ const props = withDefaults(defineProps<{
   height?: number | string
   radius?: string
   src?: string
+  /** Fixed frame ratio (e.g. "16 / 10") that wins over the image's cropped format, for even grids. */
+  ratio?: string
 }>(), {
   idx: 0,
   height: 200,
@@ -22,7 +24,7 @@ const heightCss = computed(() =>
 // When the image carries a cropped format (`?ar=`), size the frame to it so the
 // chosen ratio is honoured instead of being re-cropped by the fixed height.
 const boxStyle = computed(() => {
-  const ar = aspectCss(props.src)
+  const ar = props.ratio ?? aspectCss(props.src)
   return ar
     ? { aspectRatio: ar, background: novaGrad(props.idx) }
     : { height: heightCss.value, background: novaGrad(props.idx) }
