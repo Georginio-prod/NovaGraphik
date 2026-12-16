@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALL_CATEGORIES, articleCategories, filterByCategory, parseArticleDate, sortNewestFirst } from './blog'
+import { ALL_CATEGORIES, articleCategories, filterByCategory, hasReadableDate, sortNewestFirst } from './blog'
 import type { Article } from './api'
 
 const article = (overrides: Partial<Article>): Article => ({
@@ -16,18 +16,13 @@ const article = (overrides: Partial<Article>): Article => ({
   ...overrides,
 })
 
-describe('parseArticleDate', () => {
-  it('reads a full month name', () => {
-    expect(parseArticleDate('06 juin 2026')).toBe(Date.UTC(2026, 5, 6))
+describe('hasReadableDate', () => {
+  it('accepts a French date label', () => {
+    expect(hasReadableDate(article({ date: '15 déc. 2026' }))).toBe(true)
   })
 
-  it('reads an abbreviated month with an accent and a dot', () => {
-    expect(parseArticleDate('15 déc. 2026')).toBe(Date.UTC(2026, 11, 15))
-  })
-
-  it('returns NaN for a label it cannot read', () => {
-    expect(parseArticleDate('bientôt')).toBeNaN()
-    expect(parseArticleDate('12 brumaire 2026')).toBeNaN()
+  it('flags a label to fix', () => {
+    expect(hasReadableDate(article({ date: 'décembre' }))).toBe(false)
   })
 })
 
