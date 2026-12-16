@@ -306,6 +306,8 @@ export interface PricingItem {
   id: number
   group_title: string
   group_icon: string
+  /** The one-week deadline discount applies to this group (off for websites). */
+  group_week_discount: boolean
   name: string
   description: string
   price: string

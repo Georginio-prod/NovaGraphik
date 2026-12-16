@@ -5,10 +5,11 @@ import { useContacts, whatsappHref } from '@/composables/useContacts'
 import { track } from '@/lib/analytics'
 import {
   describeTotalChange,
+  formatAdjustmentRate,
   formatAmount,
   formatPrice,
   formatRange,
-  formatSurchargeRate,
+  formatSignedRange,
   quoteSummary,
   type Deadline,
   type QuoteEstimate,
@@ -61,7 +62,7 @@ function trackWhatsappShare() {
   track('quote_estimate_shared', {
     channel: 'whatsapp',
     line_count: props.estimate.lines.length,
-    has_deadline_surcharge: Boolean(props.estimate.surcharge),
+    deadline_adjustment_rate: props.deadline.priceAdjustmentRate,
   })
 }
 </script>
@@ -163,11 +164,14 @@ function trackWhatsappShare() {
             <span class="min-w-0">Délai : {{ deadline.label }}</span>
             <span
               class="whitespace-nowrap transition-colors duration-nova"
-              :class="estimate.surcharge ? 'text-nova-lime' : 'text-white'"
-            >{{ estimate.surcharge ? formatSurchargeRate(deadline.surchargeRate) : 'sans supplément' }}</span>
+              :class="estimate.adjustment ? 'text-nova-lime' : 'text-white'"
+            >{{ estimate.adjustment ? formatAdjustmentRate(deadline.priceAdjustmentRate) : 'prix normal' }}</span>
           </span>
-          <span v-if="estimate.surcharge" class="text-[12.5px] text-fg-on-dark-3 tabular-nums">
-            soit {{ formatRange(estimate.surcharge) }}
+          <span v-if="estimate.adjustment" class="text-[12.5px] text-fg-on-dark-3 tabular-nums">
+            soit {{ formatSignedRange(estimate.adjustment) }}
+          </span>
+          <span v-if="estimate.linesWithoutDiscount.length" class="text-[12.5px] text-fg-on-dark-3">
+            Sans remise : {{ estimate.linesWithoutDiscount.map(({ name }) => name).join(', ') }}
           </span>
         </li>
       </TransitionGroup>

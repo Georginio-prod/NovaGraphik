@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useContacts } from '@/composables/useContacts'
 import { useSettings } from '@/composables/useSettings'
-import { DEADLINE_SURCHARGE_RATE, formatSurchargeRate } from '@/lib/quote'
+import { EXPRESS_DEADLINE, WEEK_DEADLINE, formatAdjustmentRate } from '@/lib/quote'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -52,7 +52,9 @@ const socials = computed<[string, string][]>(() =>
             <p class="m-0 text-[14px] leading-relaxed text-fg-2">
               Prix « à partir de » issus de notre
               <RouterLink to="/grille-tarifaire" class="text-nova-teal font-semibold">grille tarifaire</RouterLink>.
-              Un délai imposé ajoute {{ formatSurchargeRate(DEADLINE_SURCHARGE_RATE) }}.
+              Livraison en 48 h au prix normal, express en 24 h à
+              {{ formatAdjustmentRate(EXPRESS_DEADLINE.priceAdjustmentRate) }}, ou une semaine à
+              {{ formatAdjustmentRate(WEEK_DEADLINE.priceAdjustmentRate) }} (hors sites web).
             </p>
           </div>
 

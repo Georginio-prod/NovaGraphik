@@ -3,20 +3,23 @@ import {
   DEADLINES,
   describeTotalChange,
   estimateQuote,
+  formatAdjustmentRate,
   formatRange,
-  formatSurchargeRate,
+  formatSignedRange,
   groupPricingItems,
   parsePrice,
   quoteRecap,
   quoteRequestMessage,
   quoteServices,
   quoteSummary,
-  type Deadline,
+  EXPRESS_DEADLINE,
+  STANDARD_DEADLINE,
+  WEEK_DEADLINE,
 } from './quote'
 import type { PricingItem } from './api'
 
-const NO_RUSH: Deadline = { label: 'Pas pressé', surchargeRate: 0 }
-const URGENT: Deadline = { label: 'Urgent (48 h)', surchargeRate: 0.2 }
+const NO_RUSH = STANDARD_DEADLINE
+const URGENT = EXPRESS_DEADLINE
 
 // Intl uses narrow no-break spaces as thousand separators in fr-FR.
 const plainSpaces = (text: string) => text.replace(/[  ]/g, ' ')
@@ -44,25 +47,60 @@ describe('estimateQuote', () => {
   const retouche = { name: 'Retouche', price: '3 000 – 7 000' }
   const affiche = { name: 'Affiche grand format', price: 'Sur devis' }
 
-  it('adds the priced lines without surcharge when there is no deadline', () => {
+  it('adds the priced lines at the grid price on the standard 48 h deadline', () => {
     const estimate = estimateQuote([logo, retouche], NO_RUSH)
 
     expect(estimate.total).toEqual({ min: 28000, max: 32000 })
-    expect(estimate.surcharge).toBeNull()
+    expect(estimate.adjustment).toBeNull()
   })
 
-  it('adds 20 % when a deadline is imposed', () => {
+  it('adds 20 % for an express delivery', () => {
     const estimate = estimateQuote([logo, retouche], URGENT)
 
     expect(estimate.subtotal).toEqual({ min: 28000, max: 32000 })
-    expect(estimate.surcharge).toEqual({ min: 5600, max: 6400 })
+    expect(estimate.adjustment).toEqual({ min: 5600, max: 6400 })
     expect(estimate.total).toEqual({ min: 33600, max: 38400 })
   })
 
-  it('rounds the surcharge to the nearest 100 FCFA', () => {
+  it('takes 10 % off when the visitor can wait a week', () => {
+    const estimate = estimateQuote([logo, retouche], WEEK_DEADLINE)
+
+    expect(estimate.adjustment).toEqual({ min: -2800, max: -3200 })
+    expect(estimate.total).toEqual({ min: 25200, max: 28800 })
+  })
+
+  it('leaves the groups without the week discount at the grid price', () => {
+    const website = { name: 'Maquette de site web', price: '50 000', group_week_discount: false }
+
+    const estimate = estimateQuote([logo, website], WEEK_DEADLINE)
+
+    expect(estimate.adjustment).toEqual({ min: -2500, max: -2500 })
+    expect(estimate.total).toEqual({ min: 72500, max: 72500 })
+    expect(estimate.linesWithoutDiscount.map(({ name }) => name)).toEqual(['Maquette de site web'])
+  })
+
+  it('still surcharges the groups without the week discount on express', () => {
+    const website = { name: 'Maquette de site web', price: '50 000', group_week_discount: false }
+
+    const estimate = estimateQuote([website], URGENT)
+
+    expect(estimate.adjustment).toEqual({ min: 10000, max: 10000 })
+    expect(estimate.linesWithoutDiscount).toEqual([])
+  })
+
+  it('has no adjustment when only groups without the discount are picked for a week', () => {
+    const website = { name: 'Maquette de site web', price: '50 000', group_week_discount: false }
+
+    const estimate = estimateQuote([website], WEEK_DEADLINE)
+
+    expect(estimate.adjustment).toBeNull()
+    expect(estimate.total).toEqual({ min: 50000, max: 50000 })
+  })
+
+  it('rounds the adjustment to the nearest 100 FCFA', () => {
     const estimate = estimateQuote([{ name: 'Signature mail', price: '8 250' }], URGENT)
 
-    expect(estimate.surcharge).toEqual({ min: 1700, max: 1700 })
+    expect(estimate.adjustment).toEqual({ min: 1700, max: 1700 })
   })
 
   it('flags lines priced on quote and leaves them out of the total', () => {
@@ -76,13 +114,13 @@ describe('estimateQuote', () => {
     const estimate = estimateQuote([affiche], URGENT)
 
     expect(estimate.total).toBeNull()
-    expect(estimate.surcharge).toBeNull()
+    expect(estimate.adjustment).toBeNull()
   })
 })
 
 describe('DEADLINES', () => {
-  it('surcharges every imposed deadline by 20 %, never the relaxed one', () => {
-    expect(DEADLINES.map((deadline) => deadline.surchargeRate)).toEqual([0, 0.2, 0.2])
+  it('goes from one week (-10 %) to the standard 48 h to express 24 h (+20 %)', () => {
+    expect(DEADLINES.map((deadline) => deadline.priceAdjustmentRate)).toEqual([-0.1, 0, 0.2])
   })
 })
 
@@ -91,8 +129,16 @@ describe('formatting', () => {
     expect(plainSpaces(formatRange({ min: 50000, max: 100000 }))).toBe('50 000 à 100 000 FCFA')
   })
 
-  it('formats a surcharge rate as a percentage', () => {
-    expect(formatSurchargeRate(0.2)).toBe('+20 %')
+  it('formats a surcharge rate as a signed percentage', () => {
+    expect(formatAdjustmentRate(0.2)).toBe('+20 %')
+  })
+
+  it('formats a discount rate with a true minus', () => {
+    expect(formatAdjustmentRate(-0.1)).toBe('−10 %')
+  })
+
+  it('signs a negative range with a true minus and positive bounds', () => {
+    expect(plainSpaces(formatSignedRange({ min: -2500, max: -3000 }))).toBe('−2 500 à 3 000 FCFA')
   })
 })
 
@@ -132,7 +178,7 @@ describe('quoteSummary', () => {
       [
         'Bonjour Nova Graphik, voici mon projet :',
         '- Logo professionnel : 25 000 FCFA',
-        'Délai : Urgent (48 h) (+20 %, soit 5 000 FCFA)',
+        'Délai : Express (24 h) (+20 %, soit +5 000 FCFA)',
         'Estimation : 30 000 FCFA',
       ].join('\n'),
     )
@@ -168,7 +214,7 @@ describe('quoteRequestMessage', () => {
         'Pour le lancement de ma boutique.',
         '',
         '- Logo professionnel : 25 000 FCFA',
-        'Délai : Pas pressé',
+        'Délai : Pas pressé (48 h)',
         'Estimation : 25 000 FCFA',
       ].join('\n'),
     )
@@ -190,6 +236,7 @@ describe('groupPricingItems', () => {
     id: 1,
     group_title: 'Identité visuelle',
     group_icon: 'palette',
+    group_week_discount: true,
     name: 'Logo',
     description: '',
     price: '25 000',

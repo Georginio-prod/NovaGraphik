@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {
   DEADLINES,
+  formatAdjustmentRate,
   formatPrice,
-  formatSurchargeRate,
   parsePrice,
   type Deadline,
   type PricingGroup,
@@ -91,7 +91,7 @@ function toggleItem(id: number) {
         @click="deadline = option"
       >
         {{ option.label }}
-        <template v-if="option.surchargeRate"> · {{ formatSurchargeRate(option.surchargeRate) }}</template>
+        <template v-if="option.priceAdjustmentRate"> · {{ formatAdjustmentRate(option.priceAdjustmentRate) }}</template>
       </NPill>
     </div>
   </QuoteStep>
