@@ -14,7 +14,7 @@ import {
   Lightbulb, Megaphone, Film, Video, Smartphone, ShoppingBag, TrendingUp,
   Compass, Target, Gem, Crown, Brush, ShieldCheck, Pencil, Wand2,
   Maximize, Square, RectangleHorizontal, RectangleVertical, File as FileIcon,
-  Download, RefreshCw, Inbox, Calendar, Copy,
+  Download, RefreshCw, Inbox, Calendar, Copy, CircleHelp,
 } from '@lucide/vue'
 import { Instagram, Facebook, Youtube, Tiktok } from './socialIcons'
 
@@ -39,6 +39,7 @@ export const ICONS: Record<string, Component> = {
   'pen-line': PenLine,
   'users': Users,
   'tag': Tag,
+  'circle-help': CircleHelp,
   'settings': Settings,
   'plus': Plus,
   'grip-vertical': GripVertical,

@@ -2,7 +2,15 @@
 import { computed, onMounted } from 'vue'
 import { useViewport } from '@/composables/useViewport'
 import { usePricingFormulas, usePricingItems } from '@/composables/useEditable'
-import { groupPricingItems, parsePrice } from '@/lib/quote'
+import {
+  DEADLINES,
+  STANDARD_DEADLINE,
+  WEEK_DEADLINE,
+  deadlineLabel,
+  formatAdjustmentRate,
+  groupPricingItems,
+  parsePrice,
+} from '@/lib/quote'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
@@ -24,6 +32,13 @@ const FORMULES = computed(() => liveFormulas.value)
 // Group the flat pricing_items rows by (group_title, group_icon) for the table.
 const PRICE_GROUPS = computed(() => groupPricingItems(liveItems.value))
 const ready = computed(() => fLoaded.value && pLoaded.value)
+
+// Groups left out of the one-week discount, named under the deadline cards.
+const groupsWithoutWeekDiscount = computed(() =>
+  PRICE_GROUPS.value
+    .filter(({ items }) => items.some(({ group_week_discount }) => !group_week_discount))
+    .map(({ title }) => title),
+)
 </script>
 
 <template>
@@ -78,6 +93,29 @@ const ready = computed(() => fLoaded.value && pLoaded.value)
             <NButton :variant="f.is_hot ? 'accent' : 'ghost'" to="/contact" block>{{ t.common.requestQuote }}</NButton>
           </div>
         </div>
+      </NContainer>
+    </section>
+
+    <section class="pt-6 pb-4 bg-nova-paper" aria-labelledby="deadlines-title">
+      <NContainer>
+        <h2 id="deadlines-title" class="font-display text-2xl font-semibold m-0 mb-4 text-fg-1">{{ t.pricing.deadlinesTitle }}</h2>
+        <div class="grid grid-cols-1 tab:grid-cols-3 gap-3">
+          <div
+            v-for="deadline in DEADLINES"
+            :key="deadline.id"
+            class="rounded-lg border p-5 flex flex-col gap-1"
+            :class="deadline === STANDARD_DEADLINE ? 'bg-nova-navy border-nova-navy text-white' : 'bg-nova-surface border-line text-fg-1'"
+          >
+            <span class="font-semibold text-[15px]">{{ deadlineLabel(deadline) }}</span>
+            <span
+              class="font-display text-[26px] font-bold"
+              :class="deadline === STANDARD_DEADLINE ? 'text-nova-lime' : 'text-nova-teal'"
+            >{{ deadline.priceAdjustmentRate ? formatAdjustmentRate(deadline.priceAdjustmentRate) : t.pricing.standardPrice }}</span>
+          </div>
+        </div>
+        <p v-if="groupsWithoutWeekDiscount.length" class="text-[13px] text-fg-3 mt-3 mb-0">
+          {{ t.pricing.weekDiscountExcluded(deadlineLabel(WEEK_DEADLINE), groupsWithoutWeekDiscount.join(', ')) }}
+        </p>
       </NContainer>
     </section>
 

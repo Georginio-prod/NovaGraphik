@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useContacts } from '@/composables/useContacts'
 import { useSettings } from '@/composables/useSettings'
-import { DEADLINE_SURCHARGE_RATE, formatSurchargeRate } from '@/lib/quote'
+import { EXPRESS_DEADLINE, WEEK_DEADLINE, formatAdjustmentRate } from '@/lib/quote'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -54,7 +54,12 @@ const socials = computed<[string, string][]>(() =>
             <p class="m-0 text-[14px] leading-relaxed text-fg-2">
               {{ t.contact.pricesFrom }}
               <RouterLink :to="localePath('/grille-tarifaire')" class="text-nova-teal font-semibold">{{ t.contact.pricingLink }}</RouterLink
-              >{{ t.contact.deadlineSurcharge(formatSurchargeRate(DEADLINE_SURCHARGE_RATE)) }}
+              >{{
+                t.contact.deadlinePricing(
+                  formatAdjustmentRate(EXPRESS_DEADLINE.priceAdjustmentRate),
+                  formatAdjustmentRate(WEEK_DEADLINE.priceAdjustmentRate),
+                )
+              }}
             </p>
           </div>
 

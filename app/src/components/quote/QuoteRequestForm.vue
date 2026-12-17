@@ -4,12 +4,12 @@ import { usePricingItems } from '@/composables/useEditable'
 import { mailtoHref } from '@/composables/useContacts'
 import { captureError, track } from '@/lib/analytics'
 import {
-  DEADLINES,
   DEFAULT_GROUP_ICON,
   estimateQuote,
   groupPricingItems,
   quoteRequestMessage,
   quoteServices,
+  STANDARD_DEADLINE,
   type Deadline,
   type PricingGroup,
 } from '@/lib/quote'
@@ -57,7 +57,7 @@ const activeGroup = computed<PricingGroup | undefined>({
 })
 
 const selectedIds = ref<number[]>([])
-const deadline = shallowRef<Deadline>(DEADLINES[0])
+const deadline = shallowRef<Deadline>(STANDARD_DEADLINE)
 const selectedItems = computed(() => pricingItems.value.filter((item) => selectedIds.value.includes(item.id)))
 const hasSelection = computed(() => selectedItems.value.length > 0)
 const estimate = computed(() => estimateQuote(selectedItems.value, deadline.value))
@@ -137,7 +137,7 @@ function buildRequest(): QuoteRequest {
 function confirmSent() {
   track('quote_request_submitted', {
     service_count: selectedItems.value.length,
-    has_deadline_surcharge: Boolean(estimate.value.surcharge),
+    deadline_adjustment_rate: deadline.value.priceAdjustmentRate,
     has_attachment: Boolean(attachment.value),
     locale: locale.value,
   })
@@ -159,7 +159,7 @@ function reset() {
   errors.value = {}
   activeGroupTitle.value = ''
   selectedIds.value = defaultSelection()
-  deadline.value = DEADLINES[0]
+  deadline.value = STANDARD_DEADLINE
 }
 </script>
 

@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, readonly, ref } from 'vue'
 import { api } from '@/lib/api'
 import { readCache, writeCache } from '@/lib/cache'
 import { getLocale } from '@/i18n'
@@ -12,6 +12,7 @@ import type {
   PricingItem,
   PricingFormula,
   Promotion,
+  FaqItem,
 } from '@/lib/api'
 
 /**
@@ -19,6 +20,8 @@ import type {
  * public endpoint and caches them. All editable public sections (nav, services,
  * blogs, partners, etc.) consume one of these in their components. `items` are
  * shown in the current language: switching language needs no refetch.
+ * `frenchItems` are the rows as stored, for logic that reads the French text
+ * (such as sorting articles by their French date).
  */
 function makeLoader<T extends Translatable>(path: string) {
   // Hydrate instantly from the last cached payload (stale-while-revalidate).
@@ -37,7 +40,8 @@ function makeLoader<T extends Translatable>(path: string) {
     }
     return items.value
   }
-  return () => ({ items, loaded, load })
+  const frenchItems = readonly(rows)
+  return () => ({ items, frenchItems, loaded, load })
 }
 
 export const useNav = makeLoader<NavItem>('/nav')
@@ -48,3 +52,4 @@ export const useTestimonials = makeLoader<Testimonial>('/testimonials')
 export const usePricingItems = makeLoader<PricingItem>('/pricing-items')
 export const usePricingFormulas = makeLoader<PricingFormula>('/pricing-formulas')
 export const usePromotions = makeLoader<Promotion>('/promotions')
+export const useFaq = makeLoader<FaqItem>('/faq')

@@ -12,12 +12,14 @@ import IconPicker from '@/components/dashboard/IconPicker.vue'
 // The backend stores a flat list of pricing_items where `group_title` +
 // `group_icon` define the visual grouping. This editor presents that as real
 // groups: rename a group (propagated to all its items in one go), change its
-// icon, add/remove a whole group, and edit prices/labels inline.
+// icon, choose whether the one-week discount applies to it, add/remove a whole
+// group, and edit prices/labels inline.
 
 interface Item extends Translatable {
   id: number
   group_title: string
   group_icon: string
+  group_week_discount: boolean
   name: string
   description: string
   price: string
@@ -31,6 +33,7 @@ interface Group {
   /** English title, copied to every item of the group. */
   titleEn: string
   icon: string
+  hasWeekDiscount: boolean
   items: Item[]
 }
 
@@ -58,7 +61,14 @@ async function load() {
       const t = it.group_title || 'Sans groupe'
       let g = byTitle.get(t)
       if (!g) {
-        g = { key: keySeq++, title: t, titleEn: englishText(it, 'group_title'), icon: it.group_icon || 'sparkles', items: [] }
+        g = {
+          key: keySeq++,
+          title: t,
+          titleEn: englishText(it, 'group_title'),
+          icon: it.group_icon || 'sparkles',
+          hasWeekDiscount: it.group_week_discount,
+          items: [],
+        }
         byTitle.set(t, g)
       }
       g.items.push(it)
@@ -122,18 +132,23 @@ function setEnglishText(it: Item, key: TranslatedKey, value: string) {
   saveItem(it)
 }
 
-// Rename / re-icon a whole group → write group_title + group_icon to every item.
+// Group-level fields are stored on every item of the group.
+const groupFields = (g: Group) => ({
+  group_title: g.title,
+  group_icon: g.icon,
+  group_week_discount: g.hasWeekDiscount,
+})
+
+// Rename / re-icon / toggle the discount of a whole group → write it to every item.
 function saveGroup(g: Group) {
+  const fields = groupFields(g)
   for (const it of g.items) {
-    it.group_title = g.title
-    it.group_icon = g.icon
+    Object.assign(it, fields)
     it.i18n = withEnglishText(it, 'group_title', g.titleEn)
   }
   debounce(`group-${g.key}`, async () => {
     await Promise.all(
-      g.items.map((it) =>
-        api.put(`/admin/pricing-items/${it.id}`, { group_title: g.title, group_icon: g.icon, i18n: it.i18n }),
-      ),
+      g.items.map((it) => api.put(`/admin/pricing-items/${it.id}`, { ...fields, i18n: it.i18n })),
     )
   })
 }
@@ -142,8 +157,7 @@ async function addItem(g: Group) {
   try {
     saveState.value = 'saving'
     const { item } = await api.post<{ item: Item }>('/admin/pricing-items', {
-      group_title: g.title,
-      group_icon: g.icon,
+      ...groupFields(g),
       name: 'Nouvelle prestation',
       description: '',
       price: '',
@@ -169,15 +183,21 @@ async function removeItem(g: Group, it: Item) {
 async function addGroup() {
   try {
     saveState.value = 'saving'
-    const title = 'Nouveau groupe'
+    const group: Group = {
+      key: keySeq++,
+      title: 'Nouveau groupe',
+      titleEn: '',
+      icon: 'sparkles',
+      hasWeekDiscount: true,
+      items: [],
+    }
     const { item } = await api.post<{ item: Item }>('/admin/pricing-items', {
-      group_title: title,
-      group_icon: 'sparkles',
+      ...groupFields(group),
       name: 'Nouvelle prestation',
       description: '',
       price: '',
     })
-    groups.value.push({ key: keySeq++, title, titleEn: '', icon: 'sparkles', items: [item] })
+    groups.value.push({ ...group, items: [item] })
     saveState.value = 'saved'
   } catch {
     error.value = 'Impossible d’ajouter le groupe.'
@@ -245,6 +265,15 @@ async function removeGroup(g: Group) {
           <NIcon name="trash-2" :size="16" />
         </button>
       </div>
+      <label class="mt-2 inline-flex items-center gap-2 text-[12.5px] text-fg-2 cursor-pointer">
+        <input
+          v-model="g.hasWeekDiscount"
+          type="checkbox"
+          class="accent-nova-teal w-4 h-4"
+          @change="saveGroup(g)"
+        />
+        Remise « Une semaine » (−10 %) appliquée dans le devis
+      </label>
       <input
         v-if="showEnglish"
         v-model="g.titleEn"

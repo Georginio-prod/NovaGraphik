@@ -45,6 +45,7 @@ const RES: Record<string, Res> = {
   'pricing-items': { table: 'pricing_items', list: 'items', item: 'item' },
   'pricing-formulas': { table: 'pricing_formulas', list: 'items', item: 'item' },
   promotions: { table: 'promotions', list: 'items', item: 'item', slugFrom: 'title' },
+  faq: { table: 'faq_items', list: 'items', item: 'item' },
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -305,10 +306,20 @@ export interface Testimonial extends Translatable {
   visible: number
 }
 
+export interface FaqItem extends Translatable {
+  id: number
+  question: string
+  answer: string
+  position: number
+  visible: number
+}
+
 export interface PricingItem extends Translatable {
   id: number
   group_title: string
   group_icon: string
+  /** The one-week deadline discount applies to this group (off for websites). */
+  group_week_discount: boolean
   name: string
   description: string
   price: string
