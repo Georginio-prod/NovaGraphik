@@ -9,7 +9,7 @@ import NEyebrow from '@/components/base/NEyebrow.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NSkeleton from '@/components/base/NSkeleton.vue'
-import PageBanner from '@/components/sections/PageBanner.vue'
+import PromotionsHero from '@/components/sections/PromotionsHero.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import { useI18n } from '@/i18n'
 
@@ -87,10 +87,13 @@ function setupReveal() {
 
 <template>
   <div ref="root">
-    <PageBanner
+    <PromotionsHero
       :eyebrow="t.promotions.eyebrow"
       :title="t.promotions.title"
+      :accent="t.promotions.accent"
       :intro="t.promotions.intro"
+      :promotions="all"
+      :featured="featured"
     />
 
     <section class="py-10 tab:py-14 pb-16 tab:pb-24 bg-nova-paper">

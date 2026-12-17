@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useIntervalFn } from '@vueuse/core'
+import { computed } from 'vue'
 import type { ShowcaseSlide, ShowcaseTone } from '@/lib/hero'
-import { showcaseWordSize, slidePosition, wrapIndex } from '@/lib/hero'
+import { showcaseWordSize, slidePosition } from '@/lib/hero'
 import { type HeroTone, useHeroUnderNav } from '@/composables/useNavSurface'
+import { useAutoCycle } from '@/composables/useAutoCycle'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import { useI18n } from '@/i18n'
@@ -63,12 +63,10 @@ const TONE_PALETTES: Record<ShowcaseTone, TonePalette> = {
   },
 }
 
+const AUTOPLAY_INTERVAL_MS = 5000
+
 const { t } = useI18n()
-const activeIndex = ref(0)
-watch(
-  () => props.slides.length,
-  () => (activeIndex.value = 0),
-)
+const { activeIndex, goTo } = useAutoCycle(() => props.slides.length, AUTOPLAY_INTERVAL_MS)
 
 const current = computed<ShowcaseSlide | undefined>(() => props.slides[activeIndex.value])
 const palette = computed(() => TONE_PALETTES[current.value?.tone ?? 'marine'])
@@ -77,24 +75,6 @@ const hasSeveralSlides = computed(() => props.slides.length > 1)
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 const position = computed(() => `${twoDigits(activeIndex.value + 1)} / ${twoDigits(props.slides.length)}`)
 const eyebrowText = computed(() => (hasSeveralSlides.value ? `${props.eyebrow} · ${position.value}` : props.eyebrow))
-
-function goTo(index: number) {
-  activeIndex.value = wrapIndex(index, props.slides.length)
-}
-
-const AUTOPLAY_INTERVAL_MS = 5000
-const autoplay = useIntervalFn(() => goTo(activeIndex.value + 1), AUTOPLAY_INTERVAL_MS, { immediate: false })
-
-// Any slide change (arrow, dot or autoplay tick) restarts the countdown, so a
-// slide picked by hand always stays a full interval before moving on.
-watch(
-  [hasSeveralSlides, activeIndex],
-  () => {
-    autoplay.pause()
-    if (hasSeveralSlides.value) autoplay.resume()
-  },
-  { immediate: true },
-)
 
 useHeroUnderNav(() => palette.value.navTone)
 </script>

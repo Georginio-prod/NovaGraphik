@@ -175,6 +175,8 @@ export const fr = {
   blog: {
     eyebrow: 'Blogs · Nos articles',
     title: 'Idées & inspirations',
+    accent: 'inspirations',
+    allArticles: 'Tous les articles',
     intro: 'Conseils, coulisses et tendances autour du design graphique et de la communication visuelle.',
     featured: 'À la une',
     readMore: "Lire l'article",
@@ -200,6 +202,7 @@ export const fr = {
   partners: {
     eyebrow: 'Partenaires clés',
     title: 'Des collaborations qui donnent vie à chaque projet',
+    accent: 'vie',
     intro: 'Nous travaillons main dans la main avec des marques ambitieuses, avec passion et exigence.',
     reviewsEyebrow: 'Avis clients',
     reviewsTitle: 'Ce que disent nos clients',
@@ -215,6 +218,7 @@ export const fr = {
   pricing: {
     eyebrow: 'Grille tarifaire',
     title: 'Des tarifs clairs, sans surprise',
+    accent: 'clairs',
     intro:
       'Les tarifs peuvent varier selon la complexité du projet, le délai et les révisions demandées. Tous les prix sont indiqués à partir de, en FCFA.',
     formulasEyebrow: 'Formules · Identité visuelle',
@@ -229,12 +233,21 @@ export const fr = {
   faq: {
     eyebrow: 'FAQ',
     title: 'Vos questions, nos réponses',
+    accent: 'réponses',
+    askUs: 'Poser ma question',
+    chatName: 'Nova Graphik',
+    chatStatus: 'En ligne',
     intro: "Devis, délais, prix et prestations : l'essentiel pour lancer votre projet avec Nova Graphik Visu.",
     loading: 'Chargement des questions…',
   },
   contact: {
     eyebrow: 'Contact · Devis',
     title: 'Parlons de votre projet',
+    accent: 'projet',
+    startQuote: 'Composer mon devis',
+    callUs: 'Nous appeler',
+    localTime: 'Heure de Lomé',
+    cardinals: ['N', 'E', 'S', 'O'],
     intro:
       "Composez votre projet, l'estimation suit chaque choix : nous revenons vers vous sous 24 h avec une proposition sur mesure.",
     estimateEyebrow: 'Estimation instantanée',
@@ -295,6 +308,7 @@ export const fr = {
   promotions: {
     eyebrow: 'Promotions · Nos publications',
     title: 'Promotions',
+    accent: 'Promotions',
     intro: 'Découvrez nos dernières créations et offres mises en avant : flyers, affiches, stories et bien plus.',
     featured: 'À la une',
     seePromotion: 'Voir la promotion',
@@ -477,6 +491,8 @@ export const fr = {
   privacy: {
     eyebrow: 'Vos données',
     title: 'Politique de confidentialité',
+    accent: 'confidentialité',
+    exerciseRights: 'Exercer mes droits',
     intro: 'Comment Nova Graphik Visu collecte, utilise et protège vos données personnelles.',
     lastUpdated: 'Dernière mise à jour : 13 décembre 2026',
     sections: ({ email, phone, location }: Contact): PolicySection[] => [

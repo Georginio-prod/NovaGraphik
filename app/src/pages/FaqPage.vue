@@ -4,7 +4,7 @@ import { useHead } from '@unhead/vue'
 import { useFaq } from '@/composables/useEditable'
 import NContainer from '@/components/base/NContainer.vue'
 import NIcon from '@/components/base/NIcon.vue'
-import PageBanner from '@/components/sections/PageBanner.vue'
+import FaqHero from '@/components/sections/FaqHero.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import { useI18n } from '@/i18n'
 
@@ -29,10 +29,12 @@ useHead({ script: [{ type: 'application/ld+json', innerHTML: faqJsonLd }] })
 
 <template>
   <div>
-    <PageBanner
+    <FaqHero
       :eyebrow="t.faq.eyebrow"
       :title="t.faq.title"
+      :accent="t.faq.accent"
       :intro="t.faq.intro"
+      :questions="items"
     />
 
     <section class="py-12 tab:py-20 bg-nova-paper">
