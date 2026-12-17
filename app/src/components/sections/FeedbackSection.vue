@@ -38,7 +38,7 @@ const feedback = reactive<NewFeedback>(emptyFeedback())
 const trap = ref('')
 const invalidFields = ref<FeedbackField[]>([])
 const status = ref<'editing' | 'sending' | 'sent' | 'failed'>('editing')
-const sentAs = ref({ named: false, replying: false })
+const sentAs = ref({ named: false, replying: false, publishable: true })
 
 const published = ref<PublicFeedback[]>([])
 const shownCount = ref(PUBLISHED_PAGE)
@@ -72,14 +72,16 @@ watch(feedback, () => {
 async function send() {
   invalidFields.value = invalidFeedbackFields(feedback)
   if (invalidFields.value.length) return
-  sentAs.value = { named: feedback.show_name, replying: wantsReply(feedback) }
+  sentAs.value = { named: feedback.show_name, replying: wantsReply(feedback), publishable: true }
   if (trap.value) {
     status.value = 'sent'
     return
   }
   status.value = 'sending'
   try {
-    await submitFeedback(feedback)
+    const { saved } = await submitFeedback(feedback)
+    // Without the database the email still reaches Nova, but nothing can be published.
+    sentAs.value.publishable = saved
     status.value = 'sent'
     track('feedback_submitted', { topic: feedback.topic, named: feedback.show_name, wants_reply: sentAs.value.replying })
   } catch {
@@ -124,7 +126,7 @@ function startOver() {
             </span>
             <h3 class="font-display font-semibold text-[26px] text-fg-1 m-0">{{ f.thanksTitle }}</h3>
             <p class="text-fg-2 text-[15px] leading-relaxed mt-3 mb-7 max-w-[420px] mx-auto">
-              {{ f.thanksText(sentAs.named, sentAs.replying) }}
+              {{ f.thanksText(sentAs) }}
             </p>
             <NButton variant="ghost" icon="refresh-cw" @click="startOver">{{ f.sendAnother }}</NButton>
           </div>

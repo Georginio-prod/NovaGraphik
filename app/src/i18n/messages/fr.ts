@@ -210,6 +210,61 @@ export const fr = {
     join: 'Rejoignez-nous',
     becomePartner: 'Devenir partenaire',
     quote: (text: string) => `« ${text} »`,
+    // Les mots de nos partenaires, affichés tels quels. `author_name` reprend
+    // exactement le nom du partenaire (son logo s'affiche à côté). Un témoignage
+    // écrit dans /admin/partenaires sous ce nom remplace celui-ci.
+    testimonials: [
+      {
+        author_name: 'Pharmacie Aurore',
+        author_role: 'Pharmacie',
+        quote: 'Des supports clairs et rassurants pour nos patients, livrés dans les délais promis.',
+      },
+      {
+        author_name: 'Dely Beauty House',
+        author_role: 'Institut de beauté',
+        quote: "Une identité élégante qui reflète l'esprit de notre maison. Le résultat a dépassé nos attentes.",
+      },
+      {
+        author_name: 'W3frame',
+        author_role: 'Développement web',
+        quote: 'Une équipe qui parle aussi bien design que web : nos interfaces gagnent en clarté à chaque projet mené ensemble.',
+      },
+      {
+        author_name: 'Tresse Alokpa',
+        author_role: 'Salon de tresses',
+        quote: 'Nos coiffures sont enfin mises en valeur. Nos clientes nous reconnaissent tout de suite sur les réseaux.',
+      },
+      {
+        author_name: 'HI Consulting Group',
+        author_role: 'Cabinet de conseil',
+        quote: "Des supports sobres et professionnels, à la hauteur de l'image que nous voulons donner à nos clients.",
+      },
+      {
+        author_name: 'AJCT',
+        author_role: 'Association des juristes chrétiens du Togo',
+        quote: 'Une communication sérieuse et accessible, qui donne de la visibilité à nos actions.',
+      },
+      {
+        author_name: 'OuraGrove',
+        author_role: 'Partenaire',
+        quote: 'Écoute, réactivité et créativité : Nova Graphik a su traduire notre vision en une identité claire.',
+      },
+      {
+        author_name: 'Yurimel kids',
+        author_role: 'Articles pour bébés et enfants',
+        quote: "Des visuels doux et joyeux, fidèles à notre univers. Les parents reconnaissent notre marque au premier coup d'œil.",
+      },
+      {
+        author_name: 'Coco Delight',
+        author_role: 'Gâteaux & desserts',
+        quote: 'Nos gâteaux étaient beaux, nos affiches le sont aussi maintenant. Des visuels gourmands qui donnent envie de commander.',
+      },
+      {
+        author_name: 'Milky Yaourt',
+        author_role: 'Yaourts & granola',
+        quote: "Une image fraîche et gourmande qui se remarque tout de suite. Exactement l'énergie de notre marque.",
+      },
+    ],
   },
   feedback: {
     eyebrow: 'Votre avis',
@@ -243,8 +298,14 @@ export const fr = {
       send: 'L’envoi a échoué. Réessayez dans un instant.',
     },
     thanksTitle: 'Merci pour votre avis !',
-    thanksText: (named: boolean, replying: boolean) =>
-      `Votre message est bien arrivé chez Nova. Il sera publié ${named ? 'avec votre nom' : 'anonymement'} après relecture${replying ? ', et nous revenons vers vous rapidement' : ''}.`,
+    thanksText: ({ named, replying, publishable }: { named: boolean; replying: boolean; publishable: boolean }) =>
+      [
+        'Votre message est bien arrivé chez Nova.',
+        publishable ? `Il sera publié ${named ? 'avec votre nom' : 'anonymement'} après relecture.` : '',
+        replying ? 'Nous revenons vers vous rapidement.' : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
     sendAnother: 'Envoyer un autre message',
     publishedTitle: 'Ce que vous nous avez dit',
     anonymous: 'Visiteur anonyme',

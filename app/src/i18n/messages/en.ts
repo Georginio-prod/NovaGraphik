@@ -193,6 +193,58 @@ export const en: Messages = {
     join: 'Join us',
     becomePartner: 'Become a partner',
     quote: (text: string) => `“${text}”`,
+    testimonials: [
+      {
+        author_name: 'Pharmacie Aurore',
+        author_role: 'Pharmacy',
+        quote: 'Clear, reassuring materials for our patients, delivered on the promised dates.',
+      },
+      {
+        author_name: 'Dely Beauty House',
+        author_role: 'Beauty salon',
+        quote: 'An elegant identity that reflects the spirit of our house. The result exceeded our expectations.',
+      },
+      {
+        author_name: 'W3frame',
+        author_role: 'Web development',
+        quote: 'A team that speaks design as fluently as web: our interfaces get clearer with every project we do together.',
+      },
+      {
+        author_name: 'Tresse Alokpa',
+        author_role: 'Braiding salon',
+        quote: 'Our hairstyles finally get the spotlight. Our clients recognise us instantly on social media.',
+      },
+      {
+        author_name: 'HI Consulting Group',
+        author_role: 'Consulting firm',
+        quote: 'Sober, professional materials, worthy of the image we want to give our clients.',
+      },
+      {
+        author_name: 'AJCT',
+        author_role: 'Association of Christian Lawyers of Togo',
+        quote: 'Serious and accessible communication that gives visibility to our work.',
+      },
+      {
+        author_name: 'OuraGrove',
+        author_role: 'Partner',
+        quote: 'Listening, responsiveness and creativity: Nova Graphik turned our vision into a clear identity.',
+      },
+      {
+        author_name: 'Yurimel kids',
+        author_role: 'Baby and children’s products',
+        quote: 'Soft, joyful visuals, true to our world. Parents recognise our brand at first glance.',
+      },
+      {
+        author_name: 'Coco Delight',
+        author_role: 'Cakes & desserts',
+        quote: 'Our cakes were beautiful; now our posters are too. Mouth-watering visuals that make people want to order.',
+      },
+      {
+        author_name: 'Milky Yaourt',
+        author_role: 'Yoghurt & granola',
+        quote: 'A fresh, tasty image that stands out right away. Exactly the energy of our brand.',
+      },
+    ],
   },
   feedback: {
     eyebrow: 'Your feedback',
@@ -226,8 +278,14 @@ export const en: Messages = {
       send: 'Sending failed. Please try again in a moment.',
     },
     thanksTitle: 'Thank you for your feedback!',
-    thanksText: (named: boolean, replying: boolean) =>
-      `Your message has reached Nova. It will be published ${named ? 'with your name' : 'anonymously'} once reviewed${replying ? ', and we will get back to you soon' : ''}.`,
+    thanksText: ({ named, replying, publishable }: { named: boolean; replying: boolean; publishable: boolean }) =>
+      [
+        'Your message has reached Nova.',
+        publishable ? `It will be published ${named ? 'with your name' : 'anonymously'} once reviewed.` : '',
+        replying ? 'We will get back to you soon.' : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
     sendAnother: 'Send another message',
     publishedTitle: 'What you told us',
     anonymous: 'Anonymous visitor',

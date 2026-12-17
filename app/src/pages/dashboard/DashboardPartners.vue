@@ -41,7 +41,7 @@ const tab = ref<'partners' | 'testimonials'>('partners')
     v-else
     endpoint="testimonials"
     title="Témoignages"
-    subtitle="Quelques mots de chaque partenaire, affichés sous la grille. Écrivez le nom exactement comme dans l’onglet Partenaires : son logo s’affiche alors à côté de l’avis."
+    subtitle="Chaque partenaire a déjà un témoignage intégré au site. Pour changer le sien, ajoutez-en un ici avec son nom écrit exactement comme dans l’onglet Partenaires : il remplace le texte du site, avec son logo. Un avis signé d’un autre nom ne s’affiche pas."
     add-label="Ajouter un témoignage"
     :fields="[
       { key: 'quote', label: 'Citation', type: 'textarea', rows: 4, placeholder: 'Ce que dit le partenaire…', translatable: true },

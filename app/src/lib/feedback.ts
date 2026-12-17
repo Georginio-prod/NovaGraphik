@@ -17,16 +17,19 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const TOPIC_LABELS: Record<FeedbackTopic, string> = { site: 'Le site web', services: 'Nos prestations', other: 'Autre chose' }
 
 /**
- * Sends a visitor's feedback two ways at once: saved for /admin/retours (where
- * the admin publishes it) and emailed to contact@novagraphikvisu.com. It only
- * fails if both fail, so a message is never lost to one broken channel.
+ * Sends a visitor's feedback two ways at once: emailed to
+ * contact@novagraphikvisu.com and saved for /admin/retours (where the admin
+ * publishes it, once the `feedback` table exists). It only fails if both fail,
+ * so a message is never lost to one broken channel. Resolves to whether it was
+ * saved, i.e. whether it can be published.
  */
-export async function submitFeedback(feedback: NewFeedback): Promise<void> {
+export async function submitFeedback(feedback: NewFeedback): Promise<{ saved: boolean }> {
   const clean = cleanFeedback(feedback)
   const [saved, emailed] = await Promise.allSettled([saveFeedback(clean), emailFeedback(clean)])
   if (saved.status === 'rejected' && emailed.status === 'rejected') {
     throw new AggregateError([saved.reason, emailed.reason], 'Retour non envoyé')
   }
+  return { saved: saved.status === 'fulfilled' }
 }
 
 async function saveFeedback(feedback: NewFeedback): Promise<void> {

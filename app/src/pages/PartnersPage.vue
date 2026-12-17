@@ -11,7 +11,7 @@ import PartnersHero from '@/components/sections/PartnersHero.vue'
 import PartnerLogoWall from '@/components/sections/PartnerLogoWall.vue'
 import FeedbackSection from '@/components/sections/FeedbackSection.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
-import { partnerLogoFor } from '@/lib/partners'
+import { partnerTestimonials } from '@/lib/partners'
 import { useI18n } from '@/i18n'
 
 const FALLBACK_PARTNERS = [
@@ -27,14 +27,9 @@ const { items: livePartners, loaded: pLoaded, load: loadPartners } = usePartners
 const { items: liveTestis, load: loadTestis } = useTestimonials()
 onMounted(() => { loadPartners(); loadTestis() })
 const PARTNERS = computed(() => (pLoaded.value && livePartners.value.length ? livePartners.value : FALLBACK_PARTNERS))
-// Only real words from our partners (cached, then fresh): no invented fallback
-// while the list loads or if it is empty. Each shows the logo of its partner.
-const TESTIMONIALS = computed(() =>
-  liveTestis.value.map((testimonial) => ({
-    ...testimonial,
-    logo: partnerLogoFor(testimonial.author_name, livePartners.value),
-  })),
-)
+// Only words from our partners, each with its logo: the texts in the code, or
+// the one written for that partner in the dashboard.
+const TESTIMONIALS = computed(() => partnerTestimonials(t.value.partners.testimonials, liveTestis.value, livePartners.value))
 </script>
 
 <template>
@@ -65,7 +60,7 @@ const TESTIMONIALS = computed(() =>
         <div v-if="TESTIMONIALS.length" class="flex flex-wrap justify-center gap-6 mt-8 tab:mt-12">
           <figure
             v-for="(testimonial, i) in TESTIMONIALS"
-            :key="testimonial.id"
+            :key="testimonial.key"
             v-reveal="(i % 3) * 80"
             class="m-0 w-full tab:w-[calc((100%-24px)/2)] desk:w-[calc((100%-48px)/3)] bg-nova-surface border border-line rounded-lg p-7 shadow-nova-sm flex flex-col gap-5"
           >
