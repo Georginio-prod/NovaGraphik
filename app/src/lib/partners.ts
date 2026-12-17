@@ -9,6 +9,24 @@ export interface ShownTestimonial extends PartnerTestimonial {
   logo: string
 }
 
+/**
+ * How many columns, between `min` and `max`, lay out `count` logos with the
+ * last row as full as possible: 10 logos → 5 + 5 rather than 4 + 4 + 2. On a
+ * tie, the most columns win (smaller tiles, fewer rows).
+ */
+export function balancedColumns(count: number, min: number, max: number): number {
+  let best = max
+  let fewestEmpty = Infinity
+  for (let columns = max; columns >= min; columns--) {
+    const empty = (columns - (count % columns)) % columns
+    if (empty < fewestEmpty) {
+      best = columns
+      fewestEmpty = empty
+    }
+  }
+  return best
+}
+
 /** « Pharmacie  Aurore » and « pharmacie aurore » name the same partner. */
 export function partnerKey(name: string): string {
   return name

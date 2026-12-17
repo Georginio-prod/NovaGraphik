@@ -14,14 +14,8 @@ import CtaBand from '@/components/sections/CtaBand.vue'
 import { partnerTestimonials } from '@/lib/partners'
 import { useI18n } from '@/i18n'
 
-const FALLBACK_PARTNERS = [
-  { id: -1, name: 'Visiosphere', logo_url: '' },
-  { id: -2, name: 'Atelier Sahel', logo_url: '' },
-  { id: -3, name: 'Téranga', logo_url: '' },
-  { id: -4, name: 'Sat Media', logo_url: '' },
-  { id: -5, name: 'Lomé Co', logo_url: '' },
-  { id: -6, name: 'Kara Digital', logo_url: '' },
-]
+// Empty tiles hold the place while the partners load: no invented names.
+const FALLBACK_PARTNERS = Array.from({ length: 10 }, (_, index) => ({ id: -1 - index, name: '', logo_url: '' }))
 const { t } = useI18n()
 const { items: livePartners, loaded: pLoaded, load: loadPartners } = usePartners()
 const { items: liveTestis, load: loadTestis } = useTestimonials()
@@ -29,6 +23,11 @@ onMounted(() => { loadPartners(); loadTestis() })
 const PARTNERS = computed(() => (pLoaded.value && livePartners.value.length ? livePartners.value : FALLBACK_PARTNERS))
 // Only words from our partners, each with its logo: the texts in the code, or
 // the one written for that partner in the dashboard.
+// Same page: Vue Router does not scroll for a hash alone, so scroll directly.
+function goToTestimonials() {
+  document.getElementById('temoignages')?.scrollIntoView({ behavior: 'smooth' })
+}
+
 const TESTIMONIALS = computed(() => partnerTestimonials(t.value.partners.testimonials, liveTestis.value, livePartners.value))
 </script>
 
@@ -42,13 +41,26 @@ const TESTIMONIALS = computed(() => partnerTestimonials(t.value.partners.testimo
       :partners="PARTNERS"
     />
 
-    <section class="py-11 tab:py-16 bg-nova-paper">
+    <section class="py-14 tab:py-20 bg-nova-paper" aria-labelledby="partners-wall-title">
       <NContainer>
-        <PartnerLogoWall :partners="PARTNERS" />
+        <div class="grid items-center gap-10 desk:gap-14 desk:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+          <div v-reveal class="max-w-[560px]">
+            <NEyebrow class="mb-3.5">{{ t.partners.wallEyebrow }}</NEyebrow>
+            <h2
+              id="partners-wall-title"
+              class="font-display font-semibold text-[clamp(28px,3.6vw,42px)] leading-[1.1] tracking-tight text-fg-1 m-0"
+            >
+              {{ t.partners.wallTitle }}
+            </h2>
+            <p class="text-[16px] leading-relaxed text-fg-2 mt-4 mb-7">{{ t.partners.wallText }}</p>
+            <NButton variant="accent" icon="chevron-down" @click="goToTestimonials">{{ t.partners.wallCta }}</NButton>
+          </div>
+          <PartnerLogoWall :partners="PARTNERS" />
+        </div>
       </NContainer>
     </section>
 
-    <section class="pt-6 tab:pt-10 pb-16 tab:pb-24 bg-nova-fog">
+    <section id="temoignages" class="pt-6 tab:pt-10 pb-16 tab:pb-24 bg-nova-fog scroll-mt-[var(--nav-h)]">
       <NContainer>
         <NSectionHeader
           :eyebrow="t.partners.reviewsEyebrow"

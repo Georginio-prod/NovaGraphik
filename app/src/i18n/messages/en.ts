@@ -187,6 +187,11 @@ export const en: Messages = {
     title: 'Collaborations that bring every project to life',
     accent: 'life',
     intro: 'We work hand in hand with ambitious brands, with passion and high standards.',
+    wallEyebrow: 'They trust us',
+    wallTitle: 'Brands from every walk of life, one standard',
+    wallText:
+      'Pharmacy, beauty salon, braiding salon, consulting firm, association, bakery or children’s products: our partners come from very different worlds. For each of them we build a clear, lasting image, from visual identity to print and social media.',
+    wallCta: 'Read their testimonials',
     reviewsEyebrow: 'In their words',
     reviewsTitle: 'What our partners say',
     reviewsIntro: 'A few words from the brands that trusted us with their image.',

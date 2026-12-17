@@ -204,6 +204,11 @@ export const fr = {
     title: 'Des collaborations qui donnent vie à chaque projet',
     accent: 'vie',
     intro: 'Nous travaillons main dans la main avec des marques ambitieuses, avec passion et exigence.',
+    wallEyebrow: 'Ils nous font confiance',
+    wallTitle: 'Des marques de tous horizons, une même exigence',
+    wallText:
+      'Pharmacie, institut de beauté, salon de tresses, cabinet de conseil, association, pâtisserie ou articles pour enfants : nos partenaires viennent d’univers très différents. Pour chacun, nous construisons une image claire et durable, de l’identité visuelle aux supports imprimés et aux réseaux sociaux.',
+    wallCta: 'Lire leurs témoignages',
     reviewsEyebrow: 'Ils témoignent',
     reviewsTitle: 'Ce que disent nos partenaires',
     reviewsIntro: 'Quelques mots des marques qui nous ont confié leur image.',

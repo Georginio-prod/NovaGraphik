@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { partnerKey, partnerTestimonials } from './partners'
+import { balancedColumns, partnerKey, partnerTestimonials } from './partners'
+
+describe('balancedColumns', () => {
+  it('fills every row when a column count allows it', () => {
+    expect(balancedColumns(10, 3, 5)).toBe(5)
+    expect(balancedColumns(9, 3, 5)).toBe(3)
+    expect(balancedColumns(8, 3, 5)).toBe(4)
+    expect(balancedColumns(10, 2, 3)).toBe(2)
+  })
+
+  it('otherwise leaves the fewest empty cells, preferring more columns', () => {
+    expect(balancedColumns(7, 3, 5)).toBe(4)
+    expect(balancedColumns(11, 3, 5)).toBe(4)
+  })
+})
 
 const PARTNERS = [
   { name: 'Pharmacie Aurore', logo_url: 'aurore.jpg' },
