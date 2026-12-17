@@ -4,6 +4,7 @@ import { useTimeoutFn } from '@vueuse/core'
 import { useContacts, whatsappHref } from '@/composables/useContacts'
 import { track } from '@/lib/analytics'
 import {
+  deadlineLabel,
   describeTotalChange,
   formatAdjustmentRate,
   formatAmount,
@@ -16,6 +17,7 @@ import {
 } from '@/lib/quote'
 import NIcon from '@/components/base/NIcon.vue'
 import NOdometer from '@/components/base/NOdometer.vue'
+import { useI18n } from '@/i18n'
 
 // Dark side of the quote request: the estimate follows each choice and stays in
 // view while the visitor fills the form. It can also leave straight on WhatsApp.
@@ -24,11 +26,12 @@ const props = defineProps<{ estimate: QuoteEstimate; deadline: Deadline; icon: s
 const TOTAL_CHANGE_VISIBLE_MS = 1800
 
 const { phone } = useContacts()
+const { t } = useI18n()
 
 const total = computed(() => props.estimate.total)
 const hasLines = computed(() => props.estimate.lines.length > 0)
 const hasRange = computed(() => Boolean(total.value && total.value.max > total.value.min))
-const placeholder = computed(() => (hasLines.value ? 'Sur devis' : 'Choisissez une prestation'))
+const placeholder = computed(() => (hasLines.value ? t.value.quote.onQuote : t.value.quote.pickService))
 // Screen readers get the final figure once; the rolling digits are visual only.
 const announcedTotal = computed(() => (total.value ? formatRange(total.value) : placeholder.value))
 
@@ -68,7 +71,7 @@ function trackWhatsappShare() {
 </script>
 
 <template>
-  <aside class="relative overflow-clip bg-nova-navy-900 text-fg-on-dark-2" aria-label="Estimation de votre projet">
+  <aside class="relative overflow-clip bg-nova-navy-900 text-fg-on-dark-2" :aria-label="t.quote.estimateLabel">
     <img
       src="/assets/compass-mark-white.png"
       alt=""
@@ -89,7 +92,7 @@ function trackWhatsappShare() {
 
       <div>
         <div class="flex items-center justify-between gap-3 min-h-6">
-          <div class="font-glyphic text-[11px] font-semibold tracking-[0.2em] uppercase text-fg-on-dark-3">Estimation</div>
+          <div class="font-glyphic text-[11px] font-semibold tracking-[0.2em] uppercase text-fg-on-dark-3">{{ t.quote.estimate }}</div>
           <span class="grid justify-items-end" aria-hidden="true">
             <Transition
               enter-active-class="transition duration-300 ease-nova-out"
@@ -120,7 +123,7 @@ function trackWhatsappShare() {
               class="flex flex-wrap items-baseline gap-x-2 font-display font-semibold leading-[1.1] text-[clamp(34px,3.4vw,46px)]"
             >
               <NOdometer :text="formatAmount(total.min)" />
-              <span class="text-[0.5em] tracking-wide">FCFA</span>
+              <span class="text-[0.5em] tracking-wide">{{ t.common.currency }}</span>
             </div>
             <div v-else key="placeholder" class="font-display font-semibold leading-[1.1] text-[28px] py-1.5">
               {{ placeholder }}
@@ -133,13 +136,13 @@ function trackWhatsappShare() {
           >
             <div class="overflow-hidden">
               <div class="pt-1 text-[15px] font-medium text-fg-on-dark-2">
-                jusqu'à <NOdometer :text="formatAmount(upperBound)" class="text-white" /> FCFA
+                {{ t.quote.upTo }} <NOdometer :text="formatAmount(upperBound)" class="text-white" /> {{ t.common.currency }}
               </div>
             </div>
           </div>
         </div>
         <span class="sr-only" aria-live="polite">{{ announcedTotal }}</span>
-        <div v-if="estimate.hasOnQuote" class="text-[12.5px] mt-1.5">hors éléments sur devis</div>
+        <div v-if="estimate.hasOnQuote" class="text-[12.5px] mt-1.5">{{ t.quote.excludingOnQuote }}</div>
       </div>
 
       <TransitionGroup
@@ -161,30 +164,30 @@ function trackWhatsappShare() {
         </li>
         <li key="deadline" class="flex flex-col gap-0.5">
           <span class="flex justify-between gap-3">
-            <span class="min-w-0">Délai : {{ deadline.label }}</span>
+            <span class="min-w-0">{{ t.quote.deadline }} {{ deadlineLabel(deadline) }}</span>
             <span
               class="whitespace-nowrap transition-colors duration-nova"
               :class="estimate.adjustment ? 'text-nova-lime' : 'text-white'"
-            >{{ estimate.adjustment ? formatAdjustmentRate(deadline.priceAdjustmentRate) : 'prix normal' }}</span>
+            >{{ estimate.adjustment ? formatAdjustmentRate(deadline.priceAdjustmentRate) : t.quote.noSurcharge }}</span>
           </span>
           <span v-if="estimate.adjustment" class="text-[12.5px] text-fg-on-dark-3 tabular-nums">
-            soit {{ formatSignedRange(estimate.adjustment) }}
+            {{ t.quote.surchargeAmount }} {{ formatSignedRange(estimate.adjustment) }}
           </span>
           <span v-if="estimate.linesWithoutDiscount.length" class="text-[12.5px] text-fg-on-dark-3">
-            Sans remise : {{ estimate.linesWithoutDiscount.map(({ name }) => name).join(', ') }}
+            {{ t.quote.withoutDiscount }} {{ estimate.linesWithoutDiscount.map(({ name }) => name).join(', ') }}
           </span>
         </li>
       </TransitionGroup>
 
       <div v-if="hasLines" class="flex flex-col gap-2.5 pt-3">
-        <p class="m-0 text-[12.5px] text-fg-on-dark-3">Vous préférez en parler tout de suite ?</p>
+        <p class="m-0 text-[12.5px] text-fg-on-dark-3">{{ t.quote.talkNow }}</p>
         <a
           :href="whatsappLink"
           target="_blank"
           rel="noopener"
           class="inline-flex items-center justify-center gap-2 rounded-full border border-nova-lime/50 text-nova-lime font-semibold text-[14px] px-5 py-3 no-underline transition-colors duration-nova hover:bg-nova-lime hover:text-[#042b16]"
           @click="trackWhatsappShare"
-        >Envoyer sur WhatsApp <NIcon name="arrow-up-right" :size="16" /></a>
+        >{{ t.quote.sendWhatsapp }} <NIcon name="arrow-up-right" :size="16" /></a>
       </div>
     </div>
   </aside>

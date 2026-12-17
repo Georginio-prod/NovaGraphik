@@ -12,9 +12,12 @@ import CtaBand from '@/components/sections/CtaBand.vue'
 import MediaLightbox from '@/components/base/MediaLightbox.vue'
 import VideoPlayer from '@/components/base/VideoPlayer.vue'
 import { useSeo } from '@/composables/useSeo'
+import { useI18n, useLocalizedRow } from '@/i18n'
 
 const route = useRoute()
-const item = ref<PortfolioItem | null>(null)
+const { t, localePath } = useI18n()
+const row = ref<PortfolioItem | null>(null)
+const item = useLocalizedRow(row)
 const loading = ref(true)
 const notFound = ref(false)
 
@@ -30,11 +33,11 @@ const coverFailed = ref(false)
 async function load(slug: string) {
   loading.value = true
   notFound.value = false
-  item.value = null
+  row.value = null
   coverFailed.value = false
   try {
     const d = await api.get<{ item: PortfolioItem }>(`/portfolio/${slug}`)
-    item.value = d.item
+    row.value = d.item
   } catch {
     notFound.value = true
   } finally {
@@ -51,14 +54,14 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
       <img src="/assets/compass-mark-white.png" alt="" class="absolute -right-[60px] -top-[60px] w-[320px] opacity-[0.08] pointer-events-none" />
       <NContainer>
         <div class="py-12 tab:py-16 relative">
-          <RouterLink to="/portfolios" class="inline-flex items-center gap-2 text-fg-on-dark-2 hover:text-white text-[13px] no-underline mb-6">
-            <NIcon name="arrow-left" :size="15" /> Tous les projets
+          <RouterLink :to="localePath('/portfolios')" class="inline-flex items-center gap-2 text-fg-on-dark-2 hover:text-white text-[13px] no-underline mb-6">
+            <NIcon name="arrow-left" :size="15" /> {{ t.project.back }}
           </RouterLink>
           <template v-if="item">
             <NEyebrow on-dark class="mb-3">{{ item.category }}</NEyebrow>
             <h1 class="font-display font-semibold text-white text-[clamp(36px,5vw,64px)] leading-[1.05] m-0 max-w-[760px]">{{ item.title }}</h1>
           </template>
-          <h1 v-else-if="!loading" class="font-display text-white text-4xl m-0">Réalisation introuvable</h1>
+          <h1 v-else-if="!loading" class="font-display text-white text-4xl m-0">{{ t.project.notFound }}</h1>
         </div>
       </NContainer>
     </section>
@@ -95,7 +98,7 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
                 class="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-[rgba(2,44,61,0.85)] px-3 py-1.5 font-glyphic text-[10px] uppercase tracking-[0.18em] text-white opacity-0 transition-opacity duration-nova group-hover:opacity-100"
                 @click="lightboxSrc = media"
               >
-                Agrandir <NIcon name="arrow-up-right" :size="13" color="#0cf25d" />
+                {{ t.common.enlarge }} <NIcon name="arrow-up-right" :size="13" color="#0cf25d" />
               </button>
             </div>
             <!-- Image: click to enlarge -->
@@ -110,7 +113,7 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
               <img :src="media" alt="" class="h-full w-full object-cover transition-transform duration-nova ease-nova group-hover:scale-105" @error="($event.target as HTMLImageElement).style.display = 'none'" />
               <span class="absolute inset-0 grid place-items-center bg-[rgba(2,44,61,0.55)] opacity-0 transition-opacity duration-nova group-hover:opacity-100">
                 <span class="inline-flex items-center gap-2 font-glyphic text-xs uppercase tracking-[0.18em] text-white">
-                  Agrandir <NIcon name="arrow-up-right" :size="16" color="#0cf25d" />
+                  {{ t.common.enlarge }} <NIcon name="arrow-up-right" :size="16" color="#0cf25d" />
                 </span>
               </span>
             </button>
@@ -125,10 +128,10 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
             rel="noopener"
             class="font-sans font-semibold cursor-pointer border border-transparent rounded-sm inline-flex items-center justify-center gap-2 tracking-wide whitespace-nowrap no-underline transition-all duration-nova ease-nova active:scale-[0.98] text-[15px] px-[30px] py-[15px] bg-nova-navy text-white hover:bg-nova-navy-700"
           >
-            Voir le projet en ligne
+            {{ t.project.viewOnline }}
             <NIcon name="arrow-up-right" :size="18" />
           </a>
-          <NButton variant="accent" icon="arrow-right" to="/contact">Lancer un projet similaire</NButton>
+          <NButton variant="accent" icon="arrow-right" to="/contact">{{ t.project.similar }}</NButton>
         </div>
       </NContainer>
     </section>

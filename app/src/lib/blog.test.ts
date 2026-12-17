@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALL_CATEGORIES, articleCategories, filterByCategory, hasReadableDate, sortNewestFirst } from './blog'
+import { articleCategories, filterByCategory, hasReadableDate, sortNewestFirst } from './blog'
 import type { Article } from './api'
 
 const article = (overrides: Partial<Article>): Article => ({
@@ -28,24 +28,35 @@ describe('hasReadableDate', () => {
 
 describe('sortNewestFirst', () => {
   it('puts the most recent article first', () => {
-    const june = article({ id: 1, date: '06 juin 2026' })
-    const december = article({ id: 2, date: '15 déc. 2026' })
-    const april = article({ id: 3, date: '28 avr. 2026' })
+    const articles = [
+      article({ id: 1, date: '06 juin 2026' }),
+      article({ id: 2, date: '15 déc. 2026' }),
+      article({ id: 3, date: '28 avr. 2026' }),
+    ]
 
-    expect(sortNewestFirst([june, december, april]).map(({ id }) => id)).toEqual([2, 1, 3])
+    expect(sortNewestFirst(articles, articles).map(({ id }) => id)).toEqual([2, 1, 3])
   })
 
   it('keeps undated articles after the dated ones, in their admin order', () => {
-    const undatedA = article({ id: 1, date: '' })
-    const dated = article({ id: 2, date: '06 juin 2026' })
-    const undatedB = article({ id: 3, date: 'à venir' })
+    const articles = [
+      article({ id: 1, date: '' }),
+      article({ id: 2, date: '06 juin 2026' }),
+      article({ id: 3, date: 'à venir' }),
+    ]
 
-    expect(sortNewestFirst([undatedA, dated, undatedB]).map(({ id }) => id)).toEqual([2, 1, 3])
+    expect(sortNewestFirst(articles, articles).map(({ id }) => id)).toEqual([2, 1, 3])
+  })
+
+  it('orders translated articles by the date of their French row', () => {
+    const french = [article({ id: 1, date: '06 juin 2026' }), article({ id: 2, date: '15 déc. 2026' })]
+    const english = [article({ id: 1, date: 'June 6, 2026' }), article({ id: 2, date: 'Dec 15, 2026' })]
+
+    expect(sortNewestFirst(english, french).map(({ date }) => date)).toEqual(['Dec 15, 2026', 'June 6, 2026'])
   })
 })
 
 describe('articleCategories', () => {
-  it('starts with "Tous" and lists each category once, in order of appearance', () => {
+  it('lists each category once, in order of appearance', () => {
     const articles = [
       article({ category: 'Web' }),
       article({ category: 'Print ' }),
@@ -53,7 +64,7 @@ describe('articleCategories', () => {
       article({ category: '' }),
     ]
 
-    expect(articleCategories(articles)).toEqual([ALL_CATEGORIES, 'Web', 'Print'])
+    expect(articleCategories(articles)).toEqual(['Web', 'Print'])
   })
 })
 
@@ -61,8 +72,8 @@ describe('filterByCategory', () => {
   const web = article({ id: 1, category: 'Web' })
   const print = article({ id: 2, category: 'Print' })
 
-  it('keeps every article for "Tous"', () => {
-    expect(filterByCategory([web, print], ALL_CATEGORIES)).toEqual([web, print])
+  it('keeps every article when no category is chosen', () => {
+    expect(filterByCategory([web, print], null)).toEqual([web, print])
   })
 
   it('keeps only the chosen category', () => {

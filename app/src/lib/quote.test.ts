@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEADLINES,
+  deadlineLabel,
   describeTotalChange,
   estimateQuote,
+  formatPrice,
   formatAdjustmentRate,
   formatRange,
   formatSignedRange,
@@ -54,7 +56,7 @@ describe('estimateQuote', () => {
     expect(estimate.adjustment).toBeNull()
   })
 
-  it('adds 20 % for an express delivery', () => {
+  it('adds 20 % when a deadline is imposed', () => {
     const estimate = estimateQuote([logo, retouche], URGENT)
 
     expect(estimate.subtotal).toEqual({ min: 28000, max: 32000 })
@@ -129,6 +131,14 @@ describe('formatting', () => {
     expect(plainSpaces(formatRange({ min: 50000, max: 100000 }))).toBe('50 000 à 100 000 FCFA')
   })
 
+  it('formats a range in English', () => {
+    expect(formatRange({ min: 50000, max: 100000 }, 'en')).toBe('50,000 to 100,000 FCFA')
+  })
+
+  it('names prices on quote in each language', () => {
+    expect([formatPrice({ kind: 'onQuote' }, 'fr'), formatPrice({ kind: 'onQuote' }, 'en')]).toEqual(['Sur devis', 'On quote'])
+  })
+
   it('formats a surcharge rate as a signed percentage', () => {
     expect(formatAdjustmentRate(0.2)).toBe('+20 %')
   })
@@ -185,6 +195,12 @@ describe('quoteSummary', () => {
   })
 })
 
+describe('deadlineLabel', () => {
+  it('names each deadline in the requested language', () => {
+    expect(DEADLINES.map((deadline) => deadlineLabel(deadline, 'en'))).toEqual(['One week', 'No rush (48\u00a0h)', 'Express (24\u00a0h)'])
+  })
+})
+
 describe('quoteServices', () => {
   it('lists the selected prestations', () => {
     const estimate = estimateQuote(
@@ -222,6 +238,22 @@ describe('quoteRequestMessage', () => {
 
   it('sends the recap alone when there are no notes', () => {
     expect(quoteRequestMessage('', logoEstimate, NO_RUSH)).toBe(quoteRecap(logoEstimate, NO_RUSH))
+  })
+
+  it('writes the recap in French and names the language of an English-speaking visitor', () => {
+    const message = quoteRequestMessage('For my shop launch.', logoEstimate, NO_RUSH, 'en')
+
+    expect(plainSpaces(message)).toBe(
+      [
+        'Langue du visiteur : anglais',
+        '',
+        'For my shop launch.',
+        '',
+        '- Logo professionnel : 25 000 FCFA',
+        'Délai : Pas pressé (48 h)',
+        'Estimation : 25 000 FCFA',
+      ].join('\n'),
+    )
   })
 
   it('sends the notes alone when no prestation is selected', () => {

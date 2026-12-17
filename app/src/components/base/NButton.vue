@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import NIcon from './NIcon.vue'
+import { useI18n } from '@/i18n'
 
 const props = withDefaults(defineProps<{
   variant?: 'accent' | 'primary' | 'ghost' | 'ghostDark' | 'white'
@@ -16,6 +17,10 @@ const props = withDefaults(defineProps<{
   caps: false,
   block: false,
 })
+
+const { localePath } = useI18n()
+// Internal links follow the current language: to="/contact" leads to /en/contact in English.
+const target = computed(() => props.to && localePath(props.to))
 
 const iconSize = computed(() => (props.size === 'lg' ? 18 : 15))
 const tag = computed(() => (props.to ? RouterLink : 'button'))
@@ -48,7 +53,7 @@ const classes = computed(() => {
 </script>
 
 <template>
-  <component :is="tag" :to="to" :class="classes">
+  <component :is="tag" :to="target" :class="classes">
     <slot />
     <NIcon v-if="icon" :name="icon" :size="iconSize" />
   </component>

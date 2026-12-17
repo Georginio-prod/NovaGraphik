@@ -9,6 +9,7 @@ import IconPicker from '@/components/dashboard/IconPicker.vue'
 import ImageField from '@/components/dashboard/ImageField.vue'
 import QrField from '@/components/dashboard/QrField.vue'
 import PromoCodesField from '@/components/dashboard/PromoCodesField.vue'
+import TranslationPanel, { type TranslationField } from '@/components/dashboard/TranslationPanel.vue'
 
 type Field = {
   key: string
@@ -28,6 +29,8 @@ type Field = {
   lockFormat?: boolean
   /** Text field: suggest the values already used by the other items (keeps categories consistent). */
   suggestExisting?: boolean
+  /** Text shown to visitors: also edited in the "English version" block. */
+  translatable?: boolean
 }
 
 const props = defineProps<{
@@ -65,6 +68,18 @@ const isReorderable = computed(() => !props.sortItems)
 function existingValues(key: string): string[] {
   const values = items.value.map((item) => String(item[key] ?? '').trim()).filter(Boolean)
   return [...new Set(values)]
+}
+
+const translationFields = computed<TranslationField[]>(() =>
+  props.fields.filter((field) => field.translatable).map(toTranslationField),
+)
+
+function toTranslationField({ key, label, type, rows }: Field): TranslationField {
+  if (type === 'list') return { key, label, type: 'list' }
+  if (type === 'codes') {
+    return { key, label, type: 'objectList', subfields: [{ key: 'label', label: 'Libellé' }, { key: 'description', label: 'Description' }] }
+  }
+  return { key, label, type: type === 'textarea' ? 'textarea' : 'text', rows }
 }
 
 const inputClass =
@@ -108,6 +123,7 @@ async function save() {
   try {
     const payload: Record<string, any> = { visible: it.visible }
     for (const f of props.fields) payload[f.key] = it[f.key]
+    if (translationFields.value.length) payload.i18n = it.i18n ?? {}
     await api.put(`/admin/${props.endpoint}/${it.id}`, payload)
     invalidateCache(`/${props.endpoint}`)
     saveState.value = 'saved'
@@ -320,6 +336,13 @@ function removeFromList(field: string, i: number) {
           </datalist>
         </template>
       </template>
+      <TranslationPanel
+        v-if="translationFields.length"
+        v-model="cur.i18n"
+        :source="cur"
+        :fields="translationFields"
+        @edit="onEdit"
+      />
     </div>
   </div>
   <p v-else class="text-fg-3">Chargement…</p>

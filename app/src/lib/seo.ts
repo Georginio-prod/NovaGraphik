@@ -33,10 +33,12 @@ export function absoluteUrl(path = '/'): string {
   return `${SITE_URL}${clean === '/' ? '' : clean}`
 }
 
-/** Compose a full <title>: "Page | Nova Graphik Visu" (home uses the brand). */
-export function pageTitle(title?: string): string {
-  if (!title) return `${SITE_NAME} | Communication visuelle & design`
-  return `${title} | ${TITLE_SUFFIX}`
+/**
+ * Compose a full <title>: "Page | Nova Graphik Visu". The home page has no page
+ * title and uses the brand with its tagline ("Nova Graphik Visu | <homeTagline>").
+ */
+export function pageTitle(title: string | undefined, homeTagline: string): string {
+  return `${title || SITE_NAME} | ${title ? TITLE_SUFFIX : homeTagline}`
 }
 
 /** Organization JSON-LD, injected once on the home page. */

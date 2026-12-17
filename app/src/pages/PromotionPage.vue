@@ -11,6 +11,7 @@ import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NSkeleton from '@/components/base/NSkeleton.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
+import { useI18n } from '@/i18n'
 
 // Démos affichées tant qu'aucune promotion n'a été publiée depuis le dashboard.
 const mk = (
@@ -20,15 +21,13 @@ const mk = (
   details: '', conditions: '', merchant_name: '', merchant_email: '', valid_until: '',
   codes: [], position: 0, visible: 1, ...p,
 })
-const FALLBACK: Promotion[] = [
-  mk({ id: -1, title: 'Offre de rentrée −20%', category: 'Affiche', body: 'Profitez de notre offre spéciale sur toutes nos prestations de communication visuelle.', animation: 'rise', featured: 1, qr_target: 'https://novagraphikvisu.com/', position: 0 }),
-  mk({ id: -2, title: 'Nouveau flyer événementiel', category: 'Flyer', animation: 'slide-left', position: 1 }),
-  mk({ id: -3, title: 'Story Instagram animée', category: 'Story', animation: 'zoom', position: 2 }),
-  mk({ id: -4, title: 'Bannière web responsive', category: 'Bannière', animation: 'slide-right', position: 3 }),
-  mk({ id: -5, title: 'Packaging premium', category: 'Packaging', animation: 'pop', position: 4 }),
-  mk({ id: -6, title: 'Carte de visite élégante', category: 'Carte de visite', animation: 'flip', position: 5 }),
-  mk({ id: -7, title: 'Post réseaux sociaux', category: 'Post réseaux', animation: 'fade', position: 6 }),
-]
+const FALLBACK_ANIMATIONS = ['rise', 'slide-left', 'zoom', 'slide-right', 'pop', 'flip', 'fade']
+const { t, localePath } = useI18n()
+const fallback = computed<Promotion[]>(() =>
+  t.value.promotions.fallback.map((demo, index) =>
+    mk({ ...demo, id: -(index + 1), animation: FALLBACK_ANIMATIONS[index], featured: index === 0 ? 1 : 0, position: index }),
+  ),
+)
 
 const { items: live, loaded, load } = usePromotions()
 
@@ -50,7 +49,7 @@ onBeforeUnmount(() => {
 // First visit with an empty cache → show shimmer skeletons instead of flashing
 // the demo fallback while the real promotions load.
 const showSkeleton = computed(() => !loaded.value && !live.value.length)
-const all = computed<Promotion[]>(() => (loaded.value && live.value.length ? live.value : FALLBACK))
+const all = computed<Promotion[]>(() => (loaded.value && live.value.length ? live.value : fallback.value))
 const featured = computed<Promotion>(() => all.value.find((p) => p.featured) ?? all.value[0])
 const rest = computed<Promotion[]>(() => all.value.filter((p) => p.id !== featured.value?.id))
 
@@ -89,9 +88,9 @@ function setupReveal() {
 <template>
   <div ref="root">
     <PageBanner
-      eyebrow="Promotions · Nos publications"
-      title="Promotions"
-      intro="Découvrez nos dernières créations et offres mises en avant : flyers, affiches, stories et bien plus."
+      :eyebrow="t.promotions.eyebrow"
+      :title="t.promotions.title"
+      :intro="t.promotions.intro"
     />
 
     <section class="py-10 tab:py-14 pb-16 tab:pb-24 bg-nova-paper">
@@ -123,14 +122,14 @@ function setupReveal() {
         <component
           :is="featured?.slug ? RouterLink : 'div'"
           v-if="featured && !showSkeleton"
-          :to="featured.slug ? `/promotions/${featured.slug}` : undefined"
+          :to="featured.slug ? localePath(`/promotions/${featured.slug}`) : undefined"
           data-anim
           :class="[
             animationClass(featured.animation),
             'group grid bg-nova-surface border border-line rounded-xl overflow-hidden shadow-nova-sm mb-12 grid-cols-1 gap-0 tab:grid-cols-[1.25fr_1fr] tab:gap-8 no-underline transition-shadow duration-nova hover:shadow-nova-md',
           ]"
         >
-          <NPlaceholder :idx="0" :height="360" radius="rounded-none" :src="featured.image || undefined" label="À la une" />
+          <NPlaceholder :idx="0" :height="360" radius="rounded-none" :src="featured.image || undefined" :label="t.promotions.featured" />
           <div class="self-center p-6 tab:py-10 tab:pr-10 tab:pl-2">
             <NEyebrow>{{ featured.category }}</NEyebrow>
             <h2 class="font-display text-[34px] font-semibold leading-tight tracking-tight my-3.5 text-fg-1 transition-colors duration-nova group-hover:text-nova-teal">
@@ -138,14 +137,14 @@ function setupReveal() {
             </h2>
             <p v-if="featured.body" class="text-[15px] leading-relaxed text-fg-2 m-0 mb-[22px]">{{ featured.body }}</p>
             <span class="inline-flex items-center gap-2 text-nova-teal font-semibold text-[14px]">
-              Voir la promotion <NIcon name="arrow-right" :size="16" />
+              {{ t.promotions.seePromotion }} <NIcon name="arrow-right" :size="16" />
             </span>
           </div>
         </component>
 
         <!-- Carrousel auto-défilant des autres promotions -->
         <div v-if="rest.length && !showSkeleton" class="mt-4">
-          <NEyebrow class="mb-4 block">Autres publications</NEyebrow>
+          <NEyebrow class="mb-4 block">{{ t.promotions.others }}</NEyebrow>
           <div class="promo-marquee -mx-4 px-4" :style="marqueeStyle">
             <div class="promo-marquee__track gap-5">
               <!-- deux copies pour un défilement en boucle sans couture -->
@@ -154,7 +153,7 @@ function setupReveal() {
                   :is="p.slug ? RouterLink : 'div'"
                   v-for="p in rest"
                   :key="`${copy}-${p.id}`"
-                  :to="p.slug ? `/promotions/${p.slug}` : undefined"
+                  :to="p.slug ? localePath(`/promotions/${p.slug}`) : undefined"
                   :aria-hidden="copy === 2 ? 'true' : undefined"
                   :data-anim="copy === 1 ? '' : undefined"
                   :class="[

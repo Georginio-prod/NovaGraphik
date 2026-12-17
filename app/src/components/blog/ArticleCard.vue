@@ -3,13 +3,16 @@ import { RouterLink } from 'vue-router'
 import type { Article } from '@/lib/api'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
+import { useI18n } from '@/i18n'
 
 defineProps<{ article: Article; placeholderIdx: number }>()
+
+const { localePath } = useI18n()
 </script>
 
 <template>
   <RouterLink
-    :to="`/blogs/${article.slug}`"
+    :to="localePath(`/blogs/${article.slug}`)"
     class="group flex flex-col no-underline bg-nova-surface border border-line rounded-lg overflow-hidden shadow-nova-xs transition-all duration-nova ease-nova hover:shadow-nova-md hover:-translate-y-[3px]"
   >
     <NPlaceholder :idx="placeholderIdx" ratio="16 / 10" radius="rounded-none" :src="article.cover_image || undefined" />

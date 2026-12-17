@@ -6,7 +6,9 @@ import NContainer from '@/components/base/NContainer.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
+import { useI18n } from '@/i18n'
 
+const { t } = useI18n()
 const { items, loaded, load } = useFaq()
 onMounted(load)
 
@@ -28,9 +30,9 @@ useHead({ script: [{ type: 'application/ld+json', innerHTML: faqJsonLd }] })
 <template>
   <div>
     <PageBanner
-      eyebrow="FAQ"
-      title="Vos questions, nos réponses"
-      intro="Devis, délais, prix et prestations : l'essentiel pour lancer votre projet avec Nova Graphik Visu."
+      :eyebrow="t.faq.eyebrow"
+      :title="t.faq.title"
+      :intro="t.faq.intro"
     />
 
     <section class="py-12 tab:py-20 bg-nova-paper">
@@ -53,7 +55,7 @@ useHead({ script: [{ type: 'application/ld+json', innerHTML: faqJsonLd }] })
             </summary>
             <p class="m-0 px-5 pb-5 tab:px-6 tab:pb-6 text-[15.5px] leading-relaxed text-fg-2 whitespace-pre-line">{{ item.answer }}</p>
           </details>
-          <p v-if="!loaded && !items.length" class="text-fg-3 text-center text-[13px]">Chargement des questions…</p>
+          <p v-if="!loaded && !items.length" class="text-fg-3 text-center text-[13px]">{{ t.faq.loading }}</p>
         </div>
       </NContainer>
     </section>

@@ -1,4 +1,6 @@
 import type { PricingItem } from './api'
+import { getLocale, localeTag, messagesFor } from '@/i18n'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales'
 
 // Instant quote estimate behind the configurator, built from the public pricing
 // grid (/admin/tarifs). Grid prices are free text written by the admin:
@@ -24,8 +26,10 @@ export interface QuoteLine {
   hasWeekDiscount: boolean
 }
 
+export type DeadlineId = 'week' | 'standard' | 'express'
+
 export interface Deadline {
-  label: string
+  id: DeadlineId
   /** Share added to (or, when negative, taken off) the priced lines: 0.2 for +20 %, -0.1 for -10 %. */
   priceAdjustmentRate: number
 }
@@ -53,9 +57,9 @@ export const EXPRESS_SURCHARGE_RATE = 0.2
 export const WEEK_DISCOUNT_RATE = -0.1
 
 /** The usual 48 h turnaround, at the grid price. */
-export const STANDARD_DEADLINE: Deadline = { label: 'Pas pressé (48 h)', priceAdjustmentRate: 0 }
-export const WEEK_DEADLINE: Deadline = { label: 'Une semaine', priceAdjustmentRate: WEEK_DISCOUNT_RATE }
-export const EXPRESS_DEADLINE: Deadline = { label: 'Express (24 h)', priceAdjustmentRate: EXPRESS_SURCHARGE_RATE }
+export const STANDARD_DEADLINE: Deadline = { id: 'standard', priceAdjustmentRate: 0 }
+export const WEEK_DEADLINE: Deadline = { id: 'week', priceAdjustmentRate: WEEK_DISCOUNT_RATE }
+export const EXPRESS_DEADLINE: Deadline = { id: 'express', priceAdjustmentRate: EXPRESS_SURCHARGE_RATE }
 
 export const DEADLINES: Deadline[] = [WEEK_DEADLINE, STANDARD_DEADLINE, EXPRESS_DEADLINE]
 
@@ -65,18 +69,21 @@ const UNIT_SEPARATOR = '/'
 const ROUNDING_FCFA = 100
 const PERCENT = 100
 
-const fcfaFormatter = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
-
 const MINUS_SIGN = '−'
 
-const UNGROUPED_TITLE = 'Autres'
 export const DEFAULT_GROUP_ICON = 'sparkles'
+
+// The text helpers below speak the site's current language unless given a locale.
+
+export function deadlineLabel({ id }: Deadline, locale: Locale = getLocale()): string {
+  return messagesFor(locale).quote.deadlines[id]
+}
 
 /** Groups the flat pricing grid rows by their group title, keeping the grid order. */
 export function groupPricingItems(items: PricingItem[]): PricingGroup[] {
   const groups = new Map<string, PricingGroup>()
   for (const item of items) {
-    const title = item.group_title || UNGROUPED_TITLE
+    const title = item.group_title || messagesFor().quote.otherServices
     const group = groups.get(title) ?? { title, icon: item.group_icon || DEFAULT_GROUP_ICON, items: [] }
     groups.set(title, { ...group, items: [...group.items, item] })
   }
@@ -123,13 +130,13 @@ function sumPricedLines(lines: QuoteLine[]): PriceRange | null {
   return ranges.length ? ranges.reduce(addRanges) : null
 }
 
-/** Amount with French thousand separators, without the currency. */
-export function formatAmount(amount: number): string {
-  return fcfaFormatter.format(amount)
+/** Amount with the language's thousand separators, without the currency. */
+export function formatAmount(amount: number, locale: Locale = getLocale()): string {
+  return new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits: 0 }).format(amount)
 }
 
-export function formatFcfa(amount: number): string {
-  return `${formatAmount(amount)} FCFA`
+export function formatFcfa(amount: number, locale: Locale = getLocale()): string {
+  return `${formatAmount(amount, locale)} ${messagesFor(locale).common.currency}`
 }
 
 /**
@@ -146,17 +153,18 @@ export function describeTotalChange(previous: PriceRange | null, next: PriceRang
 }
 
 /** A range that moves one way, signed: "+5 000 FCFA", "−2 500 à 3 000 FCFA". */
-export function formatSignedRange(range: PriceRange): string {
+export function formatSignedRange(range: PriceRange, locale: Locale = getLocale()): string {
   const sign = range.max <= 0 ? MINUS_SIGN : '+'
-  return `${sign}${formatRange(absoluteRange(range))}`
+  return `${sign}${formatRange(absoluteRange(range), locale)}`
 }
 
-export function formatRange({ min, max }: PriceRange): string {
-  return min === max ? formatFcfa(min) : `${formatAmount(min)} à ${formatFcfa(max)}`
+export function formatRange({ min, max }: PriceRange, locale: Locale = getLocale()): string {
+  if (min === max) return formatFcfa(min, locale)
+  return `${formatAmount(min, locale)} ${messagesFor(locale).quote.rangeSeparator} ${formatFcfa(max, locale)}`
 }
 
-export function formatPrice(price: Price): string {
-  return price.kind === 'range' ? formatRange(price.range) : 'Sur devis'
+export function formatPrice(price: Price, locale: Locale = getLocale()): string {
+  return price.kind === 'range' ? formatRange(price.range, locale) : messagesFor(locale).quote.onQuote
 }
 
 /** "+20 %", "−10 %". */
@@ -165,34 +173,47 @@ export function formatAdjustmentRate(rate: number): string {
   return `${sign}${Math.round(Math.abs(rate) * PERCENT)} %`
 }
 
-const WHATSAPP_GREETING = 'Bonjour Nova Graphik, voici mon projet :'
-const NO_SERVICE_PLACEHOLDER = 'Aucune prestation'
-
 /** Plain-text recap of the estimate: one line per prestation, the deadline, then the total. */
-export function quoteRecap(estimate: QuoteEstimate, deadline: Deadline): string {
-  const lines = estimate.lines.map(({ name, price }) => `- ${name} : ${formatPrice(price)}`)
-  const deadlineLine = estimate.adjustment
-    ? `Délai : ${deadline.label} (${formatAdjustmentRate(deadline.priceAdjustmentRate)}, soit ${formatSignedRange(estimate.adjustment)})`
-    : `Délai : ${deadline.label}`
-  const total = estimate.total ? `Estimation : ${formatRange(estimate.total)}` : 'Estimation : sur devis'
-  const onQuote = estimate.hasOnQuote ? ' (hors éléments sur devis)' : ''
-  return [...lines, deadlineLine, `${total}${onQuote}`].join('\n')
+export function quoteRecap(estimate: QuoteEstimate, deadline: Deadline, locale: Locale = getLocale()): string {
+  const text = messagesFor(locale).quote
+  const lines = estimate.lines.map(({ name, price }) => `- ${name} : ${formatPrice(price, locale)}`)
+  const adjustment = estimate.adjustment
+    ? ` ${text.recapSurcharge(formatAdjustmentRate(deadline.priceAdjustmentRate), formatSignedRange(estimate.adjustment, locale))}`
+    : ''
+  const deadlineLine = `${text.recapDeadline} : ${deadlineLabel(deadline, locale)}${adjustment}`
+  const total = estimate.total ? formatRange(estimate.total, locale) : text.recapOnQuote
+  const onQuote = estimate.hasOnQuote ? text.recapExcludingOnQuote : ''
+  return [...lines, deadlineLine, `${text.recapEstimate} : ${total}${onQuote}`].join('\n')
 }
 
-/** Message prefilled on WhatsApp. */
+/** Message prefilled on WhatsApp, in the visitor's language. */
 export function quoteSummary(estimate: QuoteEstimate, deadline: Deadline): string {
-  return [WHATSAPP_GREETING, quoteRecap(estimate, deadline)].join('\n')
+  return [messagesFor().quote.whatsappGreeting, quoteRecap(estimate, deadline)].join('\n')
 }
+
+// The quote request email goes to Nova's team: it is written in French, and
+// names the visitor's language when it is not French, so the team can answer in it.
 
 /** Selected prestations, as listed in the quote request email. */
 export function quoteServices(estimate: QuoteEstimate): string {
-  return estimate.lines.map(({ name }) => name).join(', ') || NO_SERVICE_PLACEHOLDER
+  return estimate.lines.map(({ name }) => name).join(', ') || messagesFor(DEFAULT_LOCALE).quote.noService
 }
 
-/** Message of the quote request email: the visitor's own notes, then the estimate recap. */
-export function quoteRequestMessage(notes: string, estimate: QuoteEstimate, deadline: Deadline): string {
-  const recap = estimate.lines.length ? quoteRecap(estimate, deadline) : ''
-  return [notes.trim(), recap].filter(Boolean).join('\n\n')
+/** Message of the quote request email: the visitor's language, their own notes, then the estimate recap. */
+export function quoteRequestMessage(
+  notes: string,
+  estimate: QuoteEstimate,
+  deadline: Deadline,
+  visitorLocale: Locale = DEFAULT_LOCALE,
+): string {
+  const recap = estimate.lines.length ? quoteRecap(estimate, deadline, DEFAULT_LOCALE) : ''
+  return [visitorLanguageNote(visitorLocale), notes.trim(), recap].filter(Boolean).join('\n\n')
+}
+
+function visitorLanguageNote(visitorLocale: Locale): string {
+  if (visitorLocale === DEFAULT_LOCALE) return ''
+  const languageName = new Intl.DisplayNames([localeTag(DEFAULT_LOCALE)], { type: 'language' }).of(visitorLocale)
+  return `Langue du visiteur : ${languageName}`
 }
 
 function toAmount(text: string): number {

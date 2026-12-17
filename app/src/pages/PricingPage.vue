@@ -2,7 +2,15 @@
 import { computed, onMounted } from 'vue'
 import { useViewport } from '@/composables/useViewport'
 import { usePricingFormulas, usePricingItems } from '@/composables/useEditable'
-import { DEADLINES, STANDARD_DEADLINE, WEEK_DEADLINE, formatAdjustmentRate, groupPricingItems } from '@/lib/quote'
+import {
+  DEADLINES,
+  STANDARD_DEADLINE,
+  WEEK_DEADLINE,
+  deadlineLabel,
+  formatAdjustmentRate,
+  groupPricingItems,
+  parsePrice,
+} from '@/lib/quote'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
@@ -10,8 +18,10 @@ import NIcon from '@/components/base/NIcon.vue'
 import NSectionHeader from '@/components/base/NSectionHeader.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
+import { useI18n } from '@/i18n'
 
 const { isMobile } = useViewport()
+const { t } = useI18n()
 
 const { items: liveFormulas, loaded: fLoaded, load: loadFormulas } = usePricingFormulas()
 const { items: liveItems, loaded: pLoaded, load: loadItems } = usePricingItems()
@@ -34,14 +44,14 @@ const groupsWithoutWeekDiscount = computed(() =>
 <template>
   <div>
     <PageBanner
-      eyebrow="Grille tarifaire"
-      title="Des tarifs clairs, sans surprise"
-      intro="Les tarifs peuvent varier selon la complexité du projet, le délai et les révisions demandées. Tous les prix sont indiqués à partir de, en FCFA."
+      :eyebrow="t.pricing.eyebrow"
+      :title="t.pricing.title"
+      :intro="t.pricing.intro"
     />
 
     <section class="py-11 tab:py-16 pb-10 bg-nova-paper">
       <NContainer>
-        <NSectionHeader eyebrow="Formules · Identité visuelle" title="Choisissez votre formule" align="center" />
+        <NSectionHeader :eyebrow="t.pricing.formulasEyebrow" :title="t.pricing.formulasTitle" align="center" />
         <div class="grid gap-[22px] mt-8 tab:mt-12 items-stretch grid-cols-1 tab:grid-cols-2 desk:grid-cols-3">
           <div
             v-for="(f, i) in FORMULES"
@@ -57,8 +67,8 @@ const groupsWithoutWeekDiscount = computed(() =>
             <span
               v-if="f.is_hot"
               class="absolute top-[18px] right-[18px] bg-nova-lime text-[#042b16] text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full"
-            >Populaire</span>
-            <NEyebrow :on-dark="!!f.is_hot">Formule</NEyebrow>
+            >{{ t.pricing.popular }}</span>
+            <NEyebrow :on-dark="!!f.is_hot">{{ t.pricing.formula }}</NEyebrow>
             <h3
               class="font-display text-[30px] font-semibold my-2 mb-3.5"
               :class="f.is_hot ? 'text-white' : 'text-fg-1'"
@@ -68,7 +78,7 @@ const groupsWithoutWeekDiscount = computed(() =>
                 class="font-display text-[40px] font-bold"
                 :class="f.is_hot ? 'text-white' : 'text-fg-1'"
               >{{ f.price }}</span>
-              <span class="text-[13px]" :class="f.is_hot ? 'text-fg-on-dark-2' : 'text-fg-3'">FCFA</span>
+              <span class="text-[13px]" :class="f.is_hot ? 'text-fg-on-dark-2' : 'text-fg-3'">{{ t.common.currency }}</span>
             </div>
             <div class="flex flex-col gap-[11px] mb-[26px] flex-1">
               <div
@@ -80,7 +90,7 @@ const groupsWithoutWeekDiscount = computed(() =>
                 <NIcon name="check" :size="15" color="#0cf25d" />{{ feat }}
               </div>
             </div>
-            <NButton :variant="f.is_hot ? 'accent' : 'ghost'" to="/contact" block>Demander un devis</NButton>
+            <NButton :variant="f.is_hot ? 'accent' : 'ghost'" to="/contact" block>{{ t.common.requestQuote }}</NButton>
           </div>
         </div>
       </NContainer>
@@ -88,23 +98,23 @@ const groupsWithoutWeekDiscount = computed(() =>
 
     <section class="pt-6 pb-4 bg-nova-paper" aria-labelledby="deadlines-title">
       <NContainer>
-        <h2 id="deadlines-title" class="font-display text-2xl font-semibold m-0 mb-4 text-fg-1">Le délai fait le prix</h2>
+        <h2 id="deadlines-title" class="font-display text-2xl font-semibold m-0 mb-4 text-fg-1">{{ t.pricing.deadlinesTitle }}</h2>
         <div class="grid grid-cols-1 tab:grid-cols-3 gap-3">
           <div
             v-for="deadline in DEADLINES"
-            :key="deadline.label"
+            :key="deadline.id"
             class="rounded-lg border p-5 flex flex-col gap-1"
             :class="deadline === STANDARD_DEADLINE ? 'bg-nova-navy border-nova-navy text-white' : 'bg-nova-surface border-line text-fg-1'"
           >
-            <span class="font-semibold text-[15px]">{{ deadline.label }}</span>
+            <span class="font-semibold text-[15px]">{{ deadlineLabel(deadline) }}</span>
             <span
               class="font-display text-[26px] font-bold"
               :class="deadline === STANDARD_DEADLINE ? 'text-nova-lime' : 'text-nova-teal'"
-            >{{ deadline.priceAdjustmentRate ? formatAdjustmentRate(deadline.priceAdjustmentRate) : 'Prix normal' }}</span>
+            >{{ deadline.priceAdjustmentRate ? formatAdjustmentRate(deadline.priceAdjustmentRate) : t.pricing.standardPrice }}</span>
           </div>
         </div>
         <p v-if="groupsWithoutWeekDiscount.length" class="text-[13px] text-fg-3 mt-3 mb-0">
-          La remise « {{ WEEK_DEADLINE.label }} » ne s'applique pas à : {{ groupsWithoutWeekDiscount.join(', ') }}.
+          {{ t.pricing.weekDiscountExcluded(deadlineLabel(WEEK_DEADLINE), groupsWithoutWeekDiscount.join(', ')) }}
         </p>
       </NContainer>
     </section>
@@ -135,13 +145,13 @@ const groupsWithoutWeekDiscount = computed(() =>
                 class="font-sans font-bold text-[15px] text-nova-teal whitespace-nowrap text-right"
                 :class="isMobile && 'col-start-2 row-span-2 row-start-1'"
               >
-                {{ r.price }}<span v-if="r.price !== 'Sur devis'" class="text-[11px] font-medium text-fg-3 ml-1">FCFA</span>
+                {{ r.price }}<span v-if="parsePrice(r.price).kind === 'range'" class="text-[11px] font-medium text-fg-3 ml-1">{{ t.common.currency }}</span>
               </div>
               <div v-if="isMobile" class="text-xs text-fg-3 leading-snug col-start-1">{{ r.description }}</div>
             </div>
           </div>
         </div>
-        <p v-if="!ready" class="text-fg-3 text-center text-[13px]">Chargement de la grille…</p>
+        <p v-if="!ready" class="text-fg-3 text-center text-[13px]">{{ t.pricing.loading }}</p>
       </NContainer>
     </section>
 

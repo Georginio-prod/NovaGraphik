@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useViewport } from '@/composables/useViewport'
 import { useArticles } from '@/composables/useEditable'
-import { ALL_CATEGORIES, articleCategories, filterByCategory, sortNewestFirst } from '@/lib/blog'
+import { articleCategories, filterByCategory, sortNewestFirst } from '@/lib/blog'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -13,16 +13,19 @@ import NSkeleton from '@/components/base/NSkeleton.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import ArticleCard from '@/components/blog/ArticleCard.vue'
+import { useI18n } from '@/i18n'
 
 const { isMobile } = useViewport()
+const { t, localePath } = useI18n()
 
-const { items, loaded, load } = useArticles()
+const { items, frenchItems, loaded, load } = useArticles()
 onMounted(load)
 const showSkeleton = computed(() => !loaded.value && !items.value.length)
 
-const articles = computed(() => sortNewestFirst(items.value))
+const articles = computed(() => sortNewestFirst(items.value, frenchItems.value))
 const categories = computed(() => articleCategories(articles.value))
-const activeCategory = ref(ALL_CATEGORIES)
+// null shows every category.
+const activeCategory = ref<string | null>(null)
 const shownArticles = computed(() => filterByCategory(articles.value, activeCategory.value))
 
 // The newest illustrated article of the selection leads; the others follow, newest first, in one even grid.
@@ -33,9 +36,9 @@ const others = computed(() => shownArticles.value.filter((article) => article !=
 <template>
   <div>
     <PageBanner
-      eyebrow="Blogs · Nos articles"
-      title="Idées & inspirations"
-      intro="Conseils, coulisses et tendances autour du design graphique et de la communication visuelle."
+      :eyebrow="t.blog.eyebrow"
+      :title="t.blog.title"
+      :intro="t.blog.intro"
     />
     <section class="py-10 tab:py-14 pb-16 tab:pb-24 bg-nova-paper">
       <NContainer>
@@ -62,7 +65,13 @@ const others = computed(() => shownArticles.value.filter((article) => article !=
         </template>
 
         <template v-else-if="articles.length">
-          <div class="flex gap-2 flex-wrap mb-8" role="group" aria-label="Filtrer par catégorie">
+          <div class="flex gap-2 flex-wrap mb-8" role="group" :aria-label="t.blog.filterLabel">
+            <NPill
+              type="button"
+              :active="activeCategory === null"
+              :aria-pressed="activeCategory === null"
+              @click="activeCategory = null"
+            >{{ t.blog.allCategories }}</NPill>
             <NPill
               v-for="category in categories"
               :key="category"
@@ -76,17 +85,17 @@ const others = computed(() => shownArticles.value.filter((article) => article !=
           <RouterLink
             v-if="featured"
             :key="featured.id"
-            :to="`/blogs/${featured.slug}`"
+            :to="localePath(`/blogs/${featured.slug}`)"
             class="group grid bg-nova-surface border border-line rounded-xl overflow-hidden shadow-nova-sm mb-10 grid-cols-1 gap-0 tab:grid-cols-[1.2fr_1fr] tab:gap-8 no-underline transition-shadow duration-nova hover:shadow-nova-md"
           >
-            <NPlaceholder :idx="0" ratio="16 / 10" radius="rounded-none" :src="featured.cover_image || undefined" label="À la une" />
+            <NPlaceholder :idx="0" ratio="16 / 10" radius="rounded-none" :src="featured.cover_image || undefined" :label="t.blog.featured" />
             <div class="self-center" :class="isMobile ? 'p-6' : 'py-10 pr-10 pl-2'">
               <NEyebrow>{{ featured.category }} · {{ featured.date }}</NEyebrow>
               <h2 class="font-display text-[30px] tab:text-[34px] font-semibold leading-tight tracking-tight my-3.5 text-fg-1 transition-colors duration-nova group-hover:text-nova-teal">
                 {{ featured.title }}
               </h2>
               <p class="text-[15px] leading-relaxed text-fg-2 m-0 mb-[22px]">{{ featured.excerpt }}</p>
-              <span class="inline-flex items-center gap-2 text-nova-teal font-semibold text-[14px]">Lire l'article <NIcon name="arrow-right" :size="16" /></span>
+              <span class="inline-flex items-center gap-2 text-nova-teal font-semibold text-[14px]">{{ t.blog.readMore }} <NIcon name="arrow-right" :size="16" /></span>
             </div>
           </RouterLink>
 
@@ -101,7 +110,7 @@ const others = computed(() => shownArticles.value.filter((article) => article !=
           </div>
         </template>
 
-        <p v-else class="text-fg-3 text-center text-[14px] py-10 m-0">Nos premiers articles arrivent bientôt.</p>
+        <p v-else class="text-fg-3 text-center text-[14px] py-10 m-0">{{ t.blog.empty }}</p>
       </NContainer>
     </section>
     <CtaBand />

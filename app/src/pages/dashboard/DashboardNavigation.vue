@@ -9,7 +9,7 @@ import EntityListEditor from '@/components/dashboard/EntityListEditor.vue'
     subtitle="Les éléments de la barre de menu publique. Cachez ce que vous ne voulez pas montrer aux clients, réordonnez à la souris."
     add-label="Ajouter un menu"
     :fields="[
-      { key: 'label', label: 'Libellé', placeholder: 'Ex. Portfolios' },
+      { key: 'label', label: 'Libellé', placeholder: 'Ex. Portfolios', translatable: true },
       { key: 'path', label: 'Chemin', placeholder: '/portfolios' },
     ]"
     :item-label="(it) => it.label"

@@ -9,6 +9,7 @@ import NIcon from '@/components/base/NIcon.vue'
 import NSectionHeader from '@/components/base/NSectionHeader.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
+import { useI18n } from '@/i18n'
 
 const FALLBACK_PARTNERS = [
   { id: -1, name: 'Visiosphere', logo_url: '' },
@@ -18,24 +19,20 @@ const FALLBACK_PARTNERS = [
   { id: -5, name: 'Lomé Co', logo_url: '' },
   { id: -6, name: 'Kara Digital', logo_url: '' },
 ]
-const FALLBACK_TESTIMONIALS = [
-  { id: -1, quote: 'Grâce à Nova Graphik, notre image de marque a pris vie avec des visuels qui racontent vraiment notre histoire.', author_name: 'Studio Visiosphere', author_role: 'Direction marketing' },
-  { id: -2, quote: 'Un sens du détail remarquable. Le rebranding a transformé notre perception sur le marché.', author_name: 'Atelier Sahel', author_role: 'Fondatrice' },
-  { id: -3, quote: "Réactifs, créatifs et professionnels. Nos campagnes social media n'ont jamais été aussi cohérentes.", author_name: 'Maison Téranga', author_role: 'Responsable com' },
-]
+const { t } = useI18n()
 const { items: livePartners, loaded: pLoaded, load: loadPartners } = usePartners()
 const { items: liveTestis, loaded: tLoaded, load: loadTestis } = useTestimonials()
 onMounted(() => { loadPartners(); loadTestis() })
 const PARTNERS = computed<any[]>(() => (pLoaded.value && livePartners.value.length ? livePartners.value : FALLBACK_PARTNERS))
-const TESTIMONIALS = computed<any[]>(() => (tLoaded.value && liveTestis.value.length ? liveTestis.value : FALLBACK_TESTIMONIALS))
+const TESTIMONIALS = computed(() => (tLoaded.value && liveTestis.value.length ? liveTestis.value : t.value.partners.fallbackTestimonials))
 </script>
 
 <template>
   <div>
     <PageBanner
-      eyebrow="Partenaires clés"
-      title="Des collaborations qui donnent vie à chaque projet"
-      intro="Nous travaillons main dans la main avec des marques ambitieuses, avec passion et exigence."
+      :eyebrow="t.partners.eyebrow"
+      :title="t.partners.title"
+      :intro="t.partners.intro"
     />
 
     <section class="py-11 tab:py-16 bg-nova-paper">
@@ -55,28 +52,28 @@ const TESTIMONIALS = computed<any[]>(() => (tLoaded.value && liveTestis.value.le
 
     <section class="pt-6 tab:pt-10 pb-16 tab:pb-24 bg-nova-fog">
       <NContainer>
-        <NSectionHeader eyebrow="Avis clients" title="Ce que disent nos clients" align="center" />
+        <NSectionHeader :eyebrow="t.partners.reviewsEyebrow" :title="t.partners.reviewsTitle" align="center" />
         <div class="grid gap-6 mt-8 tab:mt-12 grid-cols-1 tab:grid-cols-2 desk:grid-cols-3">
           <div
-            v-for="(t, i) in TESTIMONIALS"
-            :key="t.id ?? i"
+            v-for="(testimonial, i) in TESTIMONIALS"
+            :key="i"
             v-reveal="i * 80"
             class="bg-nova-surface border border-line rounded-lg p-8 shadow-nova-sm flex flex-col gap-5"
           >
             <NIcon name="quote" :size="30" color="#0cf25d" />
-            <p class="font-display text-xl leading-snug italic text-fg-1 m-0 flex-1">« {{ t.quote }} »</p>
+            <p class="font-display text-xl leading-snug italic text-fg-1 m-0 flex-1">{{ t.partners.quote(testimonial.quote) }}</p>
             <div class="flex items-center gap-3 border-t border-line pt-[18px]">
               <div class="w-[42px] h-[42px] rounded-full shrink-0" :style="{ background: novaGrad(i) }" />
               <div>
-                <div class="font-semibold text-sm text-fg-1">{{ t.author_name }}</div>
-                <div class="text-xs text-fg-3">{{ t.author_role }}</div>
+                <div class="font-semibold text-sm text-fg-1">{{ testimonial.author_name }}</div>
+                <div class="text-xs text-fg-3">{{ testimonial.author_role }}</div>
               </div>
             </div>
           </div>
         </div>
         <div class="text-center mt-14">
-          <NEyebrow class="mb-4">Rejoignez-nous</NEyebrow>
-          <NButton variant="primary" size="lg" icon="arrow-right" to="/contact">Devenir partenaire</NButton>
+          <NEyebrow class="mb-4">{{ t.partners.join }}</NEyebrow>
+          <NButton variant="primary" size="lg" icon="arrow-right" to="/contact">{{ t.partners.becomePartner }}</NButton>
         </div>
       </NContainer>
     </section>

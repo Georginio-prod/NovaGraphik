@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 import { useSettings } from '@/composables/useSettings'
+import { useI18n } from '@/i18n'
 
 /** Nova's single inbox: the Edge Functions and the quote-form fallback send here too. */
 export const NOVA_CONTACT_EMAIL = 'contact@novagraphikvisu.com'
@@ -26,17 +27,17 @@ export const whatsappHref = (phone: string, text: string) =>
 /** Nova's public contact details (dashboard settings, with defaults), each with its link. */
 export function useContacts() {
   const { get } = useSettings()
+  const { t } = useI18n()
 
+  const email = computed(() => get('contact_email', NOVA_CONTACT_EMAIL))
   const phone = computed(() => get('contact_phone', DEFAULT_PHONE))
+  const location = computed(() => get('contact_location', DEFAULT_LOCATION))
 
-  const contacts = computed<ContactDetail[]>(() => {
-    const email = get('contact_email', NOVA_CONTACT_EMAIL)
-    return [
-      { icon: 'mail', label: 'E-mail', value: email, href: mailtoHref(email) },
-      { icon: 'phone', label: 'Téléphone', value: phone.value, href: telHref(phone.value) },
-      { icon: 'map-pin', label: 'Localisation', value: get('contact_location', DEFAULT_LOCATION) },
-    ]
-  })
+  const contacts = computed<ContactDetail[]>(() => [
+    { icon: 'mail', label: t.value.contacts.email, value: email.value, href: mailtoHref(email.value) },
+    { icon: 'phone', label: t.value.contacts.phone, value: phone.value, href: telHref(phone.value) },
+    { icon: 'map-pin', label: t.value.contacts.location, value: location.value },
+  ])
 
-  return { contacts, phone }
+  return { contacts, email, phone, location }
 }
