@@ -54,7 +54,7 @@ export function organizationJsonLd(opts: {
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/favicon.svg`,
+    logo: `${SITE_URL}/icon-192.png`,
     description: DEFAULT_DESCRIPTION,
     ...(opts.email ? { email: opts.email } : {}),
     ...(opts.phone ? { telephone: opts.phone } : {}),
