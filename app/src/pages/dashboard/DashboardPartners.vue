@@ -44,9 +44,9 @@ const tab = ref<'partners' | 'testimonials'>('partners')
     subtitle="Avis clients affichés sous la grille de partenaires."
     add-label="Ajouter un témoignage"
     :fields="[
-      { key: 'quote', label: 'Citation', type: 'textarea', rows: 4, placeholder: 'Ce que dit le client…' },
+      { key: 'quote', label: 'Citation', type: 'textarea', rows: 4, placeholder: 'Ce que dit le client…', translatable: true },
       { key: 'author_name', label: 'Nom du client', placeholder: 'Ex. Studio Visiosphere' },
-      { key: 'author_role', label: 'Rôle / fonction', placeholder: 'Ex. Direction marketing' },
+      { key: 'author_role', label: 'Rôle / fonction', placeholder: 'Ex. Direction marketing', translatable: true },
     ]"
     :item-label="(it) => it.author_name"
     :item-sub-label="(it) => it.author_role"

@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { api } from '@/lib/api'
 import { track } from '@/lib/analytics'
+import { translateMissingContent } from '@/lib/autoTranslation'
 import { useSettings } from '@/composables/useSettings'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
@@ -14,6 +15,7 @@ const labelClass = 'block text-[11px] font-semibold tracking-wider uppercase tex
 const FIELDS: [string, string, string][] = [
   ['site_title', 'Nom du site', 'Nova Graphik'],
   ['tagline', 'Slogan', "L'essence du raffinement"],
+  ['tagline_en', 'Slogan (version anglaise, vide = slogan français)', 'The essence of refinement'],
   ['contact_email', 'E-mail de contact', 'contact@…'],
   ['contact_phone', 'Téléphone', '+228 …'],
   ['contact_location', 'Localisation', 'Lomé, Togo'],
@@ -42,6 +44,22 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+const translating = ref(false)
+const translationResult = ref('')
+
+async function translateEverything() {
+  translating.value = true
+  translationResult.value = ''
+  try {
+    const { rows } = await translateMissingContent()
+    translationResult.value = rows ? `Version anglaise mise à jour pour ${rows} contenu(s).` : 'Tout le contenu est déjà traduit.'
+  } catch {
+    translationResult.value = 'La traduction a échoué. Réessayez dans un instant.'
+  } finally {
+    translating.value = false
+  }
+}
 
 async function save() {
   saving.value = true
@@ -93,4 +111,16 @@ async function save() {
     </template>
   </div>
   <p v-else class="text-fg-3">Chargement…</p>
+
+  <section class="max-w-[560px] mt-6 bg-nova-surface border border-line rounded-lg p-[26px] shadow-nova-xs">
+    <h2 class="font-display text-[20px] font-semibold m-0 text-fg-1">Version anglaise du site</h2>
+    <p class="text-[13.5px] text-fg-3 mt-2 mb-4">
+      Tout ce que vous ajoutez ou modifiez dans le tableau de bord est traduit automatiquement en anglais quelques
+      secondes après l’enregistrement. Ce bouton rattrape les contenus qui n’auraient pas encore été traduits.
+    </p>
+    <NButton variant="ghost" size="sm" icon="refresh-cw" :disabled="translating" @click="translateEverything">
+      {{ translating ? 'Traduction en cours…' : 'Traduire les contenus manquants' }}
+    </NButton>
+    <p v-if="translationResult" class="text-[13px] text-fg-2 mt-3 mb-0">{{ translationResult }}</p>
+  </section>
 </template>

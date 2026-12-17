@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   DEADLINES,
+  deadlineLabel,
   formatPrice,
   formatSurchargeRate,
   parsePrice,
@@ -10,6 +11,7 @@ import {
 import NIcon from '@/components/base/NIcon.vue'
 import NPill from '@/components/base/NPill.vue'
 import QuoteStep from './QuoteStep.vue'
+import { useI18n } from '@/i18n'
 
 // Steps 1 and 2 of the quote request: prestations picked from the public pricing
 // grid, then the deadline.
@@ -17,6 +19,7 @@ defineProps<{ groups: PricingGroup[] }>()
 const activeGroup = defineModel<PricingGroup>('activeGroup', { required: true })
 const selectedIds = defineModel<number[]>('selectedIds', { required: true })
 const deadline = defineModel<Deadline>('deadline', { required: true })
+const { t } = useI18n()
 
 function isSelected(id: number) {
   return selectedIds.value.includes(id)
@@ -30,7 +33,7 @@ function toggleItem(id: number) {
 </script>
 
 <template>
-  <QuoteStep :number="1" title="Votre projet">
+  <QuoteStep :number="1" :title="t.quote.stepProject">
     <div class="flex gap-2 flex-wrap">
       <NPill
         v-for="group in groups"
@@ -80,17 +83,17 @@ function toggleItem(id: number) {
     </div>
   </QuoteStep>
 
-  <QuoteStep :number="2" title="Le délai">
+  <QuoteStep :number="2" :title="t.quote.stepDeadline">
     <div class="flex gap-2 flex-wrap">
       <NPill
         v-for="option in DEADLINES"
-        :key="option.label"
+        :key="option.id"
         type="button"
         :active="option === deadline"
         :aria-pressed="option === deadline"
         @click="deadline = option"
       >
-        {{ option.label }}
+        {{ deadlineLabel(option) }}
         <template v-if="option.surchargeRate"> · {{ formatSurchargeRate(option.surchargeRate) }}</template>
       </NPill>
     </div>

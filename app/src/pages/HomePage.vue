@@ -18,24 +18,16 @@ import TeamOrgChart from '@/components/sections/TeamOrgChart.vue'
 import { useTeam } from '@/composables/useTeam'
 import { usePortfolio } from '@/composables/usePortfolio'
 import { useServices } from '@/composables/useEditable'
+import { useI18n } from '@/i18n'
 
 const { isMobile, isTablet } = useViewport()
+const { t, localePath } = useI18n()
 
 // Services are editable from /admin/services and loaded from the API.
 // The static fallback keeps the home rendering correctly while the API loads.
-const SERVICES_FALLBACK: { icon: string; title: string; description: string }[] = [
-  { icon: 'palette', title: 'Identité visuelle', description: 'Logos, charte graphique & rebranding sur mesure.' },
-  { icon: 'printer', title: 'Supports imprimés', description: 'Cartes, flyers, brochures, bannières & roll-ups.' },
-  { icon: 'share-2', title: 'Réseaux sociaux', description: 'Visuels & packs cohérents pour vos campagnes.' },
-  { icon: 'clapperboard', title: 'Motion design', description: 'Animations, teasers & montage vidéo.' },
-  { icon: 'box', title: '3D / 2D', description: 'Modélisation et création 3D & 2D.' },
-  { icon: 'camera', title: 'Photo & reportage', description: 'Photographie pro & reportage audiovisuel.' },
-  { icon: 'monitor', title: 'Web & UX/UI', description: 'Maquettes de sites vitrine & e-commerce.' },
-  { icon: 'mail', title: 'Email marketing', description: 'Design de campagnes & signatures mail.' },
-]
 const { items: liveServices, loaded: servicesLoaded, load: loadServices } = useServices()
 const SERVICES = computed(() =>
-  servicesLoaded.value && liveServices.value.length ? liveServices.value : SERVICES_FALLBACK,
+  servicesLoaded.value && liveServices.value.length ? liveServices.value : t.value.home.servicesFallback,
 )
 
 const servicesCols = computed(() =>
@@ -75,26 +67,15 @@ const categoryCovers = computed(() => {
 const ABOUT_TYPE = 'Qui sommes-nous'
 const aboutSection = computed(() => customSections.value.find((s) => s.type === ABOUT_TYPE))
 const trailingSections = computed(() => customSections.value.filter((s) => s.type !== ABOUT_TYPE))
-
-const HERO_EYEBROW = 'Agence créative · Communication visuelle'
-const HERO_TITLE_DEFAULT = "L'essence du raffinement visuel."
-const HERO_SUB_DEFAULT =
-  "Nous accompagnons les entreprises, marques et particuliers dans la création d'une communication visuelle forte, moderne et impactante."
-const SERVICES_TITLE_DEFAULT = 'Tout ce qui est lié au digital'
-const SERVICES_INTRO_DEFAULT =
-  "De l'identité de marque au motion design, nous couvrons l'ensemble de votre communication visuelle."
-const PORTFOLIO_TITLE_DEFAULT = 'Notre univers créatif'
-const TEAM_TITLE_DEFAULT = "L'équipe Nova"
-const TEAM_INTRO_DEFAULT =
-  'Une équipe passionnée qui met sa créativité et son sens du détail au service de votre réussite.'
 </script>
 
 <template>
   <div>
     <HomeHero
-      :eyebrow="HERO_EYEBROW"
-      :title="site.title('Hero', HERO_TITLE_DEFAULT)"
-      :subtitle="site.body('Hero', HERO_SUB_DEFAULT)"
+      :eyebrow="t.home.heroEyebrow"
+      :title="site.title('Hero', t.home.heroTitle)"
+      :accent="t.home.heroAccent"
+      :subtitle="site.body('Hero', t.home.heroSubtitle)"
       :backdrops="heroBackdrops"
     />
 
@@ -104,18 +85,18 @@ const TEAM_INTRO_DEFAULT =
     <section class="py-16 tab:py-24 bg-nova-paper">
       <NContainer>
         <NSectionHeader
-          eyebrow="Nos services"
-          :title="site.title('Services', SERVICES_TITLE_DEFAULT)"
-          :intro="site.body('Services', SERVICES_INTRO_DEFAULT)"
+          :eyebrow="t.home.servicesEyebrow"
+          :title="site.title('Services', t.home.servicesTitle)"
+          :intro="site.body('Services', t.home.servicesIntro)"
         />
         <div class="grid gap-[18px] mt-8 tab:mt-12" :style="{ gridTemplateColumns: servicesCols }">
           <ServiceCard
             v-for="(s, i) in SERVICES"
-            :key="(s as any).id ?? (s as any).title"
+            :key="s.title"
             v-reveal:scale="i * 60"
-            :icon="(s as any).icon"
-            :title="(s as any).title"
-            :desc="(s as any).description"
+            :icon="s.icon"
+            :title="s.title"
+            :desc="s.description"
           />
         </div>
       </NContainer>
@@ -124,8 +105,8 @@ const TEAM_INTRO_DEFAULT =
     <section class="pb-16 tab:pb-24 bg-nova-paper">
       <NContainer>
         <div class="flex justify-between items-end mb-10">
-          <NSectionHeader eyebrow="Portfolios" :title="site.title('Portfolios', PORTFOLIO_TITLE_DEFAULT)" />
-          <NButton v-if="!isMobile" variant="ghost" icon="arrow-right" to="/portfolios">Voir tout</NButton>
+          <NSectionHeader :eyebrow="t.home.portfolioEyebrow" :title="site.title('Portfolios', t.home.portfolioTitle)" />
+          <NButton v-if="!isMobile" variant="ghost" icon="arrow-right" to="/portfolios">{{ t.common.seeAll }}</NButton>
         </div>
         <!-- Asymmetric mosaic: 1 big + 4 small. 2 cells get a real cover photo,
              the other 3 stay as branded placeholders until more visuals come. -->
@@ -135,7 +116,7 @@ const TEAM_INTRO_DEFAULT =
         >
           <template v-for="(cell, i) in categoryCovers.slice(0, 5)" :key="cell.category">
             <RouterLink
-              :to="`/portfolios?cat=${encodeURIComponent(cell.category)}`"
+              :to="localePath(`/portfolios?cat=${encodeURIComponent(cell.category)}`)"
               v-reveal="(i % 3) * 70"
               class="relative block rounded-lg overflow-hidden no-underline group"
               :class="!isMobile && i === 0 && 'row-span-2'"
@@ -160,7 +141,7 @@ const TEAM_INTRO_DEFAULT =
                   :class="!isMobile && i === 0 ? 'text-[clamp(24px,2.5vw,34px)]' : 'text-[clamp(18px,1.8vw,24px)]'"
                 >{{ cell.category }}</div>
                 <div class="flex items-center gap-2 text-nova-lime text-[10px] font-glyphic tracking-[0.18em] uppercase mt-1.5 opacity-90">
-                  Voir plusieurs réalisations →
+                  {{ t.home.portfolioCardLink }}
                 </div>
               </div>
             </RouterLink>
@@ -173,17 +154,17 @@ const TEAM_INTRO_DEFAULT =
           to="/portfolios"
           block
           class="mt-[22px]"
-        >Voir tout le portfolio</NButton>
+        >{{ t.home.portfolioSeeAll }}</NButton>
       </NContainer>
     </section>
 
     <section v-if="site.has('Équipe') && teamMembers.length" id="equipe" class="py-16 tab:py-24 bg-nova-fog scroll-mt-20">
       <NContainer>
         <NSectionHeader
-          eyebrow="Notre équipe"
-          :title="site.title('Équipe', TEAM_TITLE_DEFAULT)"
+          :eyebrow="t.home.teamEyebrow"
+          :title="site.title('Équipe', t.home.teamTitle)"
           align="center"
-          :intro="site.body('Équipe', TEAM_INTRO_DEFAULT)"
+          :intro="site.body('Équipe', t.home.teamIntro)"
         />
 
         <TeamOrgChart :members="teamMembers" />

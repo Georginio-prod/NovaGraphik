@@ -31,10 +31,10 @@ const tab = ref<'formulas' | 'items'>('formulas')
     subtitle="Les 3 formules mises en avant en haut de la page tarifs (Basique, Standard, Premium)."
     add-label="Ajouter une formule"
     :fields="[
-      { key: 'name', label: 'Nom', placeholder: 'Ex. Standard' },
-      { key: 'price', label: 'Prix', placeholder: 'Ex. 50 000' },
+      { key: 'name', label: 'Nom', placeholder: 'Ex. Standard', translatable: true },
+      { key: 'price', label: 'Prix', placeholder: 'Ex. 50 000', translatable: true },
       { key: 'is_hot', label: 'Mettre en avant (badge « Populaire »)', type: 'bool', placeholder: 'Cette formule est la plus populaire' },
-      { key: 'features', label: 'Fonctionnalités incluses', type: 'list', itemLabel: 'une fonctionnalité' },
+      { key: 'features', label: 'Fonctionnalités incluses', type: 'list', itemLabel: 'une fonctionnalité', translatable: true },
     ]"
     :item-label="(it) => it.name"
     :item-sub-label="(it) => `${it.price} FCFA`"

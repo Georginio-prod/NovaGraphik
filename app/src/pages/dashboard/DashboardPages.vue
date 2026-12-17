@@ -10,6 +10,7 @@ import NEyebrow from '@/components/base/NEyebrow.vue'
 import IconPicker from '@/components/dashboard/IconPicker.vue'
 import ImageField from '@/components/dashboard/ImageField.vue'
 import TemplatePickerModal from '@/components/dashboard/TemplatePickerModal.vue'
+import TranslationPanel, { type TranslationField } from '@/components/dashboard/TranslationPanel.vue'
 import CmsContentSection from '@/components/sections/CmsContentSection.vue'
 
 const inputClass =
@@ -35,6 +36,25 @@ const curItems = computed<any[]>(() => {
 function uses(field: FieldKey): boolean {
   return !!cur.value && !curIsBuiltIn.value && templateUses(cur.value.template || 'text', field)
 }
+
+// The texts of the section as visitors see them, for its English version.
+const translationFields = computed<TranslationField[]>(() => {
+  const hasBody = !uses('items') || curTemplate.value.key === 'cards' || curTemplate.value.key === 'gallery'
+  const itemSubfields =
+    curTemplate.value.itemShape === 'image'
+      ? [{ key: 'caption', label: 'Légende' }]
+      : [{ key: 'title', label: 'Titre' }, { key: 'desc', label: 'Description' }]
+  const fields: (TranslationField | false)[] = [
+    uses('eyebrow') && { key: 'eyebrow', label: 'Intitulé (au-dessus du titre)' },
+    { key: 'title', label: 'Titre principal' },
+    hasBody && { key: 'body', label: uses('items') ? 'Introduction' : 'Contenu', type: 'textarea', rows: 3 },
+    uses('button') && { key: 'data.buttonLabel', label: 'Texte du bouton' },
+    uses('items') && { key: 'data.items', label: 'Éléments', type: 'objectList', subfields: itemSubfields },
+  ]
+  return fields.filter((field): field is TranslationField => Boolean(field))
+})
+// The English eyebrow defaults to the French one (`type`), shown as its placeholder.
+const translationSource = computed(() => cur.value && { ...cur.value, eyebrow: cur.value.type })
 function ensureData() {
   if (!cur.value) return
   if (!cur.value.data || typeof cur.value.data !== 'object') cur.value.data = {}
@@ -75,6 +95,7 @@ async function saveCurrent(): Promise<boolean> {
       icon: s.icon,
       image: s.image,
       data: s.data,
+      i18n: s.i18n ?? {},
       visible: s.visible,
     })
     saveState.value = 'saved'
@@ -350,6 +371,14 @@ function openPreview() {
             </button>
           </div>
         </template>
+
+        <TranslationPanel
+          v-if="translationSource"
+          v-model="cur.i18n"
+          :source="translationSource"
+          :fields="translationFields"
+          @edit="onEdit"
+        />
       </div>
 
       <!-- live preview -->

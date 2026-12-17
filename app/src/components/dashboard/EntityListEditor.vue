@@ -8,6 +8,7 @@ import IconPicker from '@/components/dashboard/IconPicker.vue'
 import ImageField from '@/components/dashboard/ImageField.vue'
 import QrField from '@/components/dashboard/QrField.vue'
 import PromoCodesField from '@/components/dashboard/PromoCodesField.vue'
+import TranslationPanel, { type TranslationField } from '@/components/dashboard/TranslationPanel.vue'
 
 type Field = {
   key: string
@@ -24,6 +25,8 @@ type Field = {
   round?: boolean
   /** Hide the format picker in the cropper (type === 'image') */
   lockFormat?: boolean
+  /** Text shown to visitors: also edited in the "English version" block. */
+  translatable?: boolean
 }
 
 const props = defineProps<{
@@ -50,6 +53,18 @@ const error = ref('')
 const saveState = ref<'idle' | 'saving' | 'saved'>('saved')
 
 const cur = computed(() => items.value.find((i) => i.id === editingId.value) ?? null)
+
+const translationFields = computed<TranslationField[]>(() =>
+  props.fields.filter((field) => field.translatable).map(toTranslationField),
+)
+
+function toTranslationField({ key, label, type, rows }: Field): TranslationField {
+  if (type === 'list') return { key, label, type: 'list' }
+  if (type === 'codes') {
+    return { key, label, type: 'objectList', subfields: [{ key: 'label', label: 'Libellé' }, { key: 'description', label: 'Description' }] }
+  }
+  return { key, label, type: type === 'textarea' ? 'textarea' : 'text', rows }
+}
 
 const inputClass =
   'w-full box-border font-sans text-fg-1 bg-nova-paper border border-line-strong rounded-sm px-3.5 py-3 outline-none mt-2 transition-[border-color,box-shadow,background] duration-nova focus:border-nova-lime focus:shadow-[0_0_0_3px_rgba(12,242,93,0.18)] focus:bg-nova-surface'
@@ -92,6 +107,7 @@ async function save() {
   try {
     const payload: Record<string, any> = { visible: it.visible }
     for (const f of props.fields) payload[f.key] = it[f.key]
+    if (translationFields.value.length) payload.i18n = it.i18n ?? {}
     await api.put(`/admin/${props.endpoint}/${it.id}`, payload)
     invalidateCache(`/${props.endpoint}`)
     saveState.value = 'saved'
@@ -292,6 +308,13 @@ function removeFromList(field: string, i: number) {
           @input="onEdit"
         />
       </template>
+      <TranslationPanel
+        v-if="translationFields.length"
+        v-model="cur.i18n"
+        :source="cur"
+        :fields="translationFields"
+        @edit="onEdit"
+      />
     </div>
   </div>
   <p v-else class="text-fg-3">Chargement…</p>

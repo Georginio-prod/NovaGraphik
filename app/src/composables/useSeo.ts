@@ -1,13 +1,9 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useHead, useSeoMeta } from '@unhead/vue'
 import { useRoute } from 'vue-router'
-import {
-  DEFAULT_DESCRIPTION,
-  DEFAULT_OG_IMAGE,
-  SITE_NAME,
-  absoluteUrl,
-  pageTitle,
-} from '@/lib/seo'
+import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, pageTitle } from '@/lib/seo'
+import { useI18n } from '@/i18n'
+import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, OG_LOCALES, localePath } from '@/i18n/locales'
 
 export interface SeoInput {
   /** Page title without the brand suffix (e.g. "Portfolio"). Omit for home. */
@@ -25,21 +21,35 @@ export interface SeoInput {
 }
 
 /**
- * Set per-page SEO tags (title, description, canonical, Open Graph, Twitter).
- * Reactive: pass refs/getters and the head updates as async content loads.
+ * Set per-page SEO tags (title, description, canonical, language alternates,
+ * Open Graph, Twitter). Reactive: pass refs/getters and the head updates as
+ * async content loads.
  */
 export function useSeo(input: SeoInput = {}): void {
   const route = useRoute()
+  const { t, locale } = useI18n()
 
-  const title = computed(() => pageTitle(toValue(input.title)))
-  const description = computed(() => toValue(input.description) || DEFAULT_DESCRIPTION)
+  const title = computed(() => pageTitle(toValue(input.title), t.value.seo.homeTitle))
+  const description = computed(() => toValue(input.description) || t.value.seo.defaultDescription)
   const image = computed(() => toValue(input.image) || DEFAULT_OG_IMAGE)
-  const canonical = computed(() => absoluteUrl(toValue(input.path) ?? route.path))
+  const path = computed(() => toValue(input.path) ?? route.path)
+  const canonical = computed(() => absoluteUrl(path.value))
   const robots = computed(() => (toValue(input.noindex) ? 'noindex, nofollow' : 'index, follow'))
 
+  // hreflang: each language version points to all of them, French being the default.
+  const alternates = computed(() => toValue(input.noindex) ? [] : [
+    ...LOCALES.map((alternate) => ({
+      rel: 'alternate' as const,
+      hreflang: LOCALE_TAGS[alternate],
+      href: absoluteUrl(localePath(path.value, alternate)),
+    })),
+    { rel: 'alternate' as const, hreflang: 'x-default', href: absoluteUrl(localePath(path.value, DEFAULT_LOCALE)) },
+  ])
+
   useHead({
+    htmlAttrs: { lang: locale },
     title,
-    link: [{ rel: 'canonical', href: canonical }],
+    link: computed(() => [{ rel: 'canonical' as const, href: canonical.value }, ...alternates.value]),
     meta: [{ name: 'robots', content: robots }],
   })
 
@@ -51,7 +61,7 @@ export function useSeo(input: SeoInput = {}): void {
     ogUrl: canonical,
     ogImage: image,
     ogSiteName: SITE_NAME,
-    ogLocale: 'fr_FR',
+    ogLocale: () => OG_LOCALES[locale.value],
     twitterCard: 'summary_large_image',
     twitterTitle: title,
     twitterDescription: description,
