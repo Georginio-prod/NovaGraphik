@@ -192,7 +192,7 @@ export const en: Messages = {
   },
   article: {
     back: 'All articles',
-    masthead: 'The Nova Journal',
+    masthead: 'The Blog',
     comingSoon: 'Article coming soon.',
     notFound: 'Article not found',
     notFoundText: 'This article does not exist or has been removed.',

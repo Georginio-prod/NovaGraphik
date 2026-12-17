@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { articleCategories, filterByCategory, hasReadableDate, newspaperLayout, sortNewestFirst } from './blog'
+import { articleCategories, filterByCategory, hasReadableDate, newspaperLayout, pullQuote, sortNewestFirst } from './blog'
 import type { Article } from './api'
 
 const article = (overrides: Partial<Article>): Article => ({
@@ -112,5 +112,24 @@ describe('newspaperLayout', () => {
 
   it('leaves every column empty for an empty article', () => {
     expect(newspaperLayout([])).toEqual({ left: [], right: [], below: [] })
+  })
+})
+
+describe('pullQuote', () => {
+  it('quotes the sentence the article ends on', () => {
+    expect(pullQuote(['Premier paragraphe assez long pour compter ici.', "Un site à votre image, c'est un lien que vous partagez avec fierté."])).toBe(
+      "Un site à votre image, c'est un lien que vous partagez avec fierté.",
+    )
+  })
+
+  it('skips a closing question and a short call to action', () => {
+    expect(
+      pullQuote(['Nous dessinons des mascottes qui ont du caractère au quotidien. Envie de donner un visage à votre marque ? Parlons-en.']),
+    ).toBe('Nous dessinons des mascottes qui ont du caractère au quotidien.')
+  })
+
+  it('gives nothing when no sentence can stand alone', () => {
+    expect(pullQuote(['Court.', 'Parlons-en.'])).toBeNull()
+    expect(pullQuote([`${'x'.repeat(200)}.`])).toBeNull()
   })
 })

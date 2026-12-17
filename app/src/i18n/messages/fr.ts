@@ -211,7 +211,7 @@ export const fr = {
   },
   article: {
     back: 'Tous les articles',
-    masthead: 'Le Journal Nova',
+    masthead: 'Le Blog',
     comingSoon: 'Article à venir.',
     notFound: 'Article introuvable',
     notFoundText: "Cet article n'existe pas ou a été retiré.",

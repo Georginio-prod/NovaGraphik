@@ -93,3 +93,23 @@ export function newspaperLayout(paragraphs: readonly string[]): NewspaperLayout 
   const [left, right, below] = parts.map(toParagraphs)
   return { left: left!, right: right!, below: below! }
 }
+
+/** Bounds of a sentence worth quoting at the foot of an article. */
+const PULL_QUOTE_MIN_CHARS = 40
+const PULL_QUOTE_MAX_CHARS = 180
+
+/**
+ * The take-away quoted at the foot of an article: its last statement long enough
+ * to stand alone, skipping a closing question or call ("Parlons-en."). Null when
+ * the article has none.
+ */
+export function pullQuote(paragraphs: readonly string[]): string | null {
+  const sentences = paragraphs.flatMap((paragraph) => paragraph.split(SENTENCE_END)).map((sentence) => sentence.trim())
+  const quote = [...sentences]
+    .reverse()
+    .find(
+      (sentence) =>
+        sentence.length >= PULL_QUOTE_MIN_CHARS && sentence.length <= PULL_QUOTE_MAX_CHARS && !sentence.endsWith('?'),
+    )
+  return quote ?? null
+}

@@ -3,7 +3,8 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { api, type Article } from '@/lib/api'
 import { novaGrad } from '@/lib/gradients'
-import { newspaperLayout } from '@/lib/blog'
+import { newspaperLayout, pullQuote } from '@/lib/blog'
+import MediaLightbox from '@/components/base/MediaLightbox.vue'
 import NContainer from '@/components/base/NContainer.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -33,6 +34,10 @@ const paragraphs = computed(() =>
 )
 // Laid out like a newspaper page: a column each side of the photo, the rest below.
 const columns = computed(() => newspaperLayout(paragraphs.value))
+// The article's take-away, quoted in the banner at the foot of the page.
+const quote = computed(() => pullQuote(paragraphs.value))
+// The photo opens full screen on click.
+const isPhotoOpen = ref(false)
 
 async function load(slug: string) {
   loading.value = true
@@ -85,13 +90,21 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
 
         <div class="mt-8 tab:mt-10 grid gap-x-8 gap-y-7 tab:grid-cols-2 desk:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)] items-start">
           <figure class="m-0 tab:col-span-2 desk:col-span-1 desk:order-2 w-full max-w-[460px] mx-auto">
-            <img
+            <button
               v-if="article.cover_image && !coverFailed"
-              :src="article.cover_image"
-              :alt="article.title"
-              class="block w-full h-auto"
-              @error="coverFailed = true"
-            />
+              type="button"
+              class="group relative block w-full p-0 border-0 bg-transparent cursor-zoom-in"
+              :aria-label="`${t.common.enlarge} : ${article.title}`"
+              @click="isPhotoOpen = true"
+            >
+              <img :src="article.cover_image" :alt="article.title" class="block w-full h-auto" @error="coverFailed = true" />
+              <span
+                aria-hidden="true"
+                class="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[rgba(2,44,61,0.85)] px-3 py-1.5 font-glyphic text-[10px] uppercase tracking-[0.18em] text-white opacity-0 transition-opacity duration-nova group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                {{ t.common.enlarge }} <NIcon name="maximize" :size="13" color="#0cf25d" />
+              </span>
+            </button>
             <div v-else class="aspect-[4/5] w-full" :style="{ background: novaGrad(article.id) }" />
           </figure>
 
@@ -108,16 +121,15 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
           <p v-for="(paragraph, index) in columns.below" :key="index">{{ paragraph }}</p>
         </div>
 
-        <!-- Closing banner, like the foot of a front page. -->
+        <!-- Closing banner, like the foot of a front page: the article's take-away. -->
         <div class="mt-10 tab:mt-12">
           <div class="paper-rule" />
-          <div aria-hidden="true" class="paper-banner my-2 bg-nova-navy-900 text-white">
-            <template v-for="n in 3" :key="n">
-              <span v-if="n > 1" class="paper-banner__star text-nova-lime px-3 tab:px-5">✱</span>
-              <span class="paper-banner__item">{{ t.article.masthead }}</span>
-            </template>
-          </div>
-          <div class="paper-rule paper-rule--flip" />
+          <blockquote v-if="quote" class="paper-banner my-2 bg-nova-navy-900 text-white">
+            <span aria-hidden="true" class="text-nova-lime">✱</span>
+            <p class="m-0">« {{ quote }} »</p>
+            <span aria-hidden="true" class="text-nova-lime">✱</span>
+          </blockquote>
+          <div class="paper-rule paper-rule--flip" :class="{ 'mt-1': !quote }" />
         </div>
 
         <div class="mt-8 flex flex-wrap gap-3 items-center justify-between">
@@ -144,6 +156,7 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
     </section>
 
     <CtaBand plain />
+    <MediaLightbox v-if="isPhotoOpen && article?.cover_image" :src="article.cover_image" @close="isPhotoOpen = false" />
   </div>
 </template>
 
@@ -219,20 +232,21 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
 
 .paper-banner {
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 14px 12px;
-  overflow: hidden;
-  font-family: var(--font-glyphic);
-  font-size: clamp(13px, 1.8vw, 22px);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  gap: clamp(12px, 2.4vw, 28px);
+  margin-inline: 0;
+  padding: clamp(16px, 2.4vw, 26px) clamp(16px, 3vw, 40px);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.6vw, 32px);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
 }
-@media (max-width: 759px) {
-  .paper-banner__item ~ .paper-banner__item,
-  .paper-banner__star {
-    display: none;
-  }
+/* Keeps the stars close to the quote. */
+.paper-banner p {
+  max-width: 40ch;
 }
 </style>
