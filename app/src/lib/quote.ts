@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales'
 
 // Instant quote estimate behind the configurator, built from the public pricing
 // grid (/admin/tarifs). Grid prices are free text written by the admin:
-// "25 000", "3 000 – 7 000", "50 000 / 500 ex." or "Sur devis".
+// "25 000", "3 000 – 7 000", "50 000 / 500 ex." or "Sur devis" ("25,000" on the English site).
 
 export interface PriceRange {
   min: number
@@ -63,7 +63,8 @@ export const EXPRESS_DEADLINE: Deadline = { id: 'express', priceAdjustmentRate: 
 
 export const DEADLINES: Deadline[] = [WEEK_DEADLINE, STANDARD_DEADLINE, EXPRESS_DEADLINE]
 
-const AMOUNT_PATTERN = /\d[\d\s  .]*/g
+// Thousand separators: spaces in French, commas in the automatic English ("25,000").
+const AMOUNT_PATTERN = /\d[\d\s  .,]*/g
 const UNIT_SEPARATOR = '/'
 // Deadline adjustments are rounded to the nearest 100 FCFA, like the grid itself.
 const ROUNDING_FCFA = 100

@@ -39,6 +39,10 @@ describe('parsePrice', () => {
     expect(parsePrice('50 000 / 500 ex.')).toEqual({ kind: 'range', range: { min: 50000, max: 50000 } })
   })
 
+  it('reads the English thousand separators', () => {
+    expect(parsePrice('3,000 – 7,000')).toEqual({ kind: 'range', range: { min: 3000, max: 7000 } })
+  })
+
   it('treats a price without amount as on quote', () => {
     expect(parsePrice('Sur devis')).toEqual({ kind: 'onQuote' })
   })
