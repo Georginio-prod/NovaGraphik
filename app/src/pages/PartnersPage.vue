@@ -48,6 +48,7 @@ function goToTestimonials() {
       :title="t.partners.title"
       :accent="t.partners.accent"
       :intro="t.partners.intro"
+      :partners="livePartners"
     />
 
     <section class="py-14 tab:py-20 bg-nova-paper" aria-labelledby="partners-wall-title">
