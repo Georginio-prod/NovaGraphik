@@ -8,6 +8,7 @@ import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NSectionHeader from '@/components/base/NSectionHeader.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
+import PartnerLogoWall from '@/components/sections/PartnerLogoWall.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import { useI18n } from '@/i18n'
 
@@ -23,7 +24,7 @@ const { t } = useI18n()
 const { items: livePartners, loaded: pLoaded, load: loadPartners } = usePartners()
 const { items: liveTestis, loaded: tLoaded, load: loadTestis } = useTestimonials()
 onMounted(() => { loadPartners(); loadTestis() })
-const PARTNERS = computed<any[]>(() => (pLoaded.value && livePartners.value.length ? livePartners.value : FALLBACK_PARTNERS))
+const PARTNERS = computed(() => (pLoaded.value && livePartners.value.length ? livePartners.value : FALLBACK_PARTNERS))
 const TESTIMONIALS = computed(() => (tLoaded.value && liveTestis.value.length ? liveTestis.value : t.value.partners.fallbackTestimonials))
 </script>
 
@@ -37,16 +38,7 @@ const TESTIMONIALS = computed(() => (tLoaded.value && liveTestis.value.length ? 
 
     <section class="py-11 tab:py-16 bg-nova-paper">
       <NContainer>
-        <div class="grid gap-4 grid-cols-2 tab:grid-cols-3 desk:grid-cols-6">
-          <div
-            v-for="p in PARTNERS"
-            :key="p.id ?? p.name"
-            class="h-24 border border-line rounded-md bg-nova-surface grid place-items-center text-fg-3 font-glyphic text-[13px] tracking-widest uppercase text-center px-2 overflow-hidden"
-          >
-            <img v-if="p.logo_url" :src="p.logo_url" :alt="p.name" class="max-w-full max-h-full object-contain" />
-            <span v-else>{{ p.name }}</span>
-          </div>
-        </div>
+        <PartnerLogoWall :partners="PARTNERS" />
       </NContainer>
     </section>
 
