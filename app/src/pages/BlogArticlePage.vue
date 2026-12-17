@@ -17,6 +17,8 @@ const row = ref<Article | null>(null)
 const article = useLocalizedRow(row)
 const loading = ref(true)
 const notFound = ref(false)
+// Image de couverture introuvable : on affiche le dégradé de repli à la place.
+const coverFailed = ref(false)
 
 useSeo({
   type: 'article',
@@ -33,6 +35,7 @@ const paragraphs = computed(() =>
 async function load(slug: string) {
   loading.value = true
   notFound.value = false
+  coverFailed.value = false
   row.value = null
   try {
     const d = await api.get<{ item: Article }>(`/articles/${slug}`)
@@ -70,28 +73,35 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
       </div>
 
       <NContainer>
-        <div class="max-w-[760px] py-12 tab:py-16">
-          <div
-            class="aspect-[16/7] w-full rounded-xl overflow-hidden mb-10"
-            :style="{ background: novaGrad(article.id) }"
-          >
+        <!-- Fiche à gauche, texte à droite (empilés sur mobile). Les visuels sont
+             des affiches en portrait : on les montre entiers, jamais recadrés. -->
+        <div class="py-12 tab:py-16 grid items-start gap-8 tab:gap-10 desk:gap-14 tab:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] desk:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
+          <figure class="m-0 w-full max-w-[480px] mx-auto tab:max-w-none tab:sticky tab:top-[calc(var(--nav-h)+24px)]">
             <img
-              v-if="article.cover_image"
+              v-if="article.cover_image && !coverFailed"
               :src="article.cover_image"
               :alt="article.title"
-              class="w-full h-full object-cover"
-              @error="($event.target as HTMLImageElement).style.display = 'none'"
+              class="block w-full h-auto rounded-xl shadow-nova-md"
+              @error="coverFailed = true"
             />
-          </div>
-          <article class="flex flex-col gap-5">
-            <p v-for="(p, i) in paragraphs" :key="i" class="text-[16.5px] leading-relaxed text-fg-2 m-0">{{ p }}</p>
-            <p v-if="!paragraphs.length" class="text-fg-3 m-0">{{ t.article.comingSoon }}</p>
-          </article>
-          <div class="mt-10 pt-8 border-t border-line flex flex-wrap gap-3 items-center justify-between">
-            <RouterLink :to="localePath('/blogs')" class="inline-flex items-center gap-1.5 text-nova-teal text-[14px] font-semibold no-underline hover:text-nova-navy">
-              <NIcon name="arrow-left" :size="16" /> {{ t.article.back }}
-            </RouterLink>
-            <NButton variant="accent" icon="arrow-right" to="/contact">{{ t.common.requestQuote }}</NButton>
+            <div
+              v-else
+              class="aspect-[4/5] w-full rounded-xl"
+              :style="{ background: novaGrad(article.id) }"
+            />
+          </figure>
+
+          <div class="min-w-0">
+            <article class="flex flex-col gap-5">
+              <p v-for="(p, i) in paragraphs" :key="i" class="text-[16.5px] leading-relaxed text-fg-2 m-0">{{ p }}</p>
+              <p v-if="!paragraphs.length" class="text-fg-3 m-0">{{ t.article.comingSoon }}</p>
+            </article>
+            <div class="mt-10 pt-8 border-t border-line flex flex-wrap gap-3 items-center justify-between">
+              <RouterLink :to="localePath('/blogs')" class="inline-flex items-center gap-1.5 text-nova-teal text-[14px] font-semibold no-underline hover:text-nova-navy">
+                <NIcon name="arrow-left" :size="16" /> {{ t.article.back }}
+              </RouterLink>
+              <NButton variant="accent" icon="arrow-right" to="/contact">{{ t.common.requestQuote }}</NButton>
+            </div>
           </div>
         </div>
       </NContainer>
