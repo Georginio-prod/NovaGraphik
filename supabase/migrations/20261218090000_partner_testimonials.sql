@@ -22,7 +22,13 @@ from (values
   (5, 'AJCT', 'Association des juristes chrétiens du Togo',
    'Une communication sérieuse et accessible, qui donne de la visibilité à nos actions.'),
   (6, 'OuraGrove', 'Partenaire',
-   'Écoute, réactivité et créativité : Nova Graphik a su traduire notre vision en une identité claire.')
+   'Écoute, réactivité et créativité : Nova Graphik a su traduire notre vision en une identité claire.'),
+  (7, 'Yurimel kids', 'Articles pour bébés et enfants',
+   'Des visuels doux et joyeux, fidèles à notre univers. Les parents reconnaissent notre marque au premier coup d''œil.'),
+  (8, 'Coco Delight', 'Gâteaux & desserts',
+   'Nos gâteaux étaient beaux, nos affiches le sont aussi maintenant. Des visuels gourmands qui donnent envie de commander.'),
+  (9, 'Milky Yaourt', 'Yaourts & granola',
+   'Une image fraîche et gourmande qui se remarque tout de suite. Exactement l''énergie de notre marque.')
 ) as v(position, author_name, author_role, quote)
 where not exists (
   select 1 from public.testimonials t where t.author_name = v.author_name
