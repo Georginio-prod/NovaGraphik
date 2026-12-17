@@ -17,6 +17,7 @@ import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NSectionHeader from '@/components/base/NSectionHeader.vue'
 import PricingHero from '@/components/sections/PricingHero.vue'
+import PricingCalculator from '@/components/quote/PricingCalculator.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import { useI18n } from '@/i18n'
 
@@ -154,6 +155,13 @@ const groupsWithoutWeekDiscount = computed(() =>
           </div>
         </div>
         <p v-if="!ready" class="text-fg-3 text-center text-[13px]">{{ t.pricing.loading }}</p>
+      </NContainer>
+    </section>
+
+    <section id="simulateur" class="py-16 tab:py-24 bg-nova-fog scroll-mt-[var(--nav-h)]" :aria-label="t.calculator.title">
+      <NContainer>
+        <NSectionHeader :eyebrow="t.calculator.eyebrow" :title="t.calculator.title" :intro="t.calculator.intro" align="center" :max="720" />
+        <PricingCalculator v-reveal class="mt-10 tab:mt-12" />
       </NContainer>
     </section>
 

@@ -90,15 +90,21 @@ const fallbackRoutes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHistory(),
   routes: [...publicRoutes, ...adminRoutes, ...fallbackRoutes],
-  scrollBehavior(to, _from, savedPosition) {
+  scrollBehavior(to, from, savedPosition) {
     // Anchor links (e.g. /#equipe) scroll to the target. The element may render
-    // after async content loads, so poll briefly until it exists.
+    // after async content loads, so poll briefly until it exists. Coming from
+    // another page, wait two frames too: the new page's height must settle first,
+    // or the browser trimming the old scroll position cuts the smooth scroll short.
+    // The target stops just below the sticky navigation bar, not under it.
     if (to.hash) {
       return new Promise((resolve) => {
         let tries = 0
+        const navHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0
+        const scrollToAnchor = () => resolve({ el: to.hash, top: navHeight, behavior: 'smooth' })
         const tryScroll = () => {
           if (document.querySelector(to.hash) || tries++ > 20) {
-            resolve({ el: to.hash, behavior: 'smooth' })
+            if (to.path === from.path) scrollToAnchor()
+            else requestAnimationFrame(() => requestAnimationFrame(scrollToAnchor))
           } else {
             setTimeout(tryScroll, 60)
           }

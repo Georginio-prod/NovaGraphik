@@ -11,6 +11,7 @@ import {
   formatPrice,
   formatRange,
   formatSignedRange,
+  lineLabel,
   quoteSummary,
   type Deadline,
   type QuoteEstimate,
@@ -21,6 +22,7 @@ import { useI18n } from '@/i18n'
 
 // Dark side of the quote request: the estimate follows each choice and stays in
 // view while the visitor fills the form. It can also leave straight on WhatsApp.
+// The default slot holds the main action, above the WhatsApp link.
 const props = defineProps<{ estimate: QuoteEstimate; deadline: Deadline; icon: string }>()
 
 const TOTAL_CHANGE_VISIBLE_MS = 1800
@@ -159,7 +161,7 @@ function trackWhatsappShare() {
           :key="line.name"
           class="flex justify-between gap-3 border-b border-white/10 pb-2.5"
         >
-          <span class="min-w-0">{{ line.name }}</span>
+          <span class="min-w-0">{{ lineLabel(line) }}</span>
           <span class="text-white whitespace-nowrap tabular-nums">{{ formatPrice(line.price) }}</span>
         </li>
         <li key="deadline" class="flex flex-col gap-0.5">
@@ -178,6 +180,8 @@ function trackWhatsappShare() {
           </span>
         </li>
       </TransitionGroup>
+
+      <slot />
 
       <div v-if="hasLines" class="flex flex-col gap-2.5 pt-3">
         <p class="m-0 text-[12.5px] text-fg-on-dark-3">{{ t.quote.talkNow }}</p>

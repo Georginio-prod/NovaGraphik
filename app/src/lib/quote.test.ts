@@ -9,7 +9,9 @@ import {
   formatRange,
   formatSignedRange,
   groupPricingItems,
+  lineLabel,
   parsePrice,
+  priceBatch,
   quoteRecap,
   quoteRequestMessage,
   quoteServices,
@@ -298,5 +300,48 @@ describe('groupPricingItems', () => {
     const [group] = groupPricingItems([row({ group_title: '', group_icon: '' })])
 
     expect([group.title, group.icon]).toEqual(['Autres', 'sparkles'])
+  })
+})
+
+describe('quantities', () => {
+  it('reads the batch a price is given for', () => {
+    expect(priceBatch('50 000 / 500 ex.')).toEqual({ size: 500, unit: 'ex.' })
+    expect(priceBatch('25 000')).toBeNull()
+  })
+
+  it('multiplies a prestation by its quantity, ranges included', () => {
+    const estimate = estimateQuote(
+      [
+        { name: 'Visuel réseaux sociaux', price: '5 000', quantity: 3 },
+        { name: 'Photomontage', price: '3 000 – 7 000', quantity: 2 },
+      ],
+      NO_RUSH,
+    )
+    expect(estimate.total).toEqual({ min: 21000, max: 29000 })
+  })
+
+  it('spreads a batch price over its copies', () => {
+    const flyer = { name: 'Flyer A5', price: '50 000 / 500 ex.' }
+    expect(estimateQuote([flyer], NO_RUSH).total).toEqual({ min: 50000, max: 50000 })
+    expect(estimateQuote([{ ...flyer, quantity: 1500 }], NO_RUSH).total).toEqual({ min: 150000, max: 150000 })
+  })
+
+  it('names the quantity only when it is not the grid one', () => {
+    const [single, three, copies] = estimateQuote(
+      [
+        { name: 'Logo', price: '25 000' },
+        { name: 'Visuel', price: '5 000', quantity: 3 },
+        { name: 'Flyer A5', price: '50 000 / 500 ex.', quantity: 1000 },
+      ],
+      NO_RUSH,
+    ).lines
+    expect(lineLabel(single, 'fr')).toBe('Logo')
+    expect(lineLabel(three, 'fr')).toBe('Visuel (× 3)')
+    expect(plainSpaces(lineLabel(copies, 'fr'))).toBe('Flyer A5 (1 000 ex.)')
+  })
+
+  it('shows the quantities in the recap sent to Nova', () => {
+    const estimate = estimateQuote([{ name: 'Visuel', price: '5 000', quantity: 4 }], NO_RUSH)
+    expect(plainSpaces(quoteRecap(estimate, NO_RUSH, 'fr'))).toContain('- Visuel (× 4) : 20 000 FCFA')
   })
 })
