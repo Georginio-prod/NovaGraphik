@@ -12,6 +12,7 @@ import { useI18n } from '@/i18n'
 
 // "La une qui tourne": the newest articles as a fanned deck of covers on ruled
 // paper. Every few seconds the front card is tossed aside and slips to the back.
+// A zoomed-in echo of the same deck turns with it in the backdrop, floating.
 const props = defineProps<{
   eyebrow: string
   title: string
@@ -42,8 +43,23 @@ const cardStyle = (index: number) => ({ '--depth': depthOf(index), zIndex: DECK_
   <PageHero :eyebrow="eyebrow" :title="title" :accent="accent" :intro="intro" surface="encre">
     <template #backdrop>
       <div class="blog-hero__ruling absolute inset-0" />
-      <div class="absolute top-0 bottom-0 left-[7%] w-px bg-nova-lime/20" />
       <div class="absolute right-[6%] top-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-nova-teal/30 blur-[140px]" />
+      <div v-if="deck.length" class="blog-echo absolute">
+        <div class="blog-echo__float absolute inset-0">
+          <div
+            v-for="(article, index) in deck"
+            :key="article.id"
+            class="blog-deck__card absolute inset-0 rounded-xl overflow-hidden"
+            :class="{ 'is-tossed': index === tossedIndex }"
+            :style="[cardStyle(index), { background: novaGrad(index) }]"
+          >
+            <img v-if="article.cover_image" :src="article.cover_image" alt="" class="absolute inset-0 w-full h-full object-cover" decoding="async" />
+            <div class="absolute inset-0 bg-gradient-to-t from-nova-navy-900/80 to-transparent" />
+          </div>
+        </div>
+      </div>
+      <div class="blog-echo__veil absolute inset-0" />
+      <div class="absolute top-0 bottom-0 left-[7%] w-px bg-nova-lime/20" />
     </template>
 
     <template #actions>
@@ -119,6 +135,39 @@ const cardStyle = (index: number) => ({ '--depth': depthOf(index), zIndex: DECK_
 .blog-hero__ruling {
   background-image: repeating-linear-gradient(to bottom, transparent 0 43px, rgba(255, 255, 255, 0.06) 43px 44px);
   mask-image: radial-gradient(ellipse 80% 90% at 70% 55%, #000 10%, transparent 75%);
+}
+
+/* The echo: the same deck, zoomed in behind the hero and floating slowly. */
+.blog-echo {
+  width: 406px;
+  height: 422px;
+  left: 50%;
+  top: 50%;
+  margin: -211px 0 0 -203px;
+  transform: translate(6vw, 4%) scale(2.4);
+  opacity: 0.45;
+  filter: blur(1.5px);
+}
+.blog-echo__float {
+  animation: blog-echo-float 11s ease-in-out infinite alternate;
+}
+@keyframes blog-echo-float {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(-10px, -16px) rotate(-1.2deg);
+  }
+  100% {
+    transform: translate(8px, -6px) rotate(0.8deg);
+  }
+}
+
+/* Keeps the title and the front deck readable over the echo. */
+.blog-echo__veil {
+  background:
+    linear-gradient(90deg, var(--color-nova-navy-900) 6%, color-mix(in srgb, var(--color-nova-navy-900) 62%, transparent) 42%, transparent 78%),
+    linear-gradient(0deg, var(--color-nova-navy-900), transparent 30%);
 }
 
 /* Cards further back sit higher, to the right, smaller and turned a little more. */

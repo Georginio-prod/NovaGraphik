@@ -37,6 +37,7 @@ const PUBLIC_PAGES: PublicPage[] = [
   { name: 'contact', path: '/contact', component: () => import('./pages/ContactPage.vue'), seoPage: 'contact' },
   { name: 'partenaires', path: '/partenaires', component: () => import('./pages/PartnersPage.vue'), seoPage: 'partners' },
   { name: 'tarifs', path: '/grille-tarifaire', component: () => import('./pages/PricingPage.vue'), seoPage: 'pricing' },
+  { name: 'location', path: '/location', component: () => import('./pages/RentalPage.vue'), seoPage: 'rental' },
   { name: 'vtc', path: '/site-web-vtc', component: () => import('./pages/VtcPage.vue'), seoPage: 'vtc' },
   { name: 'faq', path: '/faq', component: () => import('./pages/FaqPage.vue'), seoPage: 'faq' },
   { name: 'confidentialite', path: '/politique-de-confidentialite', component: () => import('./pages/PrivacyPolicyPage.vue'), seoPage: 'privacy' },
@@ -73,6 +74,7 @@ const adminRoutes: RouteRecordRaw[] = [
       { path: 'tarifs', name: 'dash-tarifs', component: () => import('./pages/dashboard/DashboardPricing.vue') },
       { path: 'faq', name: 'dash-faq', component: () => import('./pages/dashboard/DashboardFaq.vue') },
       { path: 'avis', name: 'dash-avis', component: () => import('./pages/dashboard/DashboardReviews.vue') },
+      { path: 'retours', name: 'dash-retours', component: () => import('./pages/dashboard/DashboardFeedback.vue') },
       { path: 'navigation', name: 'dash-navigation', component: () => import('./pages/dashboard/DashboardNavigation.vue') },
       { path: 'footer', name: 'dash-footer', component: () => import('./pages/dashboard/DashboardFooter.vue') },
       { path: 'settings', name: 'dash-settings', component: () => import('./pages/dashboard/DashboardSettings.vue') },
@@ -89,15 +91,21 @@ const fallbackRoutes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHistory(),
   routes: [...publicRoutes, ...adminRoutes, ...fallbackRoutes],
-  scrollBehavior(to, _from, savedPosition) {
+  scrollBehavior(to, from, savedPosition) {
     // Anchor links (e.g. /#equipe) scroll to the target. The element may render
-    // after async content loads, so poll briefly until it exists.
+    // after async content loads, so poll briefly until it exists. Coming from
+    // another page, wait two frames too: the new page's height must settle first,
+    // or the browser trimming the old scroll position cuts the smooth scroll short.
+    // The target stops just below the sticky navigation bar, not under it.
     if (to.hash) {
       return new Promise((resolve) => {
         let tries = 0
+        const navHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0
+        const scrollToAnchor = () => resolve({ el: to.hash, top: navHeight, behavior: 'smooth' })
         const tryScroll = () => {
           if (document.querySelector(to.hash) || tries++ > 20) {
-            resolve({ el: to.hash, behavior: 'smooth' })
+            if (to.path === from.path) scrollToAnchor()
+            else requestAnimationFrame(() => requestAnimationFrame(scrollToAnchor))
           } else {
             setTimeout(tryScroll, 60)
           }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { articleCategories, filterByCategory, hasReadableDate, sortNewestFirst } from './blog'
+import { articleCategories, filterByCategory, hasReadableDate, newspaperLayout, pullQuote, sortNewestFirst } from './blog'
 import type { Article } from './api'
 
 const article = (overrides: Partial<Article>): Article => ({
@@ -78,5 +78,58 @@ describe('filterByCategory', () => {
 
   it('keeps only the chosen category', () => {
     expect(filterByCategory([web, print], 'Print')).toEqual([print])
+  })
+})
+
+describe('newspaperLayout', () => {
+  const sentence = (word: string) => `${word} ${'x'.repeat(40)}.`
+
+  it('puts one paragraph on each side of the photo when they are alike', () => {
+    expect(newspaperLayout([sentence('Un'), sentence('Deux')])).toEqual({
+      left: [sentence('Un')],
+      right: [sentence('Deux')],
+      below: [],
+    })
+  })
+
+  it('cuts a paragraph between two sentences to balance the columns', () => {
+    const long = [sentence('Un'), sentence('Deux'), sentence('Trois'), sentence('Quatre')].join(' ')
+    expect(newspaperLayout([long])).toEqual({
+      left: [`${sentence('Un')} ${sentence('Deux')}`],
+      right: [`${sentence('Trois')} ${sentence('Quatre')}`],
+      below: [],
+    })
+  })
+
+  it('sends what does not fit beside the photo below it, keeping every sentence in order', () => {
+    const paragraphs = Array.from({ length: 40 }, (_, index) => `${sentence(`P${index}`)} ${sentence(`Q${index}`)}`)
+    const { left, right, below } = newspaperLayout(paragraphs)
+    expect(left.join(' ').length).toBeLessThanOrEqual(960)
+    expect(right.join(' ').length).toBeLessThanOrEqual(960)
+    expect(below.length).toBeGreaterThan(0)
+    expect([...left, ...right, ...below].join(' ')).toBe(paragraphs.join(' '))
+  })
+
+  it('leaves every column empty for an empty article', () => {
+    expect(newspaperLayout([])).toEqual({ left: [], right: [], below: [] })
+  })
+})
+
+describe('pullQuote', () => {
+  it('quotes the sentence the article ends on', () => {
+    expect(pullQuote(['Premier paragraphe assez long pour compter ici.', "Un site à votre image, c'est un lien que vous partagez avec fierté."])).toBe(
+      "Un site à votre image, c'est un lien que vous partagez avec fierté.",
+    )
+  })
+
+  it('skips a closing question and a short call to action', () => {
+    expect(
+      pullQuote(['Nous dessinons des mascottes qui ont du caractère au quotidien. Envie de donner un visage à votre marque ? Parlons-en.']),
+    ).toBe('Nous dessinons des mascottes qui ont du caractère au quotidien.')
+  })
+
+  it('gives nothing when no sentence can stand alone', () => {
+    expect(pullQuote(['Court.', 'Parlons-en.'])).toBeNull()
+    expect(pullQuote([`${'x'.repeat(200)}.`])).toBeNull()
   })
 })

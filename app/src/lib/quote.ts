@@ -21,9 +21,22 @@ export interface PricingGroup {
 
 export interface QuoteLine {
   name: string
+  /** Price of the whole quantity. */
   price: Price
   /** The one-week discount applies to it (set per pricing group in /admin/tarifs). */
   hasWeekDiscount: boolean
+  /** How many: prestations, or copies when the grid price is given per batch. */
+  quantity: number
+  /** The quantity the grid price is for: the batch size ("50 000 / 500 ex." → 500), else 1. */
+  baseQuantity: number
+  /** Unit of the copies ("ex.") when the grid price is given per batch; empty otherwise. */
+  unit: string
+}
+
+/** The batch a grid price is given for: "50 000 / 500 ex." → 500 "ex.". */
+export interface PriceBatch {
+  size: number
+  unit: string
 }
 
 export type DeadlineId = 'week' | 'standard' | 'express'
@@ -99,7 +112,19 @@ export function parsePrice(label: string): Price {
   return { kind: 'range', range: { min: Math.min(...amounts), max: Math.max(...amounts) } }
 }
 
-export type QuoteItem = Pick<PricingItem, 'name' | 'price'> & Partial<Pick<PricingItem, 'group_week_discount'>>
+/** Null when the price is for one prestation, not for a batch of copies. */
+export function priceBatch(label: string): PriceBatch | null {
+  const [, unitPart] = label.split(UNIT_SEPARATOR)
+  const size = toAmount(unitPart?.match(AMOUNT_PATTERN)?.[0] ?? '')
+  if (!size) return null
+  return { size, unit: unitPart.replace(AMOUNT_PATTERN, '').trim() }
+}
+
+export type QuoteItem = Pick<PricingItem, 'name' | 'price'> &
+  Partial<Pick<PricingItem, 'group_week_discount'>> & {
+    /** Prestations, or copies for a batch price; the grid's own quantity when left out. */
+    quantity?: number
+  }
 
 /**
  * Estimate for the selected grid items and the chosen deadline. A surcharge
@@ -122,8 +147,35 @@ export function estimateQuote(items: QuoteItem[], deadline: Deadline): QuoteEsti
   }
 }
 
-function toQuoteLine({ name, price, group_week_discount = true }: QuoteItem): QuoteLine {
-  return { name, price: parsePrice(price), hasWeekDiscount: group_week_discount }
+// A batch price is spread over its copies: 1 000 flyers at "50 000 / 500 ex." cost 100 000.
+function toQuoteLine({ name, price, group_week_discount = true, quantity }: QuoteItem): QuoteLine {
+  const batch = priceBatch(price)
+  const baseQuantity = batch?.size ?? 1
+  const count = quantity ?? baseQuantity
+  return {
+    name,
+    price: scalePrice(parsePrice(price), count / baseQuantity),
+    hasWeekDiscount: group_week_discount,
+    quantity: count,
+    baseQuantity,
+    unit: batch?.unit ?? '',
+  }
+}
+
+function scalePrice(price: Price, factor: number): Price {
+  if (price.kind === 'onQuote' || factor === 1) return price
+  const scale = (amount: number) => Math.round(amount * factor)
+  return { kind: 'range', range: { min: scale(price.range.min), max: scale(price.range.max) } }
+}
+
+/** "× 3", or "1 000 ex." for copies. */
+export function quantityLabel({ quantity, unit }: Pick<QuoteLine, 'quantity' | 'unit'>, locale: Locale = getLocale()): string {
+  return unit ? `${formatAmount(quantity, locale)} ${unit}` : `× ${formatAmount(quantity, locale)}`
+}
+
+/** The line's name, with its quantity when it is not the grid's own: "Visuel réseaux sociaux (× 3)". */
+export function lineLabel(line: QuoteLine, locale: Locale = getLocale()): string {
+  return line.quantity === line.baseQuantity ? line.name : `${line.name} (${quantityLabel(line, locale)})`
 }
 
 function sumPricedLines(lines: QuoteLine[]): PriceRange | null {
@@ -177,7 +229,7 @@ export function formatAdjustmentRate(rate: number): string {
 /** Plain-text recap of the estimate: one line per prestation, the deadline, then the total. */
 export function quoteRecap(estimate: QuoteEstimate, deadline: Deadline, locale: Locale = getLocale()): string {
   const text = messagesFor(locale).quote
-  const lines = estimate.lines.map(({ name, price }) => `- ${name} : ${formatPrice(price, locale)}`)
+  const lines = estimate.lines.map((line) => `- ${lineLabel(line, locale)} : ${formatPrice(line.price, locale)}`)
   const adjustment = estimate.adjustment
     ? ` ${text.recapSurcharge(formatAdjustmentRate(deadline.priceAdjustmentRate), formatSignedRange(estimate.adjustment, locale))}`
     : ''
@@ -197,7 +249,7 @@ export function quoteSummary(estimate: QuoteEstimate, deadline: Deadline): strin
 
 /** Selected prestations, as listed in the quote request email. */
 export function quoteServices(estimate: QuoteEstimate): string {
-  return estimate.lines.map(({ name }) => name).join(', ') || messagesFor(DEFAULT_LOCALE).quote.noService
+  return estimate.lines.map((line) => lineLabel(line, DEFAULT_LOCALE)).join(', ') || messagesFor(DEFAULT_LOCALE).quote.noService
 }
 
 /** Message of the quote request email: the visitor's language, their own notes, then the estimate recap. */

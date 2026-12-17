@@ -6,6 +6,7 @@ import { animationClass } from '@/lib/promoAnimations'
 import type { Promotion } from '@/lib/api'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
+import NSectionHeader from '@/components/base/NSectionHeader.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NSkeleton from '@/components/base/NSkeleton.vue'
@@ -51,13 +52,7 @@ onBeforeUnmount(() => {
 const showSkeleton = computed(() => !loaded.value && !live.value.length)
 const all = computed<Promotion[]>(() => (loaded.value && live.value.length ? live.value : fallback.value))
 const featured = computed<Promotion>(() => all.value.find((p) => p.featured) ?? all.value[0])
-const rest = computed<Promotion[]>(() => all.value.filter((p) => p.id !== featured.value?.id))
-
-// Constant, slow speed: scale the loop duration with the item count so adding
-// more publications never makes the marquee faster.
-const marqueeStyle = computed(() => ({
-  '--promo-marquee-duration': `${Math.max(24, rest.value.length * 7)}s`,
-}))
+const ordered = computed<Promotion[]>(() => [featured.value, ...all.value.filter((p) => p.id !== featured.value?.id)].filter(Boolean))
 
 // Entrance animations: each card starts hidden (CSS) and plays its predefined
 // keyframes the first time it scrolls into view. One-shot — never re-hidden.
@@ -96,86 +91,52 @@ function setupReveal() {
       :featured="featured"
     />
 
-    <section class="py-10 tab:py-14 pb-16 tab:pb-24 bg-nova-paper">
+    <section class="py-14 tab:py-20 bg-nova-paper">
       <NContainer>
+        <NSectionHeader :eyebrow="t.promotions.allEyebrow" :title="t.promotions.allTitle" />
+
         <!-- Skeleton (premier chargement, cache vide) -->
-        <template v-if="showSkeleton">
-          <div class="grid grid-cols-1 tab:grid-cols-[1.25fr_1fr] gap-0 tab:gap-8 bg-nova-surface border border-line rounded-xl overflow-hidden shadow-nova-sm mb-12">
-            <NSkeleton height="360px" radius="rounded-none" />
-            <div class="p-6 tab:py-10 tab:pr-10 tab:pl-2 flex flex-col gap-3 self-center">
-              <NSkeleton width="120px" height="14px" />
-              <NSkeleton width="80%" height="34px" />
-              <NSkeleton width="100%" height="16px" />
-              <NSkeleton width="60%" height="16px" />
+        <div v-if="showSkeleton" class="promo-grid mt-10">
+          <div v-for="i in 3" :key="i" class="bg-nova-surface border border-line rounded-xl overflow-hidden">
+            <NSkeleton height="320px" radius="rounded-none" />
+            <div class="p-5 flex flex-col gap-2">
+              <NSkeleton width="80px" height="11px" />
+              <NSkeleton width="80%" height="22px" />
             </div>
           </div>
-          <NSkeleton width="180px" height="14px" class="mb-4" />
-          <div class="flex gap-5 overflow-hidden">
-            <div v-for="i in 4" :key="i" class="w-[260px] shrink-0 bg-nova-surface border border-line rounded-lg overflow-hidden">
-              <NSkeleton height="170px" radius="rounded-none" />
-              <div class="p-4 flex flex-col gap-2">
-                <NSkeleton width="70px" height="11px" />
-                <NSkeleton width="85%" height="20px" />
-              </div>
-            </div>
-          </div>
-        </template>
+        </div>
 
-        <!-- Promo vedette (grand format) -->
-        <component
-          :is="featured?.slug ? RouterLink : 'div'"
-          v-if="featured && !showSkeleton"
-          :to="featured.slug ? localePath(`/promotions/${featured.slug}`) : undefined"
-          data-anim
-          :class="[
-            animationClass(featured.animation),
-            'group grid bg-nova-surface border border-line rounded-xl overflow-hidden shadow-nova-sm mb-12 grid-cols-1 gap-0 tab:grid-cols-[1.25fr_1fr] tab:gap-8 no-underline transition-shadow duration-nova hover:shadow-nova-md',
-          ]"
-        >
-          <NPlaceholder :idx="0" :height="360" radius="rounded-none" :src="featured.image || undefined" :label="t.promotions.featured" />
-          <div class="self-center p-6 tab:py-10 tab:pr-10 tab:pl-2">
-            <NEyebrow>{{ featured.category }}</NEyebrow>
-            <h2 class="font-display text-[34px] font-semibold leading-tight tracking-tight my-3.5 text-fg-1 transition-colors duration-nova group-hover:text-nova-teal">
-              {{ featured.title }}
-            </h2>
-            <p v-if="featured.body" class="text-[15px] leading-relaxed text-fg-2 m-0 mb-[22px]">{{ featured.body }}</p>
-            <span class="inline-flex items-center gap-2 text-nova-teal font-semibold text-[14px]">
-              {{ t.promotions.seePromotion }} <NIcon name="arrow-right" :size="16" />
-            </span>
-          </div>
-        </component>
-
-        <!-- Carrousel auto-défilant des autres promotions -->
-        <div v-if="rest.length && !showSkeleton" class="mt-4">
-          <NEyebrow class="mb-4 block">{{ t.promotions.others }}</NEyebrow>
-          <div class="promo-marquee -mx-4 px-4" :style="marqueeStyle">
-            <div class="promo-marquee__track gap-5">
-              <!-- deux copies pour un défilement en boucle sans couture -->
-              <template v-for="copy in 2" :key="copy">
-                <component
-                  :is="p.slug ? RouterLink : 'div'"
-                  v-for="p in rest"
-                  :key="`${copy}-${p.id}`"
-                  :to="p.slug ? localePath(`/promotions/${p.slug}`) : undefined"
-                  :aria-hidden="copy === 2 ? 'true' : undefined"
-                  :data-anim="copy === 1 ? '' : undefined"
-                  :class="[
-                    copy === 1 ? animationClass(p.animation) : '',
-                    'group block w-[260px] shrink-0 no-underline bg-nova-surface border border-line rounded-lg overflow-hidden shadow-nova-xs transition-all duration-nova ease-nova hover:shadow-nova-md hover:-translate-y-[3px]',
-                  ]"
-                >
-                  <NPlaceholder :idx="p.position + 1" :height="170" radius="rounded-none" :src="p.image || undefined" />
-                  <div class="p-4">
-                    <NEyebrow class="text-[10px]">{{ p.category }}</NEyebrow>
-                    <h3 class="font-display text-[20px] font-semibold my-1.5 leading-tight text-fg-1 transition-colors duration-nova group-hover:text-nova-teal">
-                      {{ p.title }}
-                    </h3>
-                    <p v-if="p.body" class="text-[13px] leading-snug text-fg-3 m-0 line-clamp-2">{{ p.body }}</p>
-                  </div>
-                </component>
-              </template>
+        <!-- Toutes les publications, la promo vedette en premier -->
+        <div v-else class="promo-grid mt-10">
+          <component
+            :is="p.slug ? RouterLink : 'div'"
+            v-for="(p, index) in ordered"
+            :key="p.id"
+            :to="p.slug ? localePath(`/promotions/${p.slug}`) : undefined"
+            data-anim
+            :class="[
+              animationClass(p.animation),
+              'group flex flex-col no-underline bg-nova-surface border border-line rounded-xl overflow-hidden shadow-nova-sm transition-[box-shadow,translate] duration-nova ease-nova hover:shadow-nova-lg motion-safe:hover:-translate-y-1',
+            ]"
+          >
+            <div class="relative overflow-hidden">
+              <NPlaceholder :idx="index" ratio="4 / 5" radius="rounded-none" :src="p.image || undefined" />
+              <span
+                v-if="p.id === featured?.id"
+                class="absolute left-4 top-4 rounded-full bg-nova-lime text-[#042b16] font-glyphic text-[10.5px] font-bold tracking-[0.18em] uppercase px-3 py-1.5"
+              >{{ t.promotions.featured }}</span>
             </div>
-          </div>
+            <div class="flex flex-col gap-2 p-5 flex-1">
+              <NEyebrow class="text-[10px]">{{ p.category }}</NEyebrow>
+              <h3 class="font-display text-[22px] font-semibold leading-tight text-fg-1 m-0 transition-colors duration-nova group-hover:text-nova-teal">
+                {{ p.title }}
+              </h3>
+              <p v-if="p.body" class="text-[14px] leading-relaxed text-fg-3 m-0 line-clamp-2">{{ p.body }}</p>
+              <span v-if="p.slug" class="mt-auto pt-2 inline-flex items-center gap-2 text-nova-teal font-semibold text-[14px]">
+                {{ t.promotions.seePromotion }} <NIcon name="arrow-right" :size="16" />
+              </span>
+            </div>
+          </component>
         </div>
       </NContainer>
     </section>
@@ -183,3 +144,19 @@ function setupReveal() {
     <CtaBand />
   </div>
 </template>
+
+<style scoped>
+/* One card a row on phones, then as many 300px columns as fit, centred when
+   there are only a few publications. */
+.promo-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 760px) {
+  .promo-grid {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 340px));
+    justify-content: center;
+  }
+}
+</style>

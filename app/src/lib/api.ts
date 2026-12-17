@@ -54,6 +54,8 @@ const RES: Record<string, Res> = {
   promotions: { table: 'promotions', list: 'items', item: 'item', slugFrom: 'title' },
   faq: { table: 'faq_items', list: 'items', item: 'item' },
   reviews: { table: 'reviews', list: 'items', item: 'item', newestFirst: true },
+  // Private: only read from /admin (the database hides it from visitors).
+  feedback: { table: 'feedback', list: 'items', item: 'item', newestFirst: true },
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -334,6 +336,32 @@ export interface Review extends Translatable {
 
 /** What a visitor fills in to leave a review. */
 export type NewReview = Pick<Review, 'author_name' | 'author_role' | 'rating' | 'message'>
+
+/** A visitor's feedback on the site or the services (« Donnez-nous votre avis »). */
+export interface Feedback {
+  id: number
+  topic: 'site' | 'services' | 'other'
+  message: string
+  /** Name, e-mail and phone are optional; e-mail and phone are never published. */
+  name: string
+  email: string
+  phone: string
+  /** The visitor's choice: published with their name (true) or anonymously. */
+  show_name: boolean
+  /** Name shown on the site, set by the database from `show_name` ('' when anonymous). */
+  public_name: string
+  /** 1 once the admin has published it on the site. */
+  visible: number
+  /** 1 once the team has dealt with it (answered, noted…). */
+  handled: number
+  created_at: string
+}
+
+/** What a visitor fills in to send feedback. */
+export type NewFeedback = Pick<Feedback, 'topic' | 'message' | 'name' | 'email' | 'phone' | 'show_name'>
+
+/** The only part of a published feedback the public can read. */
+export type PublicFeedback = Pick<Feedback, 'id' | 'topic' | 'message' | 'public_name' | 'created_at'>
 
 export interface PricingItem extends Translatable {
   id: number

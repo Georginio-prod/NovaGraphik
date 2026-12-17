@@ -19,12 +19,11 @@ const props = defineProps<{
 }>()
 
 const FORMULA_INTERVAL_MS = 4200
-const FEATURES_SHOWN = 3
 
 const { t } = useI18n()
 const { activeIndex, goTo, isAutoplaying } = useAutoCycle(() => props.formulas.length, FORMULA_INTERVAL_MS)
 const current = computed<PricingFormula | undefined>(() => props.formulas[activeIndex.value])
-const features = computed(() => (current.value?.features ?? []).slice(0, FEATURES_SHOWN))
+const features = computed(() => current.value?.features ?? [])
 
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 const position = computed(() => `${twoDigits(activeIndex.value + 1)} / ${twoDigits(props.formulas.length)}`)
@@ -71,7 +70,7 @@ const position = computed(() => `${twoDigits(activeIndex.value + 1)} / ${twoDigi
       </div>
 
       <Transition name="ticket-swap" mode="out-in">
-        <ul :key="current.id ?? current.name" class="list-none m-0 mt-6 p-0 flex flex-col gap-2.5 min-h-[86px]">
+        <ul :key="current.id ?? current.name" class="list-none m-0 mt-6 p-0 flex flex-col gap-2.5 min-h-[118px]">
           <li v-for="feature in features" :key="feature" class="flex items-center gap-2.5 text-[14px] text-fg-on-dark-2">
             <NIcon name="check" :size="15" color="#0cf25d" />{{ feature }}
           </li>
@@ -83,8 +82,7 @@ const position = computed(() => `${twoDigits(activeIndex.value + 1)} / ${twoDigi
           v-for="(formula, index) in formulas"
           :key="formula.id ?? formula.name"
           type="button"
-          class="flex-1 h-11 flex items-center bg-transparent border-0 cursor-pointer p-0"
-          :aria-label="formula.name"
+          class="flex-1 min-h-11 flex flex-col items-stretch gap-2 bg-transparent border-0 cursor-pointer p-0 pt-2 text-left"
           :aria-current="index === activeIndex"
           @click="goTo(index)"
         >
@@ -97,6 +95,10 @@ const position = computed(() => `${twoDigits(activeIndex.value + 1)} / ${twoDigi
               :style="{ animationDuration: `${FORMULA_INTERVAL_MS}ms` }"
             />
           </span>
+          <span
+            class="text-[12px] font-semibold transition-colors duration-nova"
+            :class="index === activeIndex ? 'text-white' : 'text-fg-on-dark-3'"
+          >{{ formula.name }}</span>
         </button>
       </div>
     </div>

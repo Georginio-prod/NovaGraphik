@@ -4,6 +4,7 @@ import { usePricingItems } from '@/composables/useEditable'
 import { mailtoHref } from '@/composables/useContacts'
 import { captureError, track } from '@/lib/analytics'
 import {
+  DEADLINES,
   DEFAULT_GROUP_ICON,
   estimateQuote,
   groupPricingItems,
@@ -14,6 +15,7 @@ import {
   type PricingGroup,
 } from '@/lib/quote'
 import { MAX_ATTACHMENT_BYTES, QUOTE_INBOX, sendQuoteRequest, type QuoteRequest } from '@/lib/quoteRequest'
+import { takeQuoteDraft } from '@/lib/quoteDraft'
 import NButton from '@/components/base/NButton.vue'
 import NField from '@/components/base/NField.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -26,7 +28,9 @@ import { useI18n } from '@/i18n'
 
 // "Demander un devis": the visitor composes the project from the public pricing
 // grid (the estimate follows each choice), then leaves contact details. The
-// request is emailed with the estimate recap.
+// request is emailed with the estimate recap. Coming from the pricing page's
+// calculator, it opens with that list: prestations, quantities, deadline, and
+// the needs outside the grid in the notes.
 
 type Status = 'editing' | 'sending' | 'sent' | 'failed'
 interface FormErrors {
@@ -57,25 +61,50 @@ const activeGroup = computed<PricingGroup | undefined>({
 })
 
 const selectedIds = ref<number[]>([])
+// Quantities set in the calculator; a prestation without one counts once (or one batch).
+const quantities = ref<Record<number, number>>({})
 const deadline = shallowRef<Deadline>(STANDARD_DEADLINE)
-const selectedItems = computed(() => pricingItems.value.filter((item) => selectedIds.value.includes(item.id)))
+const selectedItems = computed(() =>
+  pricingItems.value
+    .filter((item) => selectedIds.value.includes(item.id))
+    .map((item) => ({ ...item, quantity: quantities.value[item.id] })),
+)
 const hasSelection = computed(() => selectedItems.value.length > 0)
 const estimate = computed(() => estimateQuote(selectedItems.value, deadline.value))
-
-// Start with the first prestation picked so the estimate shows a figure right away.
-const defaultSelection = () => groups.value[0]?.items.slice(0, 1).map((item) => item.id) ?? []
-watch(
-  groups,
-  () => {
-    if (!selectedIds.value.length) selectedIds.value = defaultSelection()
-  },
-  { immediate: true },
-)
 
 const name = ref('')
 const email = ref('')
 const phone = ref('')
 const notes = ref('')
+
+const draft = takeQuoteDraft()
+if (draft) {
+  selectedIds.value = draft.items.map(({ id }) => id)
+  quantities.value = Object.fromEntries(draft.items.map(({ id, quantity }) => [id, quantity]))
+  deadline.value = DEADLINES.find(({ id }) => id === draft.deadline) ?? STANDARD_DEADLINE
+  if (draft.extras.length) notes.value = t.value.quote.extrasNote(draft.extras.join(', '))
+}
+
+// Start with the first prestation picked so the estimate shows a figure right
+// away; not over a list brought from the calculator, even an empty one.
+const defaultSelection = () => groups.value[0]?.items.slice(0, 1).map((item) => item.id) ?? []
+watch(
+  groups,
+  () => {
+    if (!selectedIds.value.length && !draft) selectedIds.value = defaultSelection()
+  },
+  { immediate: true },
+)
+// Open the choices on the group of the first prestation brought from the calculator.
+watch(
+  groups,
+  (loaded) => {
+    if (!draft?.items.length || activeGroupTitle.value) return
+    const first = loaded.find((group) => group.items.some(({ id }) => id === draft.items[0].id))
+    if (first) activeGroupTitle.value = first.title
+  },
+  { immediate: true },
+)
 const attachment = shallowRef<File | null>(null)
 const attachmentError = ref('')
 const errors = ref<FormErrors>({})
@@ -159,6 +188,7 @@ function reset() {
   errors.value = {}
   activeGroupTitle.value = ''
   selectedIds.value = defaultSelection()
+  quantities.value = {}
   deadline.value = STANDARD_DEADLINE
 }
 </script>

@@ -14,6 +14,7 @@ const POSTHOG_HOST = (import.meta.env.VITE_POSTHOG_HOST as string) || 'https://u
 const BUSINESS_EVENTS = [
   'quote_request_submitted',
   'quote_estimate_shared',
+  'pricing_calculator_to_quote',
   'newsletter_subscribed',
   'promotion_order_submitted',
   'language_switched',
@@ -23,6 +24,9 @@ const BUSINESS_EVENTS = [
   'admin_order_status_updated',
   'review_submitted',
   'admin_review_published',
+  'feedback_submitted',
+  'admin_feedback_published',
+  'admin_feedback_handled',
 ] as const
 
 export type BusinessEvent = (typeof BUSINESS_EVENTS)[number]

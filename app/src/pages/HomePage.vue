@@ -16,7 +16,6 @@ import CmsContentSection from '@/components/sections/CmsContentSection.vue'
 import AboutSection from '@/components/sections/AboutSection.vue'
 import TeamOrgChart from '@/components/sections/TeamOrgChart.vue'
 import HomeFaqSection from '@/components/sections/HomeFaqSection.vue'
-import ReviewsSection from '@/components/reviews/ReviewsSection.vue'
 import { useTeam } from '@/composables/useTeam'
 import { usePortfolio } from '@/composables/usePortfolio'
 import { useServices } from '@/composables/useEditable'
@@ -180,7 +179,6 @@ const trailingSections = computed(() => customSections.value.filter((s) => s.typ
       :alt="i % 2 === 1"
     />
 
-    <ReviewsSection />
     <HomeFaqSection />
 
     <CtaBand />

@@ -10,10 +10,11 @@ import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NSkeleton from '@/components/base/NSkeleton.vue'
 import PortfolioShowcaseHero from '@/components/sections/PortfolioShowcaseHero.vue'
+import TeamPortfolios from '@/components/sections/TeamPortfolios.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import { useI18n } from '@/i18n'
 
-const { items, categories, loaded, load } = usePortfolio()
+const { items, portfolios, categories, loaded, load } = usePortfolio()
 const showSkeleton = computed(() => !loaded.value && !items.value.length)
 const route = useRoute()
 const router = useRouter()
@@ -104,6 +105,7 @@ const showcaseSlides = computed(() => buildShowcaseSlides(items.value, MAX_SHOWC
         <p v-else class="text-fg-3">{{ t.portfolio.empty }}</p>
       </NContainer>
     </section>
+    <TeamPortfolios :portfolios="portfolios" />
     <CtaBand />
   </div>
 </template>
