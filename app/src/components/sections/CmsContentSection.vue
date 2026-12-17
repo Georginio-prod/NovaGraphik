@@ -7,6 +7,7 @@ import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
+import { useI18n } from '@/i18n'
 
 const props = defineProps<{ section: Section; alt?: boolean }>()
 
@@ -16,6 +17,9 @@ const data = computed<Record<string, any>>(() =>
   props.section.data && typeof props.section.data === 'object' ? (props.section.data as any) : {},
 )
 const items = computed<any[]>(() => (Array.isArray(data.value.items) ? data.value.items : []))
+const { t } = useI18n()
+// Translations name the section in the eyebrow; `type` stays its identifier.
+const eyebrow = computed(() => props.section.eyebrow || props.section.type)
 const bg = computed(() => (props.alt ? 'bg-nova-fog' : 'bg-nova-paper'))
 </script>
 
@@ -23,7 +27,7 @@ const bg = computed(() => (props.alt ? 'bg-nova-fog' : 'bg-nova-paper'))
   <!-- TEXT -->
   <section v-if="tpl === 'text'" class="py-16 tab:py-24" :class="bg">
     <NContainer>
-      <NSectionHeader :eyebrow="section.type" :title="section.title" :intro="section.body" align="center" />
+      <NSectionHeader :eyebrow="eyebrow" :title="section.title" :intro="section.body" align="center" />
     </NContainer>
   </section>
 
@@ -34,7 +38,7 @@ const bg = computed(() => (props.alt ? 'bg-nova-fog' : 'bg-nova-paper'))
         <div class="w-16 h-16 rounded-lg bg-nova-lime grid place-items-center mx-auto mb-6 text-[#042b16]">
           <NIcon :name="section.icon || 'sparkles'" :size="28" />
         </div>
-        <NEyebrow v-if="section.type" class="mb-3">{{ section.type }}</NEyebrow>
+        <NEyebrow v-if="eyebrow" class="mb-3">{{ eyebrow }}</NEyebrow>
         <h2 class="font-display text-[clamp(28px,4vw,42px)] font-semibold tracking-tight text-fg-1 m-0">
           {{ section.title }}
         </h2>
@@ -48,7 +52,7 @@ const bg = computed(() => (props.alt ? 'bg-nova-fog' : 'bg-nova-paper'))
   <!-- CARDS -->
   <section v-else-if="tpl === 'cards'" class="py-16 tab:py-24" :class="bg">
     <NContainer>
-      <NSectionHeader :eyebrow="section.type" :title="section.title" :intro="section.body" align="center" />
+      <NSectionHeader :eyebrow="eyebrow" :title="section.title" :intro="section.body" align="center" />
       <div class="grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-3 gap-[18px] mt-12">
         <div
           v-for="(it, i) in items"
@@ -71,7 +75,7 @@ const bg = computed(() => (props.alt ? 'bg-nova-fog' : 'bg-nova-paper'))
   <!-- GALLERY -->
   <section v-else-if="tpl === 'gallery'" class="py-16 tab:py-24" :class="bg">
     <NContainer>
-      <NSectionHeader :eyebrow="section.type" :title="section.title" :intro="section.body" align="center" />
+      <NSectionHeader :eyebrow="eyebrow" :title="section.title" :intro="section.body" align="center" />
       <div v-if="items.length" class="grid grid-cols-2 tab:grid-cols-3 gap-[18px] mt-12">
         <figure
           v-for="(it, i) in items"
@@ -84,7 +88,7 @@ const bg = computed(() => (props.alt ? 'bg-nova-fog' : 'bg-nova-paper'))
           <figcaption v-if="it.caption" class="px-4 py-3 text-[13px] text-fg-2">{{ it.caption }}</figcaption>
         </figure>
       </div>
-      <p v-else class="text-center text-fg-3 mt-8">Aucune image pour le moment.</p>
+      <p v-else class="text-center text-fg-3 mt-8">{{ t.cms.noImages }}</p>
     </NContainer>
   </section>
 
@@ -97,7 +101,7 @@ const bg = computed(() => (props.alt ? 'bg-nova-fog' : 'bg-nova-paper'))
     />
     <NContainer>
       <div class="py-16 tab:py-20 relative">
-        <NEyebrow v-if="section.type" on-dark class="mb-4">{{ section.type }}</NEyebrow>
+        <NEyebrow v-if="eyebrow" on-dark class="mb-4">{{ eyebrow }}</NEyebrow>
         <h2
           class="font-display font-semibold text-white text-[clamp(32px,5vw,56px)] leading-[1.05] tracking-tight m-0 max-w-[760px]"
         >
@@ -132,7 +136,7 @@ const bg = computed(() => (props.alt ? 'bg-nova-fog' : 'bg-nova-paper'))
           {{ section.body }}
         </p>
         <NButton variant="accent" size="lg" icon="arrow-right" :to="data.buttonLink || '/contact'">
-          {{ data.buttonLabel || 'Demander un devis' }}
+          {{ data.buttonLabel || t.common.requestQuote }}
         </NButton>
       </div>
     </NContainer>
@@ -141,7 +145,7 @@ const bg = computed(() => (props.alt ? 'bg-nova-fog' : 'bg-nova-paper'))
   <!-- fallback -->
   <section v-else class="py-16 tab:py-24" :class="bg">
     <NContainer>
-      <NSectionHeader :eyebrow="section.type" :title="section.title" :intro="section.body" align="center" />
+      <NSectionHeader :eyebrow="eyebrow" :title="section.title" :intro="section.body" align="center" />
     </NContainer>
   </section>
 </template>

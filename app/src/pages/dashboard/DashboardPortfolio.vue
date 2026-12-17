@@ -7,10 +7,17 @@ import NIcon from '@/components/base/NIcon.vue'
 import { novaGrad } from '@/lib/gradients'
 import ImageField from '@/components/dashboard/ImageField.vue'
 import MediaField from '@/components/dashboard/MediaField.vue'
+import TranslationPanel, { type TranslationField } from '@/components/dashboard/TranslationPanel.vue'
 
 const inputClass =
   'w-full box-border font-sans text-fg-1 bg-nova-paper border border-line-strong rounded-sm px-3.5 py-3 outline-none mt-2 transition-[border-color,box-shadow,background] duration-nova focus:border-nova-lime focus:shadow-[0_0_0_3px_rgba(12,242,93,0.18)] focus:bg-nova-surface'
 const labelClass = 'block text-[11px] font-semibold tracking-wider uppercase text-fg-2 mt-4'
+
+const TRANSLATED_FIELDS: TranslationField[] = [
+  { key: 'title', label: 'Titre' },
+  { key: 'category', label: 'Catégorie' },
+  { key: 'description', label: 'Description', type: 'textarea' },
+]
 
 const items = ref<PortfolioItem[]>([])
 const editingId = ref<number | null>(null)
@@ -53,6 +60,7 @@ async function save() {
       cover_image: it.cover_image,
       images: (it.images || []).filter(Boolean),
       external_url: it.external_url || '',
+      i18n: it.i18n ?? {},
       visible: it.visible,
     })
     saveState.value = 'saved'
@@ -223,6 +231,8 @@ async function onDrop() {
           <span class="flex flex-col items-center gap-1"><NIcon name="plus" :size="16" /> Image / vidéo</span>
         </button>
       </div>
+
+      <TranslationPanel v-model="cur.i18n" :source="cur" :fields="TRANSLATED_FIELDS" @edit="onEdit" />
 
       <div class="mt-5">
         <NButton variant="ghost" size="sm" icon="arrow-up-right" :to="`/portfolio/${cur.slug}`">Voir la page projet</NButton>

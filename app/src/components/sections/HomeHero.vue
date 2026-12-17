@@ -7,21 +7,24 @@ import { splitAccent, wrapIndex } from '@/lib/hero'
 import { useHeroUnderNav } from '@/composables/useNavSurface'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
+import { useI18n } from '@/i18n'
 
 // "Vitrine vivante" home hero: our portfolio covers cross-fade slowly (Ken Burns)
 // behind a centred title, under the see-through navbar pill.
 const props = defineProps<{
   eyebrow: string
   title: string
+  /** Word of the title set in lime italic. */
+  accent: string
   subtitle: string
   /** Image URLs shown one after the other behind the title. */
   backdrops: string[]
 }>()
 
-const ACCENT_WORD = 'raffinement'
 const BACKDROP_INTERVAL_MS = 5500
 
-const titleParts = computed(() => splitAccent(props.title, ACCENT_WORD))
+const { t, localePath } = useI18n()
+const titleParts = computed(() => splitAccent(props.title, props.accent))
 
 const activeBackdrop = ref(0)
 useIntervalFn(
@@ -73,12 +76,12 @@ useHeroUnderNav(() => 'dark')
       <p v-enter="2" class="m-0 text-[17px] tab:text-[18px] leading-relaxed text-fg-on-dark-2 max-w-[600px]">{{ subtitle }}</p>
 
       <div v-enter="3" class="flex gap-3 flex-wrap justify-center">
-        <NButton variant="accent" size="lg" icon="arrow-right" to="/contact" class="!rounded-full">Demander un devis</NButton>
+        <NButton variant="accent" size="lg" icon="arrow-right" to="/contact" class="!rounded-full">{{ t.common.requestQuote }}</NButton>
         <RouterLink
-          to="/portfolios"
+          :to="localePath('/portfolios')"
           class="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-nova-navy-900/45 backdrop-blur-[14px] px-[26px] py-[15px] text-[15px] font-semibold text-white no-underline transition-colors duration-nova hover:border-nova-lime"
         >
-          Voir nos réalisations <NIcon name="arrow-up-right" :size="17" />
+          {{ t.common.seeOurWork }} <NIcon name="arrow-up-right" :size="17" />
         </RouterLink>
       </div>
     </div>

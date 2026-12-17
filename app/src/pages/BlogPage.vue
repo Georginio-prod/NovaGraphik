@@ -11,22 +11,28 @@ import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NSkeleton from '@/components/base/NSkeleton.vue'
 import PageBanner from '@/components/sections/PageBanner.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
+import { useI18n } from '@/i18n'
 
 const { isMobile } = useViewport()
 
-const FALLBACK_ARTICLES: Article[] = [
-  { id: -1, title: 'Pourquoi un portfolio web est essentiel', slug: '', category: 'Web', excerpt: "Dans le monde numérique d'aujourd'hui, un site portfolio est essentiel pour toute agence de communication…", body: '', cover_image: '', date: '12 mai 2026', position: 0, visible: 1 },
-  { id: -2, title: "L'art du motion design court", slug: '', category: 'Motion', excerpt: "Comment capter l'attention en moins de 30 secondes sur les réseaux sociaux.", body: '', cover_image: '', date: '04 mai 2026', position: 1, visible: 1 },
-  { id: -3, title: 'Construire une identité de marque forte', slug: '', category: 'Branding', excerpt: "Couleurs, typographies, déclinaisons : les fondations d'une charte graphique réussie.", body: '', cover_image: '', date: '28 avr. 2026', position: 2, visible: 1 },
-  { id: -4, title: '5 tendances design 2026', slug: '', category: 'Tendances', excerpt: '', body: '', cover_image: '', date: '20 avr. 2026', position: 3, visible: 1 },
-  { id: -5, title: 'Réussir son shooting produit', slug: '', category: 'Photo', excerpt: '', body: '', cover_image: '', date: '11 avr. 2026', position: 4, visible: 1 },
-  { id: -6, title: 'La 3D au service du packaging', slug: '', category: '3D', excerpt: '', body: '', cover_image: '', date: '02 avr. 2026', position: 5, visible: 1 },
-  { id: -7, title: 'Email marketing qui convertit', slug: '', category: 'Digital', excerpt: '', body: '', cover_image: '', date: '25 mars 2026', position: 6, visible: 1 },
-]
+const { t, localePath } = useI18n()
+
+// Placeholder articles shown until the first articles are published.
+const fallbackArticles = computed<Article[]>(() =>
+  t.value.blog.fallback.map((article, index) => ({
+    ...article,
+    id: -(index + 1),
+    slug: '',
+    body: '',
+    cover_image: '',
+    position: index,
+    visible: 1,
+  })),
+)
 const { items: liveArticles, loaded, load } = useArticles()
 onMounted(load)
 const showSkeleton = computed(() => !loaded.value && !liveArticles.value.length)
-const all = computed<Article[]>(() => (loaded.value && liveArticles.value.length ? liveArticles.value : FALLBACK_ARTICLES))
+const all = computed<Article[]>(() => (loaded.value && liveArticles.value.length ? liveArticles.value : fallbackArticles.value))
 // First → featured. Next 2 → "big" cards. Rest → small cards (up to 4).
 const featured = computed<Article | undefined>(() => all.value[0])
 const ARTICLES = computed<Article[]>(() => all.value.slice(0, 3))
@@ -36,9 +42,9 @@ const ARTICLES_SM = computed<Article[]>(() => all.value.slice(3))
 <template>
   <div>
     <PageBanner
-      eyebrow="Blogs · Nos articles"
-      title="Idées & inspirations"
-      intro="Conseils, coulisses et tendances autour du design graphique et de la communication visuelle."
+      :eyebrow="t.blog.eyebrow"
+      :title="t.blog.title"
+      :intro="t.blog.intro"
     />
     <section class="py-10 tab:py-14 pb-16 tab:pb-24 bg-nova-paper">
       <NContainer>
@@ -67,17 +73,17 @@ const ARTICLES_SM = computed<Article[]>(() => all.value.slice(3))
 
         <RouterLink
           v-if="featured && !showSkeleton"
-          :to="`/blogs/${featured.slug}`"
+          :to="localePath(`/blogs/${featured.slug}`)"
           class="group grid bg-nova-surface border border-line rounded-xl overflow-hidden shadow-nova-sm mb-12 grid-cols-1 gap-0 tab:grid-cols-[1.2fr_1fr] tab:gap-8 no-underline transition-shadow duration-nova hover:shadow-nova-md"
         >
-          <NPlaceholder :idx="0" :height="isMobile ? 200 : 320" radius="rounded-none" :src="featured.cover_image || undefined" label="À la une" />
+          <NPlaceholder :idx="0" :height="isMobile ? 200 : 320" radius="rounded-none" :src="featured.cover_image || undefined" :label="t.blog.featured" />
           <div class="self-center" :class="isMobile ? 'p-6' : 'py-10 pr-10 pl-2'">
             <NEyebrow>{{ featured.category }} · {{ featured.date }}</NEyebrow>
             <h2 class="font-display text-[34px] font-semibold leading-tight tracking-tight my-3.5 text-fg-1 transition-colors duration-nova group-hover:text-nova-teal">
               {{ featured.title }}
             </h2>
             <p class="text-[15px] leading-relaxed text-fg-2 m-0 mb-[22px]">{{ featured.excerpt }}</p>
-            <span class="inline-flex items-center gap-2 text-nova-teal font-semibold text-[14px]">Lire l'article <NIcon name="arrow-right" :size="16" /></span>
+            <span class="inline-flex items-center gap-2 text-nova-teal font-semibold text-[14px]">{{ t.blog.readMore }} <NIcon name="arrow-right" :size="16" /></span>
           </div>
         </RouterLink>
 
@@ -88,7 +94,7 @@ const ARTICLES_SM = computed<Article[]>(() => all.value.slice(3))
           <RouterLink
             v-for="(a, i) in ARTICLES.slice(1)"
             :key="a.id"
-            :to="`/blogs/${a.slug}`"
+            :to="localePath(`/blogs/${a.slug}`)"
             v-reveal="i * 80"
             class="group block no-underline bg-nova-surface border border-line rounded-lg overflow-hidden shadow-nova-xs transition-all duration-nova ease-nova hover:shadow-nova-md hover:-translate-y-[3px]"
           >
@@ -108,7 +114,7 @@ const ARTICLES_SM = computed<Article[]>(() => all.value.slice(3))
           <RouterLink
             v-for="(a, i) in ARTICLES_SM"
             :key="a.id"
-            :to="`/blogs/${a.slug}`"
+            :to="localePath(`/blogs/${a.slug}`)"
             v-reveal="i * 70"
             class="group block no-underline transition-transform duration-nova hover:-translate-y-0.5"
           >

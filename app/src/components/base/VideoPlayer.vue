@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import NIcon from './NIcon.vue'
+import { useI18n } from '@/i18n'
 
 // Compatibility-first video player:
 //  - explicit <source type> + inline playback for broad browser support
@@ -12,6 +13,7 @@ const props = withDefaults(
   { autoplay: false, videoClass: 'h-full w-full object-contain' },
 )
 
+const { t } = useI18n()
 const failed = ref(false)
 const posterUrl = ref('')
 
@@ -95,7 +97,7 @@ onBeforeUnmount(cleanupTemp)
       <div>
         <NIcon name="video" :size="26" class="mx-auto text-white/70" />
         <p class="mx-auto mt-2 max-w-[220px] text-[12.5px] leading-snug text-white/80">
-          Cette vidéo ne peut pas être lue dans ce navigateur.
+          {{ t.media.videoUnsupported }}
         </p>
         <a
           :href="path"
@@ -103,7 +105,7 @@ onBeforeUnmount(cleanupTemp)
           rel="noopener"
           class="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-nova-lime underline"
         >
-          Ouvrir la vidéo <NIcon name="arrow-up-right" :size="14" />
+          {{ t.media.openVideo }} <NIcon name="arrow-up-right" :size="14" />
         </a>
       </div>
     </div>

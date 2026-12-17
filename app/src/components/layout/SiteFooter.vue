@@ -8,9 +8,11 @@ import { supabase } from '@/lib/supabase'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import LogoNova from '@/components/base/LogoNova.vue'
+import { useI18n } from '@/i18n'
 
 const { isMobile } = useViewport()
-const { get, load } = useSettings()
+const { get, getText, load } = useSettings()
+const { t, localePath } = useI18n()
 onMounted(load)
 
 // Newsletter signup — stores the email in Supabase (`subscribers`); the agency
@@ -48,17 +50,13 @@ const socials = computed<[string, string, string][]>(() =>
     ] as [string, string, string][]
   ).filter((s) => s[2]),
 )
-const tagline = computed(() => get('tagline', "L'essence du raffinement").toUpperCase())
+const tagline = computed(() => getText('tagline', t.value.footer.tagline).toUpperCase())
 const siteTitle = computed(() => get('site_title', 'Nova Graphik'))
-// Footer texts — editable from the dashboard "Pied de page" section.
-const description = computed(() =>
-  get('footer_description', 'Agence de communication visuelle : identité, print, digital & motion design.'),
-)
-const newsletterTitle = computed(() => get('footer_newsletter_title', "S'abonner"))
-const newsletterText = computed(() => get('footer_newsletter_text', 'Recevez nos derniers projets.'))
-const copyright = computed(
-  () => get('footer_copyright') || `© 2026 ${siteTitle.value}. Tous droits réservés.`,
-)
+// Footer texts, editable (in both languages) from the dashboard "Pied de page" section.
+const description = computed(() => getText('footer_description', t.value.footer.description))
+const newsletterTitle = computed(() => getText('footer_newsletter_title', t.value.footer.newsletterTitle))
+const newsletterText = computed(() => getText('footer_newsletter_text', t.value.footer.newsletterText))
+const copyright = computed(() => getText('footer_copyright', t.value.footer.copyright(siteTitle.value)))
 </script>
 
 <template>
@@ -80,7 +78,7 @@ const copyright = computed(
           </p>
         </div>
         <div>
-          <div class="font-glyphic text-[11px] font-semibold tracking-[0.18em] uppercase text-nova-lime mb-4">Contacts</div>
+          <div class="font-glyphic text-[11px] font-semibold tracking-[0.18em] uppercase text-nova-lime mb-4">{{ t.footer.contacts }}</div>
           <component
             :is="contact.href ? 'a' : 'div'"
             v-for="contact in contacts"
@@ -94,7 +92,7 @@ const copyright = computed(
           </component>
         </div>
         <div>
-          <div class="font-glyphic text-[11px] font-semibold tracking-[0.18em] uppercase text-nova-lime mb-4">Réseaux sociaux</div>
+          <div class="font-glyphic text-[11px] font-semibold tracking-[0.18em] uppercase text-nova-lime mb-4">{{ t.footer.socials }}</div>
           <a
             v-for="[icon, label, href] in socials"
             :key="label"
@@ -111,7 +109,7 @@ const copyright = computed(
           <p class="text-[13px] text-fg-on-dark-2 m-0 mb-3">{{ newsletterText }}</p>
           <template v-if="subState === 'done'">
             <p class="text-[13px] text-nova-lime-soft m-0 flex items-center gap-2">
-              <NIcon name="check" :size="15" color="#0cf25d" /> Merci, vous êtes inscrit !
+              <NIcon name="check" :size="15" color="#0cf25d" /> {{ t.footer.subscribed }}
             </p>
           </template>
           <template v-else>
@@ -119,8 +117,8 @@ const copyright = computed(
               <input
                 v-model="subEmail"
                 type="email"
-                placeholder="E-mail"
-                aria-label="Votre e-mail"
+                :placeholder="t.footer.emailPlaceholder"
+                :aria-label="t.footer.emailLabel"
                 class="flex-1 min-w-0 bg-white/6 border rounded-sm py-2.5 px-3 text-white text-[13px] font-sans outline-none placeholder:text-fg-on-dark-3 focus:border-nova-lime"
                 :class="subState === 'error' ? 'border-err' : 'border-white/20'"
                 @input="subState = 'idle'"
@@ -129,7 +127,7 @@ const copyright = computed(
                 {{ subState === 'sending' ? '…' : 'OK' }}
               </NButton>
             </form>
-            <p v-if="subState === 'error'" class="text-[12px] text-err mt-2 mb-0">Adresse e-mail invalide.</p>
+            <p v-if="subState === 'error'" class="text-[12px] text-err mt-2 mb-0">{{ t.footer.invalidEmail }}</p>
           </template>
         </div>
       </div>
@@ -140,9 +138,9 @@ const copyright = computed(
         <span class="font-glyphic text-[11px] tracking-[0.22em] text-fg-on-dark-3">{{ tagline }}</span>
         <div class="flex items-center gap-4 flex-wrap">
           <RouterLink
-            to="/politique-de-confidentialite"
+            :to="localePath('/politique-de-confidentialite')"
             class="text-xs text-fg-on-dark-3 no-underline transition-colors duration-nova hover:text-white"
-          >Politique de confidentialité</RouterLink>
+          >{{ t.footer.privacy }}</RouterLink>
           <span class="text-xs text-fg-on-dark-3">{{ copyright }}</span>
         </div>
       </div>

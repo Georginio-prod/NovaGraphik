@@ -16,6 +16,7 @@ const BUSINESS_EVENTS = [
   'quote_estimate_shared',
   'newsletter_subscribed',
   'promotion_order_submitted',
+  'language_switched',
   'admin_logged_in',
   'admin_page_published',
   'admin_settings_saved',

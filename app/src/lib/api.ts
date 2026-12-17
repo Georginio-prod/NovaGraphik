@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import type { Translatable } from '@/i18n/content'
 
 // ============================================================================
 // Data layer — Supabase Postgres (replaces the old Express/SQLite backend).
@@ -216,7 +217,7 @@ export interface User {
   email: string
   role: string
 }
-export interface Section {
+export interface Section extends Translatable {
   id: number
   page: string
   type: string
@@ -226,11 +227,13 @@ export interface Section {
   icon: string
   image: string
   data: Record<string, any>
+  /** Eyebrow shown instead of `type` (set by translations: `type` identifies the section). */
+  eyebrow?: string
   visible: number
   position: number
 }
 
-export interface TeamMember {
+export interface TeamMember extends Translatable {
   id: number
   name: string
   role: string
@@ -242,7 +245,7 @@ export interface TeamMember {
   visible: number
 }
 
-export interface PortfolioItem {
+export interface PortfolioItem extends Translatable {
   id: number
   title: string
   slug: string
@@ -255,7 +258,7 @@ export interface PortfolioItem {
   visible: number
 }
 
-export interface NavItem {
+export interface NavItem extends Translatable {
   id: number
   label: string
   path: string
@@ -263,7 +266,7 @@ export interface NavItem {
   visible: number
 }
 
-export interface Service {
+export interface Service extends Translatable {
   id: number
   icon: string
   title: string
@@ -272,7 +275,7 @@ export interface Service {
   visible: number
 }
 
-export interface Article {
+export interface Article extends Translatable {
   id: number
   title: string
   slug: string
@@ -285,7 +288,7 @@ export interface Article {
   visible: number
 }
 
-export interface Partner {
+export interface Partner extends Translatable {
   id: number
   name: string
   logo_url: string
@@ -293,7 +296,7 @@ export interface Partner {
   visible: number
 }
 
-export interface Testimonial {
+export interface Testimonial extends Translatable {
   id: number
   quote: string
   author_name: string
@@ -302,7 +305,7 @@ export interface Testimonial {
   visible: number
 }
 
-export interface PricingItem {
+export interface PricingItem extends Translatable {
   id: number
   group_title: string
   group_icon: string
@@ -313,7 +316,7 @@ export interface PricingItem {
   visible: number
 }
 
-export interface PricingFormula {
+export interface PricingFormula extends Translatable {
   id: number
   name: string
   price: string
@@ -330,7 +333,7 @@ export interface PromoCode {
   description: string
 }
 
-export interface Promotion {
+export interface Promotion extends Translatable {
   id: number
   title: string
   slug: string
