@@ -192,6 +192,7 @@ export const en: Messages = {
   },
   article: {
     back: 'All articles',
+    masthead: 'The Nova Journal',
     comingSoon: 'Article coming soon.',
     notFound: 'Article not found',
     notFoundText: 'This article does not exist or has been removed.',
@@ -392,7 +393,10 @@ export const en: Messages = {
     startQuote: 'Build my quote',
     callUs: 'Call us',
     localTime: 'Lomé time',
-    cardinals: ['N', 'E', 'S', 'W'],
+    heroHelp: 'How can we help?',
+    heroTeam: 'Nova team',
+    heroReply: 'Reply',
+    heroReplyDelay: 'within 24 h',
     intro:
       'Build your project and the estimate follows each choice: we get back to you within 24 hours with a tailor-made proposal.',
     estimateEyebrow: 'Instant estimate',

@@ -2,12 +2,16 @@
 import NButton from '@/components/base/NButton.vue'
 import { useI18n } from '@/i18n'
 
+// `plain` drops the compass watermark (an article reads without it).
+defineProps<{ plain?: boolean }>()
+
 const { t } = useI18n()
 </script>
 
 <template>
   <section class="bg-gradient-to-b from-nova-green from-[-10%] via-nova-teal to-nova-navy relative overflow-hidden">
     <img
+      v-if="!plain"
       src="/assets/compass-mark-white.png"
       alt=""
       class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] opacity-[0.08] pointer-events-none"

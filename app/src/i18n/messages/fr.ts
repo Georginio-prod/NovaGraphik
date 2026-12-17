@@ -211,6 +211,7 @@ export const fr = {
   },
   article: {
     back: 'Tous les articles',
+    masthead: 'Le Journal Nova',
     comingSoon: 'Article à venir.',
     notFound: 'Article introuvable',
     notFoundText: "Cet article n'existe pas ou a été retiré.",
@@ -414,7 +415,10 @@ export const fr = {
     startQuote: 'Composer mon devis',
     callUs: 'Nous appeler',
     localTime: 'Heure de Lomé',
-    cardinals: ['N', 'E', 'S', 'O'],
+    heroHelp: 'Comment pouvons-nous vous aider ?',
+    heroTeam: 'Équipe Nova',
+    heroReply: 'Réponse',
+    heroReplyDelay: 'sous 24 h',
     intro:
       "Composez votre projet, l'estimation suit chaque choix : nous revenons vers vous sous 24 h avec une proposition sur mesure.",
     estimateEyebrow: 'Estimation instantanée',

@@ -15,6 +15,8 @@ import { organizationJsonLd } from '@/lib/seo'
 
 const route = useRoute()
 const bare = computed(() => route.meta.bare === true)
+// An article reads with the plain cursor, without the compass following it.
+const isArticle = computed(() => route.name === 'article' || route.name === 'article-en')
 const { t } = useI18n()
 
 // Keep document class in sync when theme changes (also used by NavBar toggle).
@@ -65,6 +67,6 @@ useHead({
     </div>
     <RouterView />
     <SiteFooter v-if="!bare" />
-    <CompassCursor />
+    <CompassCursor v-if="!isArticle" />
   </UApp>
 </template>

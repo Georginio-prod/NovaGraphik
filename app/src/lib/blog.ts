@@ -38,3 +38,58 @@ export function filterByCategory(articles: Article[], category: string | null): 
 function sortKey(time: number): number {
   return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time
 }
+
+/** An article laid out like a newspaper page around its photo. */
+export interface NewspaperLayout {
+  /** Paragraphs in the column left of the photo. */
+  left: string[]
+  /** Paragraphs in the column right of the photo. */
+  right: string[]
+  /** What does not fit beside the photo, across the page below it. */
+  below: string[]
+}
+
+/** Most text a column beside the photo holds before the rest goes below it. */
+const SIDE_COLUMN_MAX_CHARS = 900
+const SENTENCE_END = /(?<=[.!?…»])\s+/
+
+/**
+ * Shares an article's paragraphs out like a newspaper: about as much text in
+ * the column on each side of the photo (half the article each, up to
+ * SIDE_COLUMN_MAX_CHARS), then the rest across the page below. A paragraph may
+ * carry on from one column to the next, cut between two sentences.
+ */
+export function newspaperLayout(paragraphs: readonly string[]): NewspaperLayout {
+  const sentences = paragraphs.flatMap((paragraph, paragraphIndex) =>
+    paragraph
+      .split(SENTENCE_END)
+      .filter(Boolean)
+      .map((text) => ({ text, paragraphIndex })),
+  )
+  const totalChars = sentences.reduce((sum, { text }) => sum + text.length, 0)
+  const sideBudget = Math.min(Math.ceil(totalChars / 2), SIDE_COLUMN_MAX_CHARS)
+
+  const parts: { text: string; paragraphIndex: number }[][] = [[], [], []]
+  let part = 0
+  let partChars = 0
+  for (const sentence of sentences) {
+    // Moves on to the next column at the sentence break closest to the budget.
+    if (part < 2 && partChars > 0 && partChars + sentence.text.length / 2 > sideBudget) {
+      part += 1
+      partChars = 0
+    }
+    parts[part]!.push(sentence)
+    partChars += sentence.text.length
+  }
+
+  const toParagraphs = (part: { text: string; paragraphIndex: number }[]) =>
+    part.reduce<{ index: number; texts: string[] }[]>((grouped, { text, paragraphIndex }) => {
+      const last = grouped.at(-1)
+      if (last?.index === paragraphIndex) last.texts.push(text)
+      else grouped.push({ index: paragraphIndex, texts: [text] })
+      return grouped
+    }, []).map(({ texts }) => texts.join(' '))
+
+  const [left, right, below] = parts.map(toParagraphs)
+  return { left: left!, right: right!, below: below! }
+}
