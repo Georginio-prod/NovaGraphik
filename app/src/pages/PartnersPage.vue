@@ -41,7 +41,8 @@ const TESTIMONIALS = computed(() => (tLoaded.value && liveTestis.value.length ? 
           <div
             v-for="p in PARTNERS"
             :key="p.id ?? p.name"
-            class="h-24 border border-line rounded-md bg-nova-surface grid place-items-center text-fg-3 font-glyphic text-[13px] tracking-widest uppercase text-center px-2 overflow-hidden"
+            class="h-24 border border-line rounded-md flex items-center justify-center text-fg-3 font-glyphic text-[13px] tracking-widest uppercase text-center px-4 py-3 overflow-hidden"
+            :class="p.logo_url ? 'bg-white' : 'bg-nova-surface'"
           >
             <img v-if="p.logo_url" :src="p.logo_url" :alt="p.name" class="max-w-full max-h-full object-contain" />
             <span v-else>{{ p.name }}</span>
