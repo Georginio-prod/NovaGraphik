@@ -34,6 +34,23 @@ export function partnerKey(name: string): string {
 }
 
 /**
+ * Where a partner's logo leads: its website or social page, by partner name
+ * (as partnerKey reads it). A partner missing here has a logo that is not a link.
+ */
+const PARTNER_LINKS: Record<string, string> = {
+  [partnerKey('W3frame')]: 'https://www.w3frame.com/',
+  [partnerKey('Yurimel kids')]: 'https://www.tiktok.com/@yurimelkids',
+  [partnerKey('Tresse Alokpa')]: 'https://www.tiktok.com/@tresse_alokpa_mama',
+  [partnerKey('Dely Beauty House')]: 'https://www.tiktok.com/@delybeautyhouse',
+  [partnerKey('OuraGrove')]: 'https://ouragrove.io/',
+}
+
+/** The page a partner's logo opens, or null when we have none for it yet. */
+export function partnerLink(name: string): string | null {
+  return PARTNER_LINKS[partnerKey(name)] ?? null
+}
+
+/**
  * The testimonials of the Partenaires page, one per partner, each with its logo.
  * The built-in texts (in the code) come first, in their order. One written in
  * the dashboard under a partner's exact name replaces that partner's text, or

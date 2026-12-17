@@ -218,6 +218,7 @@ export const en: Messages = {
     wallCta: 'Read their testimonials',
     wallCount: 'brands trust us',
     wallYours: 'Your logo here?',
+    visitPartner: "Visit {name}'s page (new tab)",
     reviewsEyebrow: 'In their words',
     reviewsTitle: 'What our partners say',
     reviewsIntro: 'A few words from the brands that trusted us with their image.',

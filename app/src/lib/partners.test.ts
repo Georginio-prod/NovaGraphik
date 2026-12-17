@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { partnerKey, partnerTestimonials, wallFillers } from './partners'
+import { partnerKey, partnerLink, partnerTestimonials, wallFillers } from './partners'
 
 describe('wallFillers', () => {
   it('completes the last row, ending on « Devenir partenaire »', () => {
@@ -63,5 +63,18 @@ describe('partnerTestimonials', () => {
 
   it('shows the built-in texts while the partners are not loaded yet', () => {
     expect(names(partnerTestimonials(BUILT_IN, [], []))).toEqual(['Pharmacie Aurore', 'Yurimel kids'])
+  })
+})
+
+describe('partnerLink', () => {
+  it("gives a partner's page whatever the spelling of its name", () => {
+    expect(partnerLink('W3frame')).toBe('https://www.w3frame.com/')
+    expect(partnerLink('  yurimel KIDS ')).toBe('https://www.tiktok.com/@yurimelkids')
+    expect(partnerLink('Dely Beauty House')).toBe('https://www.tiktok.com/@delybeautyhouse')
+  })
+
+  it('gives nothing for a partner without a page yet', () => {
+    expect(partnerLink('Pharmacie Aurore')).toBeNull()
+    expect(partnerLink('')).toBeNull()
   })
 })

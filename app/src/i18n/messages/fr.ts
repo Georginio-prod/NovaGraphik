@@ -237,6 +237,7 @@ export const fr = {
     wallCta: 'Lire leurs témoignages',
     wallCount: 'marques nous font confiance',
     wallYours: 'Votre logo ici ?',
+    visitPartner: 'Voir la page de {name} (nouvel onglet)',
     reviewsEyebrow: 'Ils témoignent',
     reviewsTitle: 'Ce que disent nos partenaires',
     reviewsIntro: 'Quelques mots des marques qui nous ont confié leur image.',

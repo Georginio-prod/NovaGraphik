@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { Partner } from '@/lib/api'
-import { wallFillers } from '@/lib/partners'
+import { partnerLink, wallFillers } from '@/lib/partners'
 import NIcon from '@/components/base/NIcon.vue'
 import { useI18n } from '@/i18n'
 
@@ -23,16 +23,25 @@ const partnerCount = computed(() => props.partners.filter((partner) => partner.n
 const REVEAL_STAGGER_MS = 70
 const revealDelay = (index: number) => (index % COLUMNS) * REVEAL_STAGGER_MS
 
+// A partner with a page opens it in a new tab when its logo is clicked.
+const tiles = computed(() => props.partners.map((partner) => ({ partner, link: partner.name ? partnerLink(partner.name) : null })))
+
 const TILE = 'relative w-full aspect-square rounded-lg overflow-hidden flex items-center justify-center'
 </script>
 
 <template>
   <ul class="list-none m-0 p-0 grid grid-cols-2 tab:grid-cols-4 gap-3 tab:gap-4">
-    <li v-for="(partner, index) in partners" :key="partner.id" v-reveal:scale="revealDelay(index)">
-      <div
+    <li v-for="({ partner, link }, index) in tiles" :key="partner.id" v-reveal:scale="revealDelay(index)">
+      <component
+        :is="link ? 'a' : 'div'"
+        :href="link ?? undefined"
+        :target="link ? '_blank' : undefined"
+        :rel="link ? 'noopener noreferrer' : undefined"
+        :aria-label="link ? t.partners.visitPartner.replace('{name}', partner.name) : undefined"
         :class="[
           TILE,
           'group border border-line p-3 shadow-nova-xs transition-[translate,box-shadow,border-color] duration-nova-slow ease-nova-out hover:border-nova-lime hover:shadow-nova-lg motion-safe:hover:-translate-y-1',
+          link && 'no-underline cursor-pointer focus-visible:outline-none focus-visible:border-nova-lime focus-visible:ring-2 focus-visible:ring-nova-lime',
           partner.logo_url ? 'bg-white' : 'bg-nova-surface',
         ]"
         :title="partner.name"
@@ -46,10 +55,17 @@ const TILE = 'relative w-full aspect-square rounded-lg overflow-hidden flex item
         />
         <span v-else class="text-fg-3 font-glyphic text-[12px] tracking-widest uppercase text-center">{{ partner.name }}</span>
         <span
+          v-if="link"
           aria-hidden="true"
-          class="absolute inset-x-0 bottom-0 h-[3px] bg-nova-lime origin-left scale-x-0 transition-transform duration-nova-slow ease-nova-out group-hover:scale-x-100"
+          class="absolute right-2 top-2 grid place-items-center w-7 h-7 rounded-full bg-nova-navy-900 text-nova-lime opacity-0 scale-75 transition-[opacity,scale] duration-nova ease-nova-out group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100"
+        >
+          <NIcon name="arrow-up-right" :size="15" />
+        </span>
+        <span
+          aria-hidden="true"
+          class="absolute inset-x-0 bottom-0 h-[3px] bg-nova-lime origin-left scale-x-0 transition-transform duration-nova-slow ease-nova-out group-hover:scale-x-100 group-focus-visible:scale-x-100"
         />
-      </div>
+      </component>
     </li>
 
     <li v-for="(filler, index) in fillers" :key="filler" v-reveal:scale="revealDelay(partners.length + index)">
