@@ -9,7 +9,6 @@ import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import { novaGrad } from '@/lib/gradients'
 import { pickBackdrops } from '@/lib/hero'
 import HomeHero from '@/components/sections/HomeHero.vue'
-import PartnerLogoBand from '@/components/sections/PartnerLogoBand.vue'
 import ServiceCard from '@/components/sections/ServiceCard.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import { RouterLink } from 'vue-router'
@@ -80,8 +79,6 @@ const trailingSections = computed(() => customSections.value.filter((s) => s.typ
       :subtitle="site.body('Hero', t.home.heroSubtitle)"
       :backdrops="heroBackdrops"
     />
-
-    <PartnerLogoBand />
 
     <!-- Qui sommes-nous (after Hero, before Services) -->
     <AboutSection v-if="aboutSection" :section="aboutSection" :team-count="teamMembers.length" />

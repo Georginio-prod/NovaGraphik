@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import { useWindowSize } from '@vueuse/core'
 import { usePartners } from '@/composables/useEditable'
 import { useI18n } from '@/i18n'
 
-// Right under the home hero, with no title: the partners' logos, in grey round badges, scrolling
-// endlessly with no band behind them. A logo takes its own colours under the
+// The partners' logos, with no title, in grey round badges scrolling endlessly
+// with no band behind them. On paper by default; `onDark` sets them, smaller and
+// see-through, along the bottom of the home hero image. A logo takes its own colours under the
 // mouse (or keyboard focus), and the band stops there to let it be seen.
-// The list is drawn twice, the copy hidden from screen readers, so it never ends.
+// The list is repeated, the copies hidden from screen readers, so the band never
+// ends: half of the track is always wider than the screen, and the track slides
+// by exactly that half before starting over on an identical picture.
+
+const props = defineProps<{ onDark?: boolean }>()
 
 const SECONDS_PER_LOGO = 3
 
@@ -15,13 +21,23 @@ const { items, load } = usePartners()
 onMounted(load)
 
 const logos = computed(() => items.value.filter((partner) => partner.logo_url))
-const duration = computed(() => `${logos.value.length * SECONDS_PER_LOGO}s`)
-const copies = [{ hidden: false }, { hidden: true }]
+/** Narrowest badge plus gap, in px (on a phone): a list is never narrower than this per logo. */
+const MIN_SLOT_PX = 82
+
+const { width: windowWidth } = useWindowSize()
+// Lists in each half of the track: enough to cover the screen, plus one.
+const listsPerHalf = computed(() => Math.ceil(windowWidth.value / Math.max(1, logos.value.length * MIN_SLOT_PX)) + 1)
+const copies = computed(() => Array.from({ length: listsPerHalf.value * 2 }, (_, index) => ({ hidden: index > 0 })))
+const duration = computed(() => `${logos.value.length * SECONDS_PER_LOGO * listsPerHalf.value}s`)
 </script>
 
 <template>
-  <section v-if="logos.length" class="pt-5 pb-1 tab:pt-6 tab:pb-2 bg-nova-paper" :aria-label="t.home.partnersBand">
-    <div class="logo-band" :style="{ '--band-duration': duration }">
+  <section
+    v-if="logos.length"
+    :class="props.onDark ? 'w-full' : 'pt-5 pb-1 tab:pt-6 tab:pb-2 bg-nova-paper'"
+    :aria-label="t.home.partnersBand"
+  >
+    <div class="logo-band" :class="{ 'logo-band--dark': props.onDark }" :style="{ '--band-duration': duration }">
       <ul class="logo-band__track list-none m-0 p-0">
         <template v-for="(copy, copyIndex) in copies" :key="copyIndex">
           <li v-for="partner in logos" :key="`${copyIndex}-${partner.id}`" :aria-hidden="copy.hidden || undefined">
@@ -98,6 +114,29 @@ const copies = [{ hidden: false }, { hidden: true }]
   opacity: 1;
 }
 
+/* Over the hero image: smaller see-through grey discs, solid and in colour on hover. */
+.logo-band--dark {
+  --band-gap: 22px;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.logo-band--dark .logo-band__badge {
+  width: 76px;
+  height: 76px;
+  padding: 13px;
+  isolation: isolate;
+  opacity: 0.62;
+  transition:
+    background-color 300ms var(--ease-nova),
+    box-shadow 300ms var(--ease-nova),
+    opacity 300ms var(--ease-nova),
+    scale 300ms var(--ease-nova-out);
+}
+.logo-band--dark .logo-band__badge:hover,
+.logo-band--dark .logo-band__badge:focus-visible {
+  opacity: 1;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
 @keyframes logo-band-scroll {
   to {
     transform: translateX(calc(-50% - var(--band-gap) / 2));
@@ -108,10 +147,11 @@ const copies = [{ hidden: false }, { hidden: true }]
   .logo-band {
     --band-gap: 18px;
   }
-  .logo-band__badge {
-    width: 72px;
-    height: 72px;
-    padding: 12px;
+  .logo-band__badge,
+  .logo-band--dark .logo-band__badge {
+    width: 64px;
+    height: 64px;
+    padding: 11px;
   }
 }
 
