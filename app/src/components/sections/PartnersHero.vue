@@ -1,45 +1,38 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { Partner } from '@/lib/api'
-import { initials, orbitAngles, splitOrbits } from '@/lib/pageHeroes'
-import LogoCompass from '@/components/base/LogoCompass.vue'
+import { ref } from 'vue'
+import { useIntersectionObserver } from '@vueuse/core'
+import { prefersReducedMotion } from '@/lib/gsap'
 import NButton from '@/components/base/NButton.vue'
 import PageHero from './PageHero.vue'
 import { useI18n } from '@/i18n'
 
-// "Constellation": our partners orbit the Nova compass on two rings turning in
-// opposite directions, each logo staying upright, under a sky of faint stars.
-type OrbitingPartner = Pick<Partner, 'id' | 'name' | 'logo_url'>
-
-const props = defineProps<{
+// "Le téléphone": a phone modelled in Blender and animated in After Effects
+// (sources in motion/partenaires-telephone). It zooms into its screen, the
+// partners' logos slide by, someone writes a review and sends it, then it zooms
+// out and starts again. The video sits in a rounded window on the hero's ink;
+// it plays only while on screen, and stands still for reduced motion.
+defineProps<{
   eyebrow: string
   title: string
   accent: string
   intro: string
-  partners: OrbitingPartner[]
 }>()
 
-const INNER_CAPACITY = 4
-const OUTER_CAPACITY = 8
-// Radii in hundredths of the orbit's width (the rings are drawn to match).
-const INNER_RADIUS = 27
-const OUTER_RADIUS = 45
-// The outer ring starts half a step round so its logos fall between the inner ones.
-const OUTER_OFFSET_DEGREES = 22.5
-
-const { t } = useI18n()
-const orbits = computed(() => splitOrbits(props.partners, INNER_CAPACITY, OUTER_CAPACITY))
-
-function placeOnOrbit(partners: OrbitingPartner[], radius: number, offsetDegrees = 0) {
-  const angles = orbitAngles(partners.length, offsetDegrees)
-  return partners.map((partner, index) => ({
-    partner,
-    style: { '--angle': `${angles[index]}deg`, '--radius': `${radius}cqw` },
-  }))
+const VIDEO = {
+  webm: '/assets/partners/telephone-partenaires.webm',
+  mp4: '/assets/partners/telephone-partenaires.mp4',
+  poster: '/assets/partners/telephone-partenaires.webp',
 }
 
-const innerSlots = computed(() => placeOnOrbit(orbits.value.inner, INNER_RADIUS))
-const outerSlots = computed(() => placeOnOrbit(orbits.value.outer, OUTER_RADIUS, OUTER_OFFSET_DEGREES))
+const { t } = useI18n()
+const video = ref<HTMLVideoElement | null>(null)
+
+useIntersectionObserver(video, ([entry]) => {
+  const element = video.value
+  if (!element) return
+  if (entry?.isIntersecting) element.play().catch(() => {})
+  else element.pause()
+})
 </script>
 
 <template>
@@ -53,31 +46,26 @@ const outerSlots = computed(() => placeOnOrbit(orbits.value.outer, OUTER_RADIUS,
       <NButton variant="accent" size="lg" icon="arrow-right" to="/contact" class="!rounded-full">{{ t.partners.becomePartner }}</NButton>
     </template>
 
-    <div aria-hidden="true" class="partners-orbit relative mx-auto w-full max-w-[520px] aspect-square">
-      <div class="absolute inset-[23%] rounded-full border border-white/15" />
-      <div class="absolute inset-[5%] rounded-full border border-dashed border-white/20" />
-
-      <div class="absolute inset-[39%] grid place-items-center rounded-full bg-nova-navy-900 shadow-[0_0_60px_rgba(12,242,93,0.25)]">
-        <LogoCompass class="partners-orbit__compass w-[78%] h-[78%] text-white" />
-      </div>
-
-      <div class="partners-orbit__track partners-orbit__track--inner absolute inset-0">
-        <div v-for="{ partner, style } in innerSlots" :key="partner.id" class="partners-orbit__slot" :style="style">
-          <div class="partners-orbit__badge w-[clamp(54px,15cqw,80px)]" :title="partner.name">
-            <img v-if="partner.logo_url" :src="partner.logo_url" alt="" class="w-full h-full object-contain" decoding="async" />
-            <span v-else class="font-display font-bold text-nova-navy text-[clamp(16px,4.5cqw,24px)]">{{ initials(partner.name) }}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="partners-orbit__track partners-orbit__track--outer absolute inset-0">
-        <div v-for="{ partner, style } in outerSlots" :key="partner.id" class="partners-orbit__slot" :style="style">
-          <div class="partners-orbit__badge w-[clamp(46px,12cqw,66px)]" :title="partner.name">
-            <img v-if="partner.logo_url" :src="partner.logo_url" alt="" class="w-full h-full object-contain" decoding="async" />
-            <span v-else class="font-display font-bold text-nova-navy text-[clamp(14px,3.6cqw,20px)]">{{ initials(partner.name) }}</span>
-          </div>
-        </div>
-      </div>
+    <div
+      class="partners-phone relative mx-auto w-full max-w-[560px] aspect-square overflow-hidden rounded-[28px] bg-nova-ink ring-1 ring-white/10"
+      aria-hidden="true"
+    >
+      <img v-if="prefersReducedMotion" :src="VIDEO.poster" alt="" class="w-full h-full object-cover" decoding="async" />
+      <video
+        v-else
+        ref="video"
+        class="w-full h-full object-cover"
+        :poster="VIDEO.poster"
+        autoplay
+        muted
+        loop
+        playsinline
+        disablepictureinpicture
+        preload="auto"
+      >
+        <source :src="VIDEO.webm" type="video/webm" />
+        <source :src="VIDEO.mp4" type="video/mp4" />
+      </video>
     </div>
   </PageHero>
 </template>
@@ -94,51 +82,12 @@ const outerSlots = computed(() => placeOnOrbit(orbits.value.outer, OUTER_RADIUS,
   animation: partners-twinkle 5s ease-in-out infinite alternate;
 }
 
-/* Lengths in cqw follow the orbit's own width, so the rings scale with it. */
-.partners-orbit {
-  container-type: inline-size;
-}
-.partners-orbit__compass {
-  animation: partners-spin 40s linear infinite;
+/* A quiet window: the video's ink matches the hero's, the frame shows when the
+   phone zooms in and its white screen reaches the edges. */
+.partners-phone {
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.7);
 }
 
-.partners-orbit__track--inner {
-  --orbit-duration: 48s;
-  animation: partners-spin var(--orbit-duration) linear infinite;
-}
-.partners-orbit__track--outer {
-  --orbit-duration: 76s;
-  animation: partners-spin var(--orbit-duration) linear infinite reverse;
-}
-
-.partners-orbit__slot {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: rotate(var(--angle)) translateX(var(--radius)) rotate(calc(var(--angle) * -1));
-}
-
-/* Each badge turns back exactly as much as its track turns, so logos stay upright. */
-.partners-orbit__badge {
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  padding: 18%;
-  border-radius: 9999px;
-  background: #fff;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
-  translate: -50% -50%;
-  animation: partners-spin var(--orbit-duration) linear infinite;
-}
-.partners-orbit__track--inner .partners-orbit__badge {
-  animation-direction: reverse;
-}
-
-@keyframes partners-spin {
-  to {
-    rotate: 360deg;
-  }
-}
 @keyframes partners-twinkle {
   from {
     opacity: 0.45;

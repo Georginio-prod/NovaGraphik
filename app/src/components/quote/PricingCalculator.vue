@@ -206,7 +206,7 @@ function turnIntoQuote() {
         </div>
       </QuoteStep>
 
-      <QuoteStep :number="3" :title="c.stepList" :hint="c.stepListHint">
+      <QuoteStep :number="3" :title="c.stepList">
         <div class="hidden tab:grid grid-cols-[minmax(0,1fr)_auto_8.5rem_2.25rem] gap-4 text-[11px] font-semibold tracking-wider uppercase text-fg-3 border-b border-line pb-2">
           <span>{{ c.service }}</span>
           <span class="w-[156px] text-center">{{ c.quantity }}</span>
@@ -230,7 +230,6 @@ function turnIntoQuote() {
           >
             <div class="min-w-0">
               <div class="font-semibold text-[14.5px] text-fg-1 leading-snug">{{ row.item.name }}</div>
-              <div v-if="row.item.description" class="text-[12.5px] text-fg-3 leading-snug mt-0.5">{{ row.item.description }}</div>
               <div class="text-[12px] font-medium text-nova-teal mt-1">{{ unitPrice(row.item) }}</div>
             </div>
 

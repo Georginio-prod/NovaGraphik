@@ -24,7 +24,7 @@ const root = resolve(__dirname, '..')
 const DIST = resolve(root, 'app/dist')
 const SITE_URL = 'https://novagraphikvisu.com'
 
-const FRENCH_ROUTES = ['/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire', '/site-web-vtc', '/faq', '/politique-de-confidentialite']
+const FRENCH_ROUTES = ['/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire', '/location', '/site-web-vtc', '/faq', '/politique-de-confidentialite']
 const STATIC_ROUTES = [...FRENCH_ROUTES, ...FRENCH_ROUTES.map(englishPath)]
 
 const MIME = {

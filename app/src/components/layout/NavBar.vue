@@ -23,7 +23,7 @@ import LogoCompass from '@/components/base/LogoCompass.vue'
 
 // Every CMS link, the logo and the CTA fit inside the floating pill from this width;
 // below it the links move to the dropdown menu.
-const FULL_NAV_QUERY = '(min-width: 1140px)'
+const FULL_NAV_QUERY = '(min-width: 1260px)'
 // Over a dark hero the pill stays see-through until most of the hero has scrolled by.
 const SEE_THROUGH_SCROLL_RATIO = 0.6
 
@@ -31,13 +31,23 @@ const { t, localePath } = useI18n()
 const { items: navItems, loaded: navLoaded, load: loadNav } = useNav()
 onMounted(loadNav)
 // The CMS links (written with French paths), or the static fallback while they
-// load or if the API is down, pointing at the current language's pages.
-const NAV_ITEMS = computed(() =>
-  (navLoaded.value && navItems.value.length ? navItems.value : t.value.nav.fallback).map(({ label, path }) => ({
+// load or if the API is down, pointing at the current language's pages. The code
+// renames some of them ("Nos projets") and adds its own pages before Contact.
+const CONTACT_PATH = '/contact'
+const NAV_ITEMS = computed(() => {
+  const { fallback, labels, added } = t.value.nav
+  const links = (navLoaded.value && navItems.value.length ? navItems.value : fallback).map(({ label, path }) => ({
+    label: labels[path] ?? label,
+    path,
+  }))
+  const missing = added.filter(({ path }) => !links.some((link) => link.path === path))
+  const contactIndex = links.findIndex(({ path }) => path === CONTACT_PATH)
+  const insertAt = contactIndex === -1 ? links.length : contactIndex
+  return [...links.slice(0, insertAt), ...missing, ...links.slice(insertAt)].map(({ label, path }) => ({
     label,
     path: localePath(path),
-  })),
-)
+  }))
+})
 
 const route = useRoute()
 const isFullNav = useMediaQuery(FULL_NAV_QUERY)

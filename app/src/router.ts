@@ -37,6 +37,7 @@ const PUBLIC_PAGES: PublicPage[] = [
   { name: 'contact', path: '/contact', component: () => import('./pages/ContactPage.vue'), seoPage: 'contact' },
   { name: 'partenaires', path: '/partenaires', component: () => import('./pages/PartnersPage.vue'), seoPage: 'partners' },
   { name: 'tarifs', path: '/grille-tarifaire', component: () => import('./pages/PricingPage.vue'), seoPage: 'pricing' },
+  { name: 'location', path: '/location', component: () => import('./pages/RentalPage.vue'), seoPage: 'rental' },
   { name: 'vtc', path: '/site-web-vtc', component: () => import('./pages/VtcPage.vue'), seoPage: 'vtc' },
   { name: 'faq', path: '/faq', component: () => import('./pages/FaqPage.vue'), seoPage: 'faq' },
   { name: 'confidentialite', path: '/politique-de-confidentialite', component: () => import('./pages/PrivacyPolicyPage.vue'), seoPage: 'privacy' },
