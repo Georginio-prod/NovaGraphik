@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { balancedColumns, partnerKey, partnerTestimonials } from './partners'
+import { partnerKey, partnerTestimonials, wallFillers } from './partners'
 
-describe('balancedColumns', () => {
-  it('fills every row when a column count allows it', () => {
-    expect(balancedColumns(10, 3, 5)).toBe(5)
-    expect(balancedColumns(9, 3, 5)).toBe(3)
-    expect(balancedColumns(8, 3, 5)).toBe(4)
-    expect(balancedColumns(10, 2, 3)).toBe(2)
+describe('wallFillers', () => {
+  it('completes the last row, ending on « Devenir partenaire »', () => {
+    expect(wallFillers(10, 4)).toEqual(['count', 'join'])
+    expect(wallFillers(11, 4)).toEqual(['join'])
+    expect(wallFillers(9, 4)).toEqual(['yours', 'count', 'join'])
   })
 
-  it('otherwise leaves the fewest empty cells, preferring more columns', () => {
-    expect(balancedColumns(7, 3, 5)).toBe(4)
-    expect(balancedColumns(11, 3, 5)).toBe(4)
+  it('adds nothing when the rows are already full', () => {
+    expect(wallFillers(12, 4)).toEqual([])
   })
 })
 

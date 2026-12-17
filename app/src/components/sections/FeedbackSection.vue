@@ -49,6 +49,18 @@ const publishChoices = computed(() => [
   { value: true, icon: 'user', ...f.value.publishNamed },
   { value: false, icon: 'eye-off', ...f.value.publishAnonymous },
 ])
+const chosenPublication = computed(() => (feedback.show_name ? f.value.publishNamed : f.value.publishAnonymous))
+
+// Name, e-mail and phone fold away behind « Ajouter mes coordonnées », so the
+// form stays short. They unfold on their own when the name becomes required
+// (publishing with it) or when one of them needs fixing.
+const contactOpen = ref(false)
+watch(
+  () => feedback.show_name,
+  (named) => {
+    if (named) contactOpen.value = true
+  },
+)
 
 const errorOf = (field: FeedbackField) => (invalidFields.value.includes(field) ? f.value.errors[field] : undefined)
 
@@ -71,6 +83,7 @@ watch(feedback, () => {
 
 async function send() {
   invalidFields.value = invalidFeedbackFields(feedback)
+  if (invalidFields.value.some((field) => field !== 'message')) contactOpen.value = true
   if (invalidFields.value.length) return
   sentAs.value = { named: feedback.show_name, replying: wantsReply(feedback), publishable: true }
   if (trap.value) {
@@ -92,6 +105,7 @@ async function send() {
 function startOver() {
   Object.assign(feedback, emptyFeedback())
   invalidFields.value = []
+  contactOpen.value = false
   status.value = 'editing'
 }
 </script>
@@ -100,7 +114,7 @@ function startOver() {
   <section class="py-16 tab:py-24 bg-nova-paper" aria-labelledby="feedback-title">
     <NContainer>
       <div class="grid items-start gap-10 desk:gap-16 desk:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div v-reveal>
+        <div v-reveal class="desk:pt-8 desk:sticky desk:top-[calc(var(--nav-h)+24px)]">
           <NEyebrow class="mb-3.5">{{ f.eyebrow }}</NEyebrow>
           <h2 id="feedback-title" class="font-display font-semibold text-[clamp(30px,4vw,46px)] leading-[1.08] tracking-tight text-fg-1 m-0">
             {{ f.title }}
@@ -157,7 +171,7 @@ function startOver() {
               <textarea
                 id="feedback-message"
                 v-model="feedback.message"
-                rows="5"
+                rows="4"
                 :maxlength="FEEDBACK_MESSAGE_LENGTH.max"
                 :placeholder="f.messagePlaceholder"
                 :aria-invalid="errorOf('message') ? true : undefined"
@@ -176,60 +190,69 @@ function startOver() {
 
             <fieldset class="border-0 p-0 m-0">
               <legend class="text-[11px] font-semibold tracking-wider uppercase text-fg-2 p-0">{{ f.publication }}</legend>
-              <div class="grid gap-2.5 tab:grid-cols-2 mt-2.5">
+              <div class="grid grid-cols-2 gap-1 mt-2.5 p-1 rounded-full bg-nova-fog border border-line">
                 <label
                   v-for="choice in publishChoices"
                   :key="String(choice.value)"
-                  class="feedback__choice flex items-start gap-3 rounded-lg border p-3.5 cursor-pointer transition-[border-color,background,box-shadow] duration-nova"
-                  :class="
-                    feedback.show_name === choice.value
-                      ? 'border-nova-teal bg-nova-teal/5 shadow-[inset_0_0_0_1px_var(--color-nova-teal)]'
-                      : 'border-line-strong bg-nova-paper hover:border-nova-navy'
-                  "
+                  class="feedback__choice inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-semibold cursor-pointer whitespace-nowrap transition-[background,color,box-shadow] duration-nova"
+                  :class="feedback.show_name === choice.value ? 'bg-nova-navy text-white shadow-nova-xs' : 'text-fg-2 hover:text-fg-1'"
                 >
                   <input v-model="feedback.show_name" type="radio" name="feedback-publication" :value="choice.value" class="sr-only" />
-                  <span
-                    class="grid place-items-center w-5 h-5 rounded-full border-2 shrink-0 mt-0.5 transition-colors duration-nova"
-                    :class="feedback.show_name === choice.value ? 'border-nova-teal' : 'border-line-strong'"
-                    aria-hidden="true"
-                  >
-                    <span v-if="feedback.show_name === choice.value" class="w-2.5 h-2.5 rounded-full bg-nova-teal" />
-                  </span>
-                  <span>
-                    <span class="flex items-center gap-1.5 font-semibold text-[14px] text-fg-1">
-                      <NIcon :name="choice.icon" :size="15" /> {{ choice.title }}
-                    </span>
-                    <span class="block text-[12.5px] text-fg-3 mt-0.5">{{ choice.text }}</span>
-                  </span>
+                  <NIcon :name="choice.icon" :size="15" />
+                  {{ choice.title }}
                 </label>
               </div>
+              <p class="text-[12.5px] text-fg-3 mt-2 mb-0">{{ chosenPublication.text }}</p>
             </fieldset>
 
-            <div class="border-t border-line pt-5">
-              <fieldset class="border-0 p-0 m-0">
-                <legend class="font-display font-semibold text-[19px] text-fg-1 p-0">{{ f.contactTitle }}</legend>
-                <p class="text-[13.5px] text-fg-3 mt-1 mb-4">{{ f.contactHint }}</p>
-                <div class="grid gap-4 tab:grid-cols-2">
-                  <NField
-                    v-model="feedback.name"
-                    :label="f.name"
-                    :placeholder="f.namePlaceholder"
-                    :maxlength="FEEDBACK_NAME_LENGTH.max"
-                    autocomplete="name"
-                    :error="errorOf('name')"
-                  />
-                  <NField
-                    v-model="feedback.email"
-                    type="email"
-                    :label="f.email"
-                    :placeholder="f.emailPlaceholder"
-                    :maxlength="FEEDBACK_EMAIL_MAX_LENGTH"
-                    autocomplete="email"
-                    :error="errorOf('email')"
-                  />
+            <div class="border-t border-line pt-4">
+              <button
+                type="button"
+                class="feedback__toggle w-full flex items-center justify-between gap-3 bg-transparent border-0 p-0 cursor-pointer text-left"
+                :aria-expanded="contactOpen"
+                aria-controls="feedback-contact"
+                @click="contactOpen = !contactOpen"
+              >
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="grid place-items-center w-9 h-9 rounded-full bg-nova-fog text-nova-teal shrink-0">
+                    <NIcon name="plus" :size="17" class="transition-transform duration-nova" :class="{ 'rotate-45': contactOpen }" />
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block font-semibold text-[14.5px] text-fg-1">{{ f.contactToggle }}</span>
+                    <span class="block text-[12.5px] text-fg-3">{{ feedback.show_name ? f.contactRequired : f.contactOptional }}</span>
+                  </span>
+                </span>
+                <NIcon name="chevron-down" :size="18" class="text-fg-3 shrink-0 transition-transform duration-nova" :class="{ 'rotate-180': contactOpen }" />
+              </button>
+
+              <div id="feedback-contact" class="feedback__collapse" :class="{ 'is-open': contactOpen }" :inert="!contactOpen || undefined">
+                <div class="min-h-0 overflow-hidden">
+                  <fieldset class="border-0 p-0 m-0 pt-4">
+                    <legend class="sr-only">{{ f.contactToggle }}</legend>
+                    <p class="text-[13px] text-fg-3 mt-0 mb-4">{{ f.contactHint }}</p>
+                    <div class="grid gap-4 tab:grid-cols-2">
+                      <NField
+                        v-model="feedback.name"
+                        :label="f.name"
+                        :placeholder="f.namePlaceholder"
+                        :maxlength="FEEDBACK_NAME_LENGTH.max"
+                        autocomplete="name"
+                        :error="errorOf('name')"
+                      />
+                      <NField
+                        v-model="feedback.email"
+                        type="email"
+                        :label="f.email"
+                        :placeholder="f.emailPlaceholder"
+                        :maxlength="FEEDBACK_EMAIL_MAX_LENGTH"
+                        autocomplete="email"
+                        :error="errorOf('email')"
+                      />
+                    </div>
+                    <PhoneInput v-model="feedback.phone" :label="f.phone" class="mt-4" />
+                  </fieldset>
                 </div>
-                <PhoneInput v-model="feedback.phone" :label="f.phone" class="mt-4" />
-              </fieldset>
+              </div>
             </div>
 
             <input v-model="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="feedback__trap" />
@@ -285,6 +308,21 @@ function startOver() {
   }
 }
 
+/* Unfolds to its natural height: the row grows from 0fr to 1fr. */
+.feedback__collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ease-nova-out);
+}
+.feedback__collapse.is-open {
+  grid-template-rows: 1fr;
+}
+.feedback__toggle:focus-visible {
+  outline: 2px solid var(--color-nova-lime);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
 .feedback__trap {
   position: absolute;
   left: -9999px;
@@ -296,6 +334,9 @@ function startOver() {
 @media (prefers-reduced-motion: reduce) {
   .feedback__thanks > span {
     animation: none;
+  }
+  .feedback__collapse {
+    transition: none;
   }
 }
 </style>

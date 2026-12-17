@@ -9,22 +9,19 @@ export interface ShownTestimonial extends PartnerTestimonial {
   logo: string
 }
 
+export type WallFiller = 'join' | 'count' | 'yours'
+
+const FILLERS_BY_PRIORITY: WallFiller[] = ['join', 'count', 'yours']
+
 /**
- * How many columns, between `min` and `max`, lay out `count` logos with the
- * last row as full as possible: 10 logos → 5 + 5 rather than 4 + 4 + 2. On a
- * tie, the most columns win (smaller tiles, fewer rows).
+ * The tiles that complete the last row of a logo grid with `columns` columns,
+ * so every row is full: « Devenir partenaire » first, then the partner count,
+ * then « Votre logo ici ? ». They come out in reverse, so the call to action
+ * always closes the grid. 10 logos in 4 columns → count, join.
  */
-export function balancedColumns(count: number, min: number, max: number): number {
-  let best = max
-  let fewestEmpty = Infinity
-  for (let columns = max; columns >= min; columns--) {
-    const empty = (columns - (count % columns)) % columns
-    if (empty < fewestEmpty) {
-      best = columns
-      fewestEmpty = empty
-    }
-  }
-  return best
+export function wallFillers(count: number, columns: number): WallFiller[] {
+  const missing = (columns - (count % columns)) % columns
+  return FILLERS_BY_PRIORITY.slice(0, missing).reverse()
 }
 
 /** « Pharmacie  Aurore » and « pharmacie aurore » name the same partner. */
