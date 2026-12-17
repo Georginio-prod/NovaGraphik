@@ -7,7 +7,7 @@ import { splitAccent, wrapIndex } from '@/lib/hero'
 import { useHeroUnderNav } from '@/composables/useNavSurface'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
-import PartnerLogoBand from './PartnerLogoBand.vue'
+import PartnerNameBand from './PartnerNameBand.vue'
 import { useI18n } from '@/i18n'
 
 // "Vitrine vivante" home hero: our portfolio covers cross-fade slowly (Ken Burns)
@@ -89,7 +89,7 @@ useHeroUnderNav(() => 'dark')
     </div>
 
     <div v-enter="4" class="w-full pb-6 tab:pb-8">
-      <PartnerLogoBand on-dark />
+      <PartnerNameBand />
     </div>
   </section>
 </template>
