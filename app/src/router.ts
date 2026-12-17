@@ -73,6 +73,7 @@ const adminRoutes: RouteRecordRaw[] = [
       { path: 'tarifs', name: 'dash-tarifs', component: () => import('./pages/dashboard/DashboardPricing.vue') },
       { path: 'faq', name: 'dash-faq', component: () => import('./pages/dashboard/DashboardFaq.vue') },
       { path: 'avis', name: 'dash-avis', component: () => import('./pages/dashboard/DashboardReviews.vue') },
+      { path: 'retours', name: 'dash-retours', component: () => import('./pages/dashboard/DashboardFeedback.vue') },
       { path: 'navigation', name: 'dash-navigation', component: () => import('./pages/dashboard/DashboardNavigation.vue') },
       { path: 'footer', name: 'dash-footer', component: () => import('./pages/dashboard/DashboardFooter.vue') },
       { path: 'settings', name: 'dash-settings', component: () => import('./pages/dashboard/DashboardSettings.vue') },

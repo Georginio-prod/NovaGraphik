@@ -23,6 +23,9 @@ const BUSINESS_EVENTS = [
   'admin_order_status_updated',
   'review_submitted',
   'admin_review_published',
+  'feedback_submitted',
+  'admin_feedback_published',
+  'admin_feedback_handled',
 ] as const
 
 export type BusinessEvent = (typeof BUSINESS_EVENTS)[number]

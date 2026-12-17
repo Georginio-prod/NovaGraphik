@@ -1,4 +1,4 @@
-// Shared by the Edge Functions that email through Resend (send-quote, notify-order).
+// Shared by the Edge Functions that email through Resend (send-quote, notify-order, send-feedback).
 // The `_shared` folder is not deployed as a function: the CLI bundles it into each
 // function that imports it.
 
