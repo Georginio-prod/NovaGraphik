@@ -10,10 +10,12 @@ import {
   groupPricingItems,
   quoteRequestMessage,
   quoteServices,
+  STANDARD_DEADLINE,
   type Deadline,
   type PricingGroup,
 } from '@/lib/quote'
 import { MAX_ATTACHMENT_BYTES, QUOTE_INBOX, sendQuoteRequest, type QuoteRequest } from '@/lib/quoteRequest'
+import { takeQuoteDraft } from '@/lib/quoteDraft'
 import NButton from '@/components/base/NButton.vue'
 import NField from '@/components/base/NField.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -22,10 +24,13 @@ import PhoneInput from '@/components/base/PhoneInput.vue'
 import QuoteChoices from './QuoteChoices.vue'
 import QuoteEstimatePanel from './QuoteEstimatePanel.vue'
 import QuoteStep from './QuoteStep.vue'
+import { useI18n } from '@/i18n'
 
 // "Demander un devis": the visitor composes the project from the public pricing
 // grid (the estimate follows each choice), then leaves contact details. The
-// request is emailed with the estimate recap.
+// request is emailed with the estimate recap. Coming from the pricing page's
+// calculator, it opens with that list: prestations, quantities, deadline, and
+// the needs outside the grid in the notes.
 
 type Status = 'editing' | 'sending' | 'sent' | 'failed'
 interface FormErrors {
@@ -39,6 +44,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const CHOICE_STEP_COUNT = 2
 const RESET_DELAY_MS = 5000
 
+const { t, locale } = useI18n()
 const { items: pricingItems, loaded: pricingLoaded, load: loadPricing } = usePricingItems()
 onMounted(loadPricing)
 
@@ -55,25 +61,50 @@ const activeGroup = computed<PricingGroup | undefined>({
 })
 
 const selectedIds = ref<number[]>([])
-const deadline = shallowRef<Deadline>(DEADLINES[0])
-const selectedItems = computed(() => pricingItems.value.filter((item) => selectedIds.value.includes(item.id)))
+// Quantities set in the calculator; a prestation without one counts once (or one batch).
+const quantities = ref<Record<number, number>>({})
+const deadline = shallowRef<Deadline>(STANDARD_DEADLINE)
+const selectedItems = computed(() =>
+  pricingItems.value
+    .filter((item) => selectedIds.value.includes(item.id))
+    .map((item) => ({ ...item, quantity: quantities.value[item.id] })),
+)
 const hasSelection = computed(() => selectedItems.value.length > 0)
 const estimate = computed(() => estimateQuote(selectedItems.value, deadline.value))
-
-// Start with the first prestation picked so the estimate shows a figure right away.
-const defaultSelection = () => groups.value[0]?.items.slice(0, 1).map((item) => item.id) ?? []
-watch(
-  groups,
-  () => {
-    if (!selectedIds.value.length) selectedIds.value = defaultSelection()
-  },
-  { immediate: true },
-)
 
 const name = ref('')
 const email = ref('')
 const phone = ref('')
 const notes = ref('')
+
+const draft = takeQuoteDraft()
+if (draft) {
+  selectedIds.value = draft.items.map(({ id }) => id)
+  quantities.value = Object.fromEntries(draft.items.map(({ id, quantity }) => [id, quantity]))
+  deadline.value = DEADLINES.find(({ id }) => id === draft.deadline) ?? STANDARD_DEADLINE
+  if (draft.extras.length) notes.value = t.value.quote.extrasNote(draft.extras.join(', '))
+}
+
+// Start with the first prestation picked so the estimate shows a figure right
+// away; not over a list brought from the calculator, even an empty one.
+const defaultSelection = () => groups.value[0]?.items.slice(0, 1).map((item) => item.id) ?? []
+watch(
+  groups,
+  () => {
+    if (!selectedIds.value.length && !draft) selectedIds.value = defaultSelection()
+  },
+  { immediate: true },
+)
+// Open the choices on the group of the first prestation brought from the calculator.
+watch(
+  groups,
+  (loaded) => {
+    if (!draft?.items.length || activeGroupTitle.value) return
+    const first = loaded.find((group) => group.items.some(({ id }) => id === draft.items[0].id))
+    if (first) activeGroupTitle.value = first.title
+  },
+  { immediate: true },
+)
 const attachment = shallowRef<File | null>(null)
 const attachmentError = ref('')
 const errors = ref<FormErrors>({})
@@ -86,7 +117,7 @@ function onAttachmentChange(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0] ?? null
   if (file && file.size > MAX_ATTACHMENT_BYTES) {
-    attachmentError.value = 'Fichier trop volumineux (max 10 Mo).'
+    attachmentError.value = t.value.quote.attachTooLarge
     attachment.value = null
     input.value = ''
     return
@@ -112,12 +143,13 @@ async function submit() {
 
 function findErrors(): FormErrors {
   const found: FormErrors = {}
-  if (!name.value.trim()) found.name = 'Indiquez votre nom.'
+  const { form, quote } = t.value
+  if (!name.value.trim()) found.name = form.nameRequired
   const mail = email.value.trim()
-  if (!mail) found.email = 'Indiquez votre e-mail.'
-  else if (!EMAIL_PATTERN.test(mail)) found.email = 'Adresse e-mail invalide.'
-  if (!phone.value.trim()) found.phone = 'Indiquez votre numéro de téléphone.'
-  if (!hasSelection.value && !notes.value.trim()) found.notes = 'Choisissez une prestation ou décrivez votre projet.'
+  if (!mail) found.email = form.emailRequired
+  else if (!EMAIL_PATTERN.test(mail)) found.email = form.emailInvalid
+  if (!phone.value.trim()) found.phone = quote.phoneRequired
+  if (!hasSelection.value && !notes.value.trim()) found.notes = quote.notesRequired
   return found
 }
 
@@ -127,15 +159,16 @@ function buildRequest(): QuoteRequest {
     email: email.value.trim(),
     phone: phone.value.trim(),
     services: quoteServices(estimate.value),
-    message: quoteRequestMessage(notes.value, estimate.value, deadline.value),
+    message: quoteRequestMessage(notes.value, estimate.value, deadline.value, locale.value),
   }
 }
 
 function confirmSent() {
   track('quote_request_submitted', {
     service_count: selectedItems.value.length,
-    has_deadline_surcharge: Boolean(estimate.value.surcharge),
+    deadline_adjustment_rate: deadline.value.priceAdjustmentRate,
     has_attachment: Boolean(attachment.value),
+    locale: locale.value,
   })
   status.value = 'sent'
   // A fresh form comes back on its own after a few seconds.
@@ -155,7 +188,8 @@ function reset() {
   errors.value = {}
   activeGroupTitle.value = ''
   selectedIds.value = defaultSelection()
-  deadline.value = DEADLINES[0]
+  quantities.value = {}
+  deadline.value = STANDARD_DEADLINE
 }
 </script>
 
@@ -170,9 +204,9 @@ function reset() {
         <div class="w-16 h-16 rounded-full bg-nova-lime grid place-items-center mb-[22px]">
           <NIcon name="check" :size="30" color="#042b16" :stroke-width="2.5" />
         </div>
-        <h3 class="font-display text-[28px] font-semibold m-0 mb-2 text-fg-1">Demande envoyée !</h3>
-        <p class="text-[15px] text-fg-2 m-0 mb-6">Merci — nous vous répondons sous 24 h.</p>
-        <NButton variant="ghost" class="!rounded-full" @click="reset">Nouvelle demande</NButton>
+        <h3 class="font-display text-[28px] font-semibold m-0 mb-2 text-fg-1">{{ t.quote.sentTitle }}</h3>
+        <p class="text-[15px] text-fg-2 m-0 mb-6">{{ t.quote.sentText }}</p>
+        <NButton variant="ghost" class="!rounded-full" @click="reset">{{ t.quote.newRequest }}</NButton>
       </div>
 
       <form v-else novalidate class="flex flex-col gap-7" @submit.prevent="submit">
@@ -189,21 +223,21 @@ function reset() {
           <NSkeleton height="120px" />
         </div>
 
-        <QuoteStep :number="firstDetailsStep" title="Vos coordonnées">
+        <QuoteStep :number="firstDetailsStep" :title="t.quote.stepDetails">
           <div class="grid grid-cols-1 gap-4 tab:grid-cols-2">
-            <NField v-model="name" label="Nom complet" placeholder="Votre nom" :error="errors.name" />
-            <NField v-model="email" type="email" label="E-mail" placeholder="vous@marque.tg" :error="errors.email" />
-            <PhoneInput v-model="phone" label="Téléphone" :error="errors.phone" class="tab:col-span-2" />
+            <NField v-model="name" :label="t.form.fullName" :placeholder="t.form.namePlaceholder" :error="errors.name" />
+            <NField v-model="email" type="email" :label="t.form.email" :placeholder="t.quote.emailPlaceholder" :error="errors.email" />
+            <PhoneInput v-model="phone" :label="t.form.phone" :error="errors.phone" class="tab:col-span-2" />
           </div>
         </QuoteStep>
 
-        <QuoteStep :number="firstDetailsStep + 1" title="Précisions" :hint="hasSelection ? '(optionnel)' : undefined">
+        <QuoteStep :number="firstDetailsStep + 1" :title="t.quote.stepNotes" :hint="hasSelection ? t.common.optional : undefined">
           <div>
             <textarea
               v-model="notes"
               rows="3"
-              aria-label="Précisions sur votre projet"
-              placeholder="Un besoin hors grille, une date précise, votre budget…"
+              :aria-label="t.quote.notesLabel"
+              :placeholder="t.quote.notesPlaceholder"
               :aria-invalid="errors.notes ? true : undefined"
               class="w-full box-border font-sans text-sm text-fg-1 bg-nova-paper border rounded-sm px-3.5 py-3 outline-none resize-y transition-[border-color,box-shadow,background] duration-nova focus:bg-nova-surface"
               :class="
@@ -220,7 +254,7 @@ function reset() {
             >
               <NIcon name="plus" :size="16" color="#02735e" />
               <span v-if="attachment" class="text-fg-1 font-medium truncate max-w-[240px]">{{ attachment.name }}</span>
-              <span v-else>Joindre un fichier <span class="text-fg-3">(brief, logo… max 10 Mo)</span></span>
+              <span v-else>{{ t.quote.attach }} <span class="text-fg-3">{{ t.quote.attachHint }}</span></span>
               <input type="file" class="hidden" @change="onAttachmentChange" />
             </label>
             <p v-if="attachmentError" class="text-err text-[12px] mt-1.5 mb-0">{{ attachmentError }}</p>
@@ -237,11 +271,11 @@ function reset() {
             class="!rounded-full"
             :disabled="status === 'sending'"
           >
-            {{ status === 'sending' ? 'Envoi…' : 'Envoyer ma demande' }}
+            {{ status === 'sending' ? t.common.sending : t.quote.submit }}
           </NButton>
-          <p class="m-0 text-center text-[12.5px] text-fg-3">Réponse sous 24 h avec une proposition détaillée.</p>
+          <p class="m-0 text-center text-[12.5px] text-fg-3">{{ t.quote.responseTime }}</p>
           <p v-if="status === 'failed'" class="text-err text-[13px] m-0" role="alert">
-            L'envoi a échoué. Réessayez, ou écrivez-nous directement à
+            {{ t.quote.failed }}
             <a :href="mailtoHref(QUOTE_INBOX)" class="font-semibold underline">{{ QUOTE_INBOX }}</a>.
           </p>
         </div>

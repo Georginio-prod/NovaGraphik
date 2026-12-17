@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import NIcon from './NIcon.vue'
+import { useI18n } from '@/i18n'
 
 const props = withDefaults(defineProps<{
   variant?: 'accent' | 'primary' | 'ghost' | 'ghostDark' | 'white'
@@ -9,6 +10,8 @@ const props = withDefaults(defineProps<{
   icon?: string
   caps?: boolean
   to?: string
+  /** Plain link outside the router (tel:, mailto:, another site). */
+  href?: string
   block?: boolean
 }>(), {
   variant: 'accent',
@@ -17,8 +20,15 @@ const props = withDefaults(defineProps<{
   block: false,
 })
 
+const { localePath } = useI18n()
+// Internal links follow the current language: to="/contact" leads to /en/contact in English.
+const target = computed(() => props.to && localePath(props.to))
+
 const iconSize = computed(() => (props.size === 'lg' ? 18 : 15))
-const tag = computed(() => (props.to ? RouterLink : 'button'))
+const tag = computed(() => {
+  if (props.to) return RouterLink
+  return props.href ? 'a' : 'button'
+})
 
 const classes = computed(() => {
   const base =
@@ -30,7 +40,7 @@ const classes = computed(() => {
   }
   const variants = {
     accent:
-      'bg-nova-lime text-[#042b16] shadow-nova-lime hover:brightness-105 hover:-translate-y-px',
+      'bg-nova-lime text-[#042b16] shadow-nova-lime hover:brightness-105',
     primary: 'bg-nova-navy text-white hover:bg-nova-navy-700',
     ghost: 'bg-transparent text-nova-navy border-line-strong hover:border-nova-navy',
     ghostDark:
@@ -48,7 +58,7 @@ const classes = computed(() => {
 </script>
 
 <template>
-  <component :is="tag" :to="to" :class="classes">
+  <component :is="tag" :to="target" :href="href" :class="classes">
     <slot />
     <NIcon v-if="icon" :name="icon" :size="iconSize" />
   </component>

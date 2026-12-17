@@ -4,6 +4,8 @@ defineProps<{
   placeholder?: string
   type?: string
   error?: string
+  maxlength?: number
+  autocomplete?: string
 }>()
 const model = defineModel<string>()
 </script>
@@ -15,6 +17,9 @@ const model = defineModel<string>()
       v-model="model"
       :type="type || 'text'"
       :placeholder="placeholder"
+      :maxlength="maxlength"
+      :autocomplete="autocomplete"
+      :aria-label="label"
       :aria-invalid="error ? true : undefined"
       class="w-full box-border font-sans text-sm text-fg-1 bg-nova-paper border rounded-sm px-3.5 py-3 outline-none mt-2 transition-[border-color,box-shadow,background] duration-nova focus:bg-nova-surface"
       :class="

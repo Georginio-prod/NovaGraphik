@@ -19,7 +19,7 @@ const tab = ref<'partners' | 'testimonials'>('partners')
       :class="tab === 'testimonials' ? 'bg-nova-navy text-white border-nova-navy' : 'bg-nova-surface text-fg-2 border-line-strong hover:border-nova-navy'"
       @click="tab = 'testimonials'"
     >
-      Témoignages clients
+      Témoignages des partenaires
     </button>
   </div>
 
@@ -41,15 +41,15 @@ const tab = ref<'partners' | 'testimonials'>('partners')
     v-else
     endpoint="testimonials"
     title="Témoignages"
-    subtitle="Avis clients affichés sous la grille de partenaires."
+    subtitle="Chaque partenaire a déjà un témoignage intégré au site. Pour changer le sien, ajoutez-en un ici avec son nom écrit exactement comme dans l’onglet Partenaires : il remplace le texte du site, avec son logo. Un avis signé d’un autre nom ne s’affiche pas."
     add-label="Ajouter un témoignage"
     :fields="[
-      { key: 'quote', label: 'Citation', type: 'textarea', rows: 4, placeholder: 'Ce que dit le client…' },
-      { key: 'author_name', label: 'Nom du client', placeholder: 'Ex. Studio Visiosphere' },
-      { key: 'author_role', label: 'Rôle / fonction', placeholder: 'Ex. Direction marketing' },
+      { key: 'quote', label: 'Citation', type: 'textarea', rows: 4, placeholder: 'Ce que dit le partenaire…', translatable: true },
+      { key: 'author_name', label: 'Nom du partenaire', placeholder: 'Ex. Pharmacie Aurore' },
+      { key: 'author_role', label: 'Activité', placeholder: 'Ex. Pharmacie', translatable: true },
     ]"
     :item-label="(it) => it.author_name"
     :item-sub-label="(it) => it.author_role"
-    :new-defaults="{ quote: '', author_name: 'Nouveau client', author_role: '' }"
+    :new-defaults="{ quote: '', author_name: 'Nouveau partenaire', author_role: '' }"
   />
 </template>

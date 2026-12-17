@@ -17,13 +17,15 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync, statSync } from 'no
 import { dirname, resolve, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execSync } from 'node:child_process'
+import { englishPath } from './locales.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
 const DIST = resolve(root, 'app/dist')
 const SITE_URL = 'https://novagraphikvisu.com'
 
-const STATIC_ROUTES = ['/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire', '/site-web-vtc']
+const FRENCH_ROUTES = ['/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire', '/location', '/site-web-vtc', '/faq', '/politique-de-confidentialite']
+const STATIC_ROUTES = [...FRENCH_ROUTES, ...FRENCH_ROUTES.map(englishPath)]
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
@@ -62,7 +64,7 @@ function startServer() {
   })
 }
 
-// Routes = static marketing pages + dynamic slugs read from the built sitemap.
+// Routes = static marketing pages (both languages) + every URL of the built sitemap.
 function collectRoutes() {
   const routes = new Set(STATIC_ROUTES)
   const sitemap = join(DIST, 'sitemap.xml')

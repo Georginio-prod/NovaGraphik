@@ -43,8 +43,8 @@ function buildHtml(d: {
       <table style="width:100%;border-collapse:collapse;font-size:14px">
         ${row('Nom', `<strong>${esc(d.name)}</strong>`)}
         ${row('E-mail', `<a href="mailto:${esc(d.email)}" style="color:#02735e">${esc(d.email)}</a>`)}
-        ${row('Téléphone', d.phone ? `<a href="tel:${esc(d.phone)}" style="color:#02735e">${esc(d.phone)}</a>` : '—')}
-        ${row('Services', esc(d.services) || '—')}
+        ${row('Téléphone', d.phone ? `<a href="tel:${esc(d.phone)}" style="color:#02735e">${esc(d.phone)}</a>` : 'Non renseigné')}
+        ${row('Services', esc(d.services) || 'Non renseigné')}
         ${row('Message', `<span style="white-space:pre-line">${esc(d.message)}</span>`)}
       </table>
       ${fileBtn}
@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
     await sendEmail(key, {
       to: NOVA_INBOX,
       replyTo: d.email,
-      subject: `Nouvelle demande de devis — ${d.name}`,
+      subject: `Nouvelle demande de devis : ${d.name}`,
       html: buildHtml(d),
     })
     return json({ ok: true })

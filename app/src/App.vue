@@ -10,22 +10,26 @@ import RouteProgress from '@/components/base/RouteProgress.vue'
 import { useTheme } from '@/composables/useTheme'
 import { useSeo } from '@/composables/useSeo'
 import { useSettings } from '@/composables/useSettings'
+import { useI18n } from '@/i18n'
 import { organizationJsonLd } from '@/lib/seo'
 
 const route = useRoute()
 const bare = computed(() => route.meta.bare === true)
+// An article reads with the plain cursor, without the compass following it.
+const isArticle = computed(() => route.name === 'article' || route.name === 'article-en')
+const { t } = useI18n()
 
 // Keep document class in sync when theme changes (also used by NavBar toggle).
 useTheme()
 
-// Default per-route SEO, driven by each route's `meta.seo`. Dynamic pages
-// (:slug) call useSeo() themselves to override this once their data loads.
-type RouteSeo = { title?: string; description?: string; noindex?: boolean }
-const seo = computed<RouteSeo>(() => (route.meta.seo as RouteSeo) ?? {})
+// Default per-route SEO, from each route's `meta.seoPage` in the current
+// language. Dynamic pages (:slug) call useSeo() themselves to override this
+// once their data loads.
+const pageSeo = computed(() => (route.meta.seoPage ? t.value.seo.pages[route.meta.seoPage] : undefined))
 useSeo({
-  title: () => seo.value.title,
-  description: () => seo.value.description,
-  noindex: () => seo.value.noindex,
+  title: () => pageSeo.value?.title,
+  description: () => pageSeo.value?.description,
+  noindex: () => route.meta.noindex,
 })
 
 // Organization structured data (JSON-LD) — helps Google build a knowledge panel.
@@ -63,6 +67,6 @@ useHead({
     </div>
     <RouterView />
     <SiteFooter v-if="!bare" />
-    <CompassCursor />
+    <CompassCursor v-if="!isArticle" />
   </UApp>
 </template>

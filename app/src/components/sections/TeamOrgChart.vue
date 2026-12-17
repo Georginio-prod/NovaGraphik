@@ -5,12 +5,14 @@ import { novaGrad } from '@/lib/gradients'
 import { gsap, ScrollTrigger, NOVA, prefersReducedMotion } from '@/lib/gsap'
 import { useViewport } from '@/composables/useViewport'
 import type { TeamMember } from '@/lib/api'
+import { useI18n } from '@/i18n'
 
 const props = defineProps<{ members: TeamMember[] }>()
 
 type Node = TeamMember & { children: Node[]; x: number; y: number; depth: number; ci: number }
 
 const { isMobile } = useViewport()
+const { localePath } = useI18n()
 const hasHierarchy = computed(() => props.members.some((m) => m.parent_id != null))
 // On mobile the SVG pyramid would force horizontal scrolling, so we always fall
 // back to a simple card grid that lists everyone (hierarchy is desktop-only).
@@ -143,7 +145,7 @@ onBeforeUnmount(kill)
     <RouterLink
       v-for="(m, i) in members"
       :key="m.id"
-      :to="`/equipe/${m.slug}`"
+      :to="localePath(`/equipe/${m.slug}`)"
       v-reveal:scale="i * 90"
       class="text-center no-underline group"
     >
@@ -188,7 +190,7 @@ onBeforeUnmount(kill)
         class="org-node absolute"
         :style="{ left: n.x - CARD_W / 2 + 'px', top: n.y - R + 'px', width: CARD_W + 'px' }"
       >
-        <RouterLink :to="`/equipe/${n.slug}`" class="group flex flex-col items-center no-underline">
+        <RouterLink :to="localePath(`/equipe/${n.slug}`)" class="group flex flex-col items-center no-underline">
           <div
             class="overflow-hidden rounded-full ring-2 ring-line transition-all duration-nova ease-nova group-hover:-translate-y-0.5 group-hover:ring-nova-lime group-hover:shadow-nova-md"
             :style="[{ width: R * 2 + 'px', height: R * 2 + 'px' }, { background: novaGrad(n.ci) }]"

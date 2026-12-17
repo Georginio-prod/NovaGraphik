@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import type { ShowcaseSlide, ShowcaseTone } from '@/lib/hero'
-import { showcaseWordSize, slidePosition, wrapIndex } from '@/lib/hero'
+import { showcaseWordSize, slidePosition } from '@/lib/hero'
 import { type HeroTone, useHeroUnderNav } from '@/composables/useNavSurface'
+import { useAutoCycle } from '@/composables/useAutoCycle'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
+import { useI18n } from '@/i18n'
 
 // "Éditorial" portfolio hero: one slide per category — the category set as a giant
 // Cormorant word behind a floating project visual — and each slide repaints the
@@ -61,11 +63,10 @@ const TONE_PALETTES: Record<ShowcaseTone, TonePalette> = {
   },
 }
 
-const activeIndex = ref(0)
-watch(
-  () => props.slides.length,
-  () => (activeIndex.value = 0),
-)
+const AUTOPLAY_INTERVAL_MS = 5000
+
+const { t } = useI18n()
+const { activeIndex, goTo } = useAutoCycle(() => props.slides.length, AUTOPLAY_INTERVAL_MS)
 
 const current = computed<ShowcaseSlide | undefined>(() => props.slides[activeIndex.value])
 const palette = computed(() => TONE_PALETTES[current.value?.tone ?? 'marine'])
@@ -75,10 +76,6 @@ const twoDigits = (value: number) => String(value).padStart(2, '0')
 const position = computed(() => `${twoDigits(activeIndex.value + 1)} / ${twoDigits(props.slides.length)}`)
 const eyebrowText = computed(() => (hasSeveralSlides.value ? `${props.eyebrow} · ${position.value}` : props.eyebrow))
 
-function goTo(index: number) {
-  activeIndex.value = wrapIndex(index, props.slides.length)
-}
-
 useHeroUnderNav(() => palette.value.navTone)
 </script>
 
@@ -86,8 +83,8 @@ useHeroUnderNav(() => palette.value.navTone)
   <section
     class="showcase relative isolate overflow-hidden -mt-[var(--nav-h)] h-[clamp(660px,100svh,900px)] transition-colors duration-[800ms] ease-nova"
     :class="palette.surface"
-    aria-roledescription="carrousel"
-    aria-label="Projets à la une"
+    :aria-roledescription="t.portfolio.showcaseRole"
+    :aria-label="t.portfolio.showcaseLabel"
   >
     <div aria-hidden="true" class="absolute inset-0">
       <span
@@ -134,9 +131,9 @@ useHeroUnderNav(() => palette.value.navTone)
               icon="arrow-up-right"
               :to="`/portfolio/${current.slug}`"
               class="!rounded-full"
-            >Voir le projet</NButton>
+            >{{ t.common.seeProject }}</NButton>
             <NButton :variant="palette.secondaryButton" size="lg" :to="gridAnchor" class="!rounded-full">
-              Toutes les réalisations
+              {{ t.portfolio.allWork }}
             </NButton>
           </div>
         </div>
@@ -150,7 +147,7 @@ useHeroUnderNav(() => palette.value.navTone)
             <span class="font-glyphic text-sm tracking-[0.12em]" :class="palette.heading">{{ position }}</span>
             <button
               type="button"
-              aria-label="Projet précédent"
+              :aria-label="t.portfolio.previous"
               class="w-[52px] h-[52px] rounded-full border bg-transparent grid place-items-center cursor-pointer transition-colors duration-nova hover:border-nova-lime"
               :class="palette.outline"
               @click="goTo(activeIndex - 1)"
@@ -159,7 +156,7 @@ useHeroUnderNav(() => palette.value.navTone)
             </button>
             <button
               type="button"
-              aria-label="Projet suivant"
+              :aria-label="t.portfolio.next"
               class="w-[52px] h-[52px] rounded-full border-0 bg-nova-lime text-[#042b16] grid place-items-center cursor-pointer transition-transform duration-nova hover:-translate-y-px"
               @click="goTo(activeIndex + 1)"
             >

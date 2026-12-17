@@ -1,85 +1,96 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { usePartners, useTestimonials } from '@/composables/useEditable'
-import { novaGrad } from '@/lib/gradients'
+import { useViewport } from '@/composables/useViewport'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
-import NIcon from '@/components/base/NIcon.vue'
 import NSectionHeader from '@/components/base/NSectionHeader.vue'
-import PageBanner from '@/components/sections/PageBanner.vue'
+import PartnersHero from '@/components/sections/PartnersHero.vue'
+import PartnerLogoWall from '@/components/sections/PartnerLogoWall.vue'
+import TestimonialMarquee from '@/components/sections/TestimonialMarquee.vue'
+import FeedbackSection from '@/components/sections/FeedbackSection.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
+import { partnerTestimonials } from '@/lib/partners'
+import { useI18n } from '@/i18n'
 
-const FALLBACK_PARTNERS = [
-  { id: -1, name: 'Visiosphere', logo_url: '' },
-  { id: -2, name: 'Atelier Sahel', logo_url: '' },
-  { id: -3, name: 'Téranga', logo_url: '' },
-  { id: -4, name: 'Sat Media', logo_url: '' },
-  { id: -5, name: 'Lomé Co', logo_url: '' },
-  { id: -6, name: 'Kara Digital', logo_url: '' },
-]
-const FALLBACK_TESTIMONIALS = [
-  { id: -1, quote: 'Grâce à Nova Graphik, notre image de marque a pris vie avec des visuels qui racontent vraiment notre histoire.', author_name: 'Studio Visiosphere', author_role: 'Direction marketing' },
-  { id: -2, quote: 'Un sens du détail remarquable. Le rebranding a transformé notre perception sur le marché.', author_name: 'Atelier Sahel', author_role: 'Fondatrice' },
-  { id: -3, quote: "Réactifs, créatifs et professionnels. Nos campagnes social media n'ont jamais été aussi cohérentes.", author_name: 'Maison Téranga', author_role: 'Responsable com' },
-]
+// Empty tiles hold the place while the partners load: no invented names.
+const FALLBACK_PARTNERS = Array.from({ length: 10 }, (_, index) => ({ id: -1 - index, name: '', logo_url: '' }))
+const { t } = useI18n()
+const { isMobile } = useViewport()
 const { items: livePartners, loaded: pLoaded, load: loadPartners } = usePartners()
-const { items: liveTestis, loaded: tLoaded, load: loadTestis } = useTestimonials()
+const { items: liveTestis, load: loadTestis } = useTestimonials()
 onMounted(() => { loadPartners(); loadTestis() })
-const PARTNERS = computed<any[]>(() => (pLoaded.value && livePartners.value.length ? livePartners.value : FALLBACK_PARTNERS))
-const TESTIMONIALS = computed<any[]>(() => (tLoaded.value && liveTestis.value.length ? liveTestis.value : FALLBACK_TESTIMONIALS))
+const PARTNERS = computed(() => (pLoaded.value && livePartners.value.length ? livePartners.value : FALLBACK_PARTNERS))
+
+// Only words from our partners, each with its logo: the texts in the code, or
+// the one written for that partner in the dashboard.
+const TESTIMONIALS = computed(() => partnerTestimonials(t.value.partners.testimonials, liveTestis.value, livePartners.value))
+// Two bands scrolling in opposite directions; one on a phone, or when there are
+// too few cards for two bands to fill the screen.
+const MIN_FOR_TWO_BANDS = 8
+const TESTIMONIAL_BANDS = computed(() => {
+  const all = TESTIMONIALS.value
+  if (isMobile.value || all.length < MIN_FOR_TWO_BANDS) return [all]
+  return [all.filter((_, i) => i % 2 === 0), all.filter((_, i) => i % 2 === 1)]
+})
+
+// Same page: Vue Router does not scroll for a hash alone, so scroll directly.
+function goToTestimonials() {
+  document.getElementById('temoignages')?.scrollIntoView({ behavior: 'smooth' })
+}
 </script>
 
 <template>
   <div>
-    <PageBanner
-      eyebrow="Partenaires clés"
-      title="Des collaborations qui donnent vie à chaque projet"
-      intro="Nous travaillons main dans la main avec des marques ambitieuses, avec passion et exigence."
+    <PartnersHero
+      :eyebrow="t.partners.eyebrow"
+      :title="t.partners.title"
+      :accent="t.partners.accent"
+      :intro="t.partners.intro"
+      :partners="livePartners"
     />
 
-    <section class="py-11 tab:py-16 bg-nova-paper">
+    <section class="py-14 tab:py-20 bg-nova-paper" aria-labelledby="partners-wall-title">
       <NContainer>
-        <div class="grid gap-4 grid-cols-2 tab:grid-cols-3 desk:grid-cols-6">
-          <div
-            v-for="p in PARTNERS"
-            :key="p.id ?? p.name"
-            class="h-24 border border-line rounded-md bg-nova-surface grid place-items-center text-fg-3 font-glyphic text-[13px] tracking-widest uppercase text-center px-2 overflow-hidden"
-          >
-            <img v-if="p.logo_url" :src="p.logo_url" :alt="p.name" class="max-w-full max-h-full object-contain" />
-            <span v-else>{{ p.name }}</span>
+        <div class="grid items-center gap-10 desk:gap-14 desk:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div v-reveal class="max-w-[560px]">
+            <NEyebrow class="mb-3.5">{{ t.partners.wallEyebrow }}</NEyebrow>
+            <h2
+              id="partners-wall-title"
+              class="font-display font-semibold text-[clamp(28px,3.6vw,42px)] leading-[1.1] tracking-tight text-fg-1 m-0"
+            >
+              {{ t.partners.wallTitle }}
+            </h2>
+            <p class="text-[16px] leading-relaxed text-fg-2 mt-4 mb-7">{{ t.partners.wallText }}</p>
+            <NButton variant="accent" icon="chevron-down" @click="goToTestimonials">{{ t.partners.wallCta }}</NButton>
           </div>
+          <PartnerLogoWall :partners="PARTNERS" />
         </div>
       </NContainer>
     </section>
 
-    <section class="pt-6 tab:pt-10 pb-16 tab:pb-24 bg-nova-fog">
+    <section id="temoignages" class="pt-6 tab:pt-10 pb-16 tab:pb-24 bg-nova-fog scroll-mt-[var(--nav-h)]">
       <NContainer>
-        <NSectionHeader eyebrow="Avis clients" title="Ce que disent nos clients" align="center" />
-        <div class="grid gap-6 mt-8 tab:mt-12 grid-cols-1 tab:grid-cols-2 desk:grid-cols-3">
-          <div
-            v-for="(t, i) in TESTIMONIALS"
-            :key="t.id ?? i"
-            v-reveal="i * 80"
-            class="bg-nova-surface border border-line rounded-lg p-8 shadow-nova-sm flex flex-col gap-5"
-          >
-            <NIcon name="quote" :size="30" color="#0cf25d" />
-            <p class="font-display text-xl leading-snug italic text-fg-1 m-0 flex-1">« {{ t.quote }} »</p>
-            <div class="flex items-center gap-3 border-t border-line pt-[18px]">
-              <div class="w-[42px] h-[42px] rounded-full shrink-0" :style="{ background: novaGrad(i) }" />
-              <div>
-                <div class="font-semibold text-sm text-fg-1">{{ t.author_name }}</div>
-                <div class="text-xs text-fg-3">{{ t.author_role }}</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <NSectionHeader
+          :eyebrow="t.partners.reviewsEyebrow"
+          :title="t.partners.reviewsTitle"
+          :intro="t.partners.reviewsIntro"
+          align="center"
+        />
+      </NContainer>
+      <div v-if="TESTIMONIALS.length" v-reveal class="flex flex-col gap-3 mt-8 tab:mt-10">
+        <TestimonialMarquee v-for="(band, index) in TESTIMONIAL_BANDS" :key="index" :items="band" :reverse="index === 1" />
+      </div>
+      <NContainer>
         <div class="text-center mt-14">
-          <NEyebrow class="mb-4">Rejoignez-nous</NEyebrow>
-          <NButton variant="primary" size="lg" icon="arrow-right" to="/contact">Devenir partenaire</NButton>
+          <NEyebrow class="mb-4">{{ t.partners.join }}</NEyebrow>
+          <NButton variant="primary" size="lg" icon="arrow-right" to="/contact">{{ t.partners.becomePartner }}</NButton>
         </div>
       </NContainer>
     </section>
+
+    <FeedbackSection />
 
     <CtaBand />
   </div>

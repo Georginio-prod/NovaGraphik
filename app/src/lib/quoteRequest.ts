@@ -1,4 +1,5 @@
 import { NOVA_CONTACT_EMAIL } from '@/composables/useContacts'
+import { sendToNovaInbox } from '@/lib/formSubmit'
 import { supabase } from '@/lib/supabase'
 
 // Quote requests are emailed to Nova's inbox by the `send-quote` Supabase Edge
@@ -19,11 +20,6 @@ export interface QuoteRequest {
 interface UploadedAttachment {
   url: string
   name: string
-}
-
-interface FormSubmitResponse {
-  success?: string | boolean
-  message?: string
 }
 
 export const QUOTE_INBOX = NOVA_CONTACT_EMAIL
@@ -67,19 +63,9 @@ async function sendViaFormSubmit(request: QuoteRequest, attachment: UploadedAtta
     'Téléphone': request.phone,
     Prestations: request.services,
     Message: request.message,
-    _subject: `Nouvelle demande de devis — ${request.name}`,
-    _template: 'table',
+    _subject: `Nouvelle demande de devis : ${request.name}`,
     _replyto: request.email,
   }
   if (attachment.url) body['Fichier joint'] = attachment.url
-  const response = await fetch(`https://formsubmit.co/ajax/${QUOTE_INBOX}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) throw new Error(`FormSubmit ${response.status}`)
-  // FormSubmit can answer 200 without sending anything (e.g. inbox not activated
-  // yet): only its `success` field tells whether the email left.
-  const result = (await response.json()) as FormSubmitResponse
-  if (String(result.success) !== 'true') throw new Error(`FormSubmit : ${result.message ?? 'envoi refusé'}`)
+  await sendToNovaInbox(body)
 }

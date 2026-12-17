@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import type { Translatable } from '@/i18n/content'
 
 // ============================================================================
 // Data layer — Supabase Postgres (replaces the old Express/SQLite backend).
@@ -30,7 +31,14 @@ function check(error: { message: string } | null): void {
 }
 
 // ── Resource registry ────────────────────────────────────────────────────────
-type Res = { table: string; list: string; item: string; slugFrom?: 'name' | 'title' }
+type Res = {
+  table: string
+  list: string
+  item: string
+  slugFrom?: 'name' | 'title'
+  /** Listed newest first, instead of in the admin's `position` order. */
+  newestFirst?: boolean
+}
 
 const RES: Record<string, Res> = {
   sections: { table: 'sections', list: 'sections', item: 'section' },
@@ -44,6 +52,10 @@ const RES: Record<string, Res> = {
   'pricing-items': { table: 'pricing_items', list: 'items', item: 'item' },
   'pricing-formulas': { table: 'pricing_formulas', list: 'items', item: 'item' },
   promotions: { table: 'promotions', list: 'items', item: 'item', slugFrom: 'title' },
+  faq: { table: 'faq_items', list: 'items', item: 'item' },
+  reviews: { table: 'reviews', list: 'items', item: 'item', newestFirst: true },
+  // Private: only read from /admin (the database hides it from visitors).
+  feedback: { table: 'feedback', list: 'items', item: 'item', newestFirst: true },
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -112,11 +124,9 @@ async function get<T>(path: string): Promise<T> {
   }
 
   // list
-  let query = supabase
-    .from(cfg.table)
-    .select('*')
-    .order('position', { ascending: true })
-    .order('id', { ascending: true })
+  let query = cfg.newestFirst
+    ? supabase.from(cfg.table).select('*').order('created_at', { ascending: false })
+    : supabase.from(cfg.table).select('*').order('position', { ascending: true }).order('id', { ascending: true })
   if (!admin) query = query.eq('visible', 1)
   if (res === 'sections' && params.get('page')) query = query.eq('page', params.get('page'))
   if (res === 'portfolio' && params.get('category')) query = query.eq('category', params.get('category'))
@@ -216,7 +226,7 @@ export interface User {
   email: string
   role: string
 }
-export interface Section {
+export interface Section extends Translatable {
   id: number
   page: string
   type: string
@@ -226,11 +236,13 @@ export interface Section {
   icon: string
   image: string
   data: Record<string, any>
+  /** Eyebrow shown instead of `type` (set by translations: `type` identifies the section). */
+  eyebrow?: string
   visible: number
   position: number
 }
 
-export interface TeamMember {
+export interface TeamMember extends Translatable {
   id: number
   name: string
   role: string
@@ -242,7 +254,7 @@ export interface TeamMember {
   visible: number
 }
 
-export interface PortfolioItem {
+export interface PortfolioItem extends Translatable {
   id: number
   title: string
   slug: string
@@ -255,7 +267,7 @@ export interface PortfolioItem {
   visible: number
 }
 
-export interface NavItem {
+export interface NavItem extends Translatable {
   id: number
   label: string
   path: string
@@ -263,7 +275,7 @@ export interface NavItem {
   visible: number
 }
 
-export interface Service {
+export interface Service extends Translatable {
   id: number
   icon: string
   title: string
@@ -272,7 +284,7 @@ export interface Service {
   visible: number
 }
 
-export interface Article {
+export interface Article extends Translatable {
   id: number
   title: string
   slug: string
@@ -285,7 +297,7 @@ export interface Article {
   visible: number
 }
 
-export interface Partner {
+export interface Partner extends Translatable {
   id: number
   name: string
   logo_url: string
@@ -293,7 +305,7 @@ export interface Partner {
   visible: number
 }
 
-export interface Testimonial {
+export interface Testimonial extends Translatable {
   id: number
   quote: string
   author_name: string
@@ -302,10 +314,61 @@ export interface Testimonial {
   visible: number
 }
 
-export interface PricingItem {
+export interface FaqItem extends Translatable {
+  id: number
+  question: string
+  answer: string
+  position: number
+  visible: number
+}
+
+export interface Review extends Translatable {
+  id: number
+  author_name: string
+  author_role: string
+  /** 1 to 5 stars. */
+  rating: number
+  message: string
+  created_at: string
+  position: number
+  visible: number
+}
+
+/** What a visitor fills in to leave a review. */
+export type NewReview = Pick<Review, 'author_name' | 'author_role' | 'rating' | 'message'>
+
+/** A visitor's feedback on the site or the services (« Donnez-nous votre avis »). */
+export interface Feedback {
+  id: number
+  topic: 'site' | 'services' | 'other'
+  message: string
+  /** Name, e-mail and phone are optional; e-mail and phone are never published. */
+  name: string
+  email: string
+  phone: string
+  /** The visitor's choice: published with their name (true) or anonymously. */
+  show_name: boolean
+  /** Name shown on the site, set by the database from `show_name` ('' when anonymous). */
+  public_name: string
+  /** 1 once the admin has published it on the site. */
+  visible: number
+  /** 1 once the team has dealt with it (answered, noted…). */
+  handled: number
+  created_at: string
+}
+
+/** What a visitor fills in to send feedback. */
+export type NewFeedback = Pick<Feedback, 'topic' | 'message' | 'name' | 'email' | 'phone' | 'show_name'>
+
+/** The only part of a published feedback the public can read. */
+export type PublicFeedback = Pick<Feedback, 'id' | 'topic' | 'message' | 'public_name' | 'created_at'>
+
+export interface PricingItem extends Translatable {
   id: number
   group_title: string
   group_icon: string
+  /** The one-week deadline discount applies to this group (off for websites). */
+  group_week_discount: boolean
   name: string
   description: string
   price: string
@@ -313,7 +376,7 @@ export interface PricingItem {
   visible: number
 }
 
-export interface PricingFormula {
+export interface PricingFormula extends Translatable {
   id: number
   name: string
   price: string
@@ -330,7 +393,7 @@ export interface PromoCode {
   description: string
 }
 
-export interface Promotion {
+export interface Promotion extends Translatable {
   id: number
   title: string
   slug: string

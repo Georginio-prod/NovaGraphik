@@ -11,7 +11,7 @@ export const isSupabaseConfigured = !!url && !!anonKey
 if (!isSupabaseConfigured) {
   // eslint-disable-next-line no-console
   console.warn(
-    '[supabase] VITE_SUPABASE_URL ou VITE_SUPABASE_ANON_KEY manquant — l’authentification est désactivée jusqu’à la configuration de .env.',
+    '[supabase] VITE_SUPABASE_URL ou VITE_SUPABASE_ANON_KEY manquant : l’authentification est désactivée jusqu’à la configuration de .env.',
   )
 }
 

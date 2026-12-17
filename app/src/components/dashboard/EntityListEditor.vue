@@ -2,17 +2,20 @@
 import { ref, computed, onMounted } from 'vue'
 import { api } from '@/lib/api'
 import { invalidateCache } from '@/lib/cache'
+import { frenchDateToIso, isoToFrenchDate } from '@/lib/frenchDate'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import IconPicker from '@/components/dashboard/IconPicker.vue'
 import ImageField from '@/components/dashboard/ImageField.vue'
 import QrField from '@/components/dashboard/QrField.vue'
 import PromoCodesField from '@/components/dashboard/PromoCodesField.vue'
+import TranslationPanel, { type TranslationField } from '@/components/dashboard/TranslationPanel.vue'
 
 type Field = {
   key: string
   label: string
-  type?: 'text' | 'textarea' | 'icon' | 'image' | 'url' | 'list' | 'bool' | 'select' | 'qr' | 'codes'
+  /** 'date' edits a French date label ("15 déc. 2026") with a calendar picker. */
+  type?: 'text' | 'textarea' | 'icon' | 'image' | 'url' | 'list' | 'bool' | 'select' | 'qr' | 'codes' | 'date'
   placeholder?: string
   rows?: number
   /** When the field type === 'list', show this label above */
@@ -24,6 +27,10 @@ type Field = {
   round?: boolean
   /** Hide the format picker in the cropper (type === 'image') */
   lockFormat?: boolean
+  /** Text field: suggest the values already used by the other items (keeps categories consistent). */
+  suggestExisting?: boolean
+  /** Text shown to visitors: also edited in the "English version" block. */
+  translatable?: boolean
 }
 
 const props = defineProps<{
@@ -41,6 +48,11 @@ const props = defineProps<{
   newDefaults: Record<string, any>
   /** Optional title for the "Add" button */
   addLabel?: string
+  /**
+   * Display order of the list when the public page sorts the items itself
+   * (e.g. blog articles by date). Drag-and-drop reordering is then off.
+   */
+  sortItems?: (items: any[]) => any[]
 }>()
 
 const items = ref<any[]>([])
@@ -50,6 +62,25 @@ const error = ref('')
 const saveState = ref<'idle' | 'saving' | 'saved'>('saved')
 
 const cur = computed(() => items.value.find((i) => i.id === editingId.value) ?? null)
+const listedItems = computed(() => props.sortItems?.(items.value) ?? items.value)
+const isReorderable = computed(() => !props.sortItems)
+
+function existingValues(key: string): string[] {
+  const values = items.value.map((item) => String(item[key] ?? '').trim()).filter(Boolean)
+  return [...new Set(values)]
+}
+
+const translationFields = computed<TranslationField[]>(() =>
+  props.fields.filter((field) => field.translatable).map(toTranslationField),
+)
+
+function toTranslationField({ key, label, type, rows }: Field): TranslationField {
+  if (type === 'list') return { key, label, type: 'list' }
+  if (type === 'codes') {
+    return { key, label, type: 'objectList', subfields: [{ key: 'label', label: 'Libellé' }, { key: 'description', label: 'Description' }] }
+  }
+  return { key, label, type: type === 'textarea' ? 'textarea' : 'text', rows }
+}
 
 const inputClass =
   'w-full box-border font-sans text-fg-1 bg-nova-paper border border-line-strong rounded-sm px-3.5 py-3 outline-none mt-2 transition-[border-color,box-shadow,background] duration-nova focus:border-nova-lime focus:shadow-[0_0_0_3px_rgba(12,242,93,0.18)] focus:bg-nova-surface'
@@ -62,7 +93,7 @@ async function load() {
   try {
     const data = await api.get<{ items: any[] }>(`/admin/${props.endpoint}`)
     items.value = data.items
-    editingId.value = data.items[0]?.id ?? null
+    editingId.value = listedItems.value[0]?.id ?? null
   } catch {
     error.value = 'Impossible de charger les éléments.'
   } finally {
@@ -92,6 +123,7 @@ async function save() {
   try {
     const payload: Record<string, any> = { visible: it.visible }
     for (const f of props.fields) payload[f.key] = it[f.key]
+    if (translationFields.value.length) payload.i18n = it.i18n ?? {}
     await api.put(`/admin/${props.endpoint}/${it.id}`, payload)
     invalidateCache(`/${props.endpoint}`)
     saveState.value = 'saved'
@@ -182,18 +214,18 @@ function removeFromList(field: string, i: number) {
         {{ items.length }} élément{{ items.length > 1 ? 's' : '' }}
       </span>
       <div
-        v-for="(it, i) in items"
+        v-for="(it, i) in listedItems"
         :key="it.id"
         class="bg-nova-surface border rounded-md p-3 cursor-pointer transition-[border-color,box-shadow] duration-nova flex items-center gap-3"
         :class="[editingId === it.id ? 'border-nova-teal shadow-nova-sm' : 'border-line', !it.visible && 'opacity-55']"
-        draggable="true"
+        :draggable="isReorderable"
         @click="editingId = it.id"
-        @dragstart="onDragStart(i)"
-        @dragover.prevent="onDragOver(i)"
-        @drop="onDrop"
-        @dragend="onDrop"
+        @dragstart="isReorderable && onDragStart(i)"
+        @dragover.prevent="isReorderable && onDragOver(i)"
+        @drop="isReorderable && onDrop()"
+        @dragend="isReorderable && onDrop()"
       >
-        <NIcon name="grip-vertical" :size="15" color="#aeb9bc" />
+        <NIcon v-if="isReorderable" name="grip-vertical" :size="15" color="#aeb9bc" />
         <div class="min-w-0 flex-1">
           <div class="text-[13.5px] font-semibold text-fg-1 truncate">{{ itemLabel(it) }}</div>
           <div v-if="itemSubLabel?.(it)" class="text-[11px] text-fg-3 truncate">{{ itemSubLabel?.(it) }}</div>
@@ -240,6 +272,13 @@ function removeFromList(field: string, i: number) {
           <option v-for="o in f.options || []" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
         <input
+          v-else-if="f.type === 'date'"
+          type="date"
+          :value="frenchDateToIso(cur[f.key] ?? '')"
+          :class="inputClass"
+          @change="(e) => setField(f.key, isoToFrenchDate((e.target as HTMLInputElement).value))"
+        />
+        <input
           v-else-if="f.type === 'url'"
           v-model="cur[f.key]"
           type="url"
@@ -284,14 +323,26 @@ function removeFromList(field: string, i: number) {
             <NIcon name="plus" :size="14" /> {{ f.itemLabel ? `Ajouter ${f.itemLabel.toLowerCase()}` : 'Ajouter' }}
           </button>
         </div>
-        <input
-          v-else
-          v-model="cur[f.key]"
-          :class="inputClass"
-          :placeholder="f.placeholder"
-          @input="onEdit"
-        />
+        <template v-else>
+          <input
+            v-model="cur[f.key]"
+            :class="inputClass"
+            :placeholder="f.placeholder"
+            :list="f.suggestExisting ? `suggest-${f.key}` : undefined"
+            @input="onEdit"
+          />
+          <datalist v-if="f.suggestExisting" :id="`suggest-${f.key}`">
+            <option v-for="value in existingValues(f.key)" :key="value" :value="value" />
+          </datalist>
+        </template>
       </template>
+      <TranslationPanel
+        v-if="translationFields.length"
+        v-model="cur.i18n"
+        :source="cur"
+        :fields="translationFields"
+        @edit="onEdit"
+      />
     </div>
   </div>
   <p v-else class="text-fg-3">Chargement…</p>

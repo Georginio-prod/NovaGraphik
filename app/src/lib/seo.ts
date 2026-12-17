@@ -16,7 +16,7 @@ export const TITLE_SUFFIX = SITE_NAME
 
 /** Default social-share / fallback description (≤ 160 chars). */
 export const DEFAULT_DESCRIPTION =
-  'Nova Graphik Visu — agence de communication visuelle : identité de marque, ' +
+  'Nova Graphik Visu, agence de communication visuelle : identité de marque, ' +
   'supports imprimés, motion design, 3D, photo et sites web sur mesure.'
 
 /** Default Open Graph image (place a 1200×630 file at public/og-cover.jpg). */
@@ -33,10 +33,12 @@ export function absoluteUrl(path = '/'): string {
   return `${SITE_URL}${clean === '/' ? '' : clean}`
 }
 
-/** Compose a full <title>: "Page | Nova Graphik Visu" (home uses the brand). */
-export function pageTitle(title?: string): string {
-  if (!title) return `${SITE_NAME} — Communication visuelle & design`
-  return `${title} | ${TITLE_SUFFIX}`
+/**
+ * Compose a full <title>: "Page | Nova Graphik Visu". The home page has no page
+ * title and uses the brand with its tagline ("Nova Graphik Visu | <homeTagline>").
+ */
+export function pageTitle(title: string | undefined, homeTagline: string): string {
+  return `${title || SITE_NAME} | ${title ? TITLE_SUFFIX : homeTagline}`
 }
 
 /** Organization JSON-LD, injected once on the home page. */
@@ -52,7 +54,7 @@ export function organizationJsonLd(opts: {
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/favicon.svg`,
+    logo: `${SITE_URL}/icon-192.png`,
     description: DEFAULT_DESCRIPTION,
     ...(opts.email ? { email: opts.email } : {}),
     ...(opts.phone ? { telephone: opts.phone } : {}),

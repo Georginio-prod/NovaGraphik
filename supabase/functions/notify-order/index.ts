@@ -82,7 +82,7 @@ function buildNovaEmail(d: OrderData): OrderEmail {
     recipient: 'Nova',
     to: NOVA_INBOX,
     replyTo: d.customer_email,
-    subject: `Nouvelle commande avec code promo — ${d.promo_code}`,
+    subject: `Nouvelle commande avec code promo : ${d.promo_code}`,
     html: shell(
       'Nouvelle commande via un code promo Nova',
       `Reçue via le site ${SITE_HOST}`,
@@ -98,7 +98,7 @@ function buildMerchantEmail(d: OrderData, merchantEmail: string): OrderEmail {
     recipient: 'commerçant',
     to: merchantEmail,
     replyTo: d.customer_email,
-    subject: `Nouvelle commande Nova Graphik — ${d.promo_code}`,
+    subject: `Nouvelle commande Nova Graphik : ${d.promo_code}`,
     html: shell(
       'Un client a commandé avec votre promotion',
       'Transmise par Nova Graphik',
@@ -114,12 +114,12 @@ function buildCustomerEmail(d: OrderData): OrderEmail {
     recipient: 'client',
     to: d.customer_email,
     replyTo: NOVA_INBOX,
-    subject: `Votre commande est bien enregistrée — ${d.promotion_title}`,
+    subject: `Votre commande est bien enregistrée : ${d.promotion_title}`,
     html: shell(
       `Merci ${esc(d.customer_name)} !`,
       'Votre demande a bien été transmise via Nova Graphik',
       `<p style="font-size:14px;color:#0c1a1f;margin:0 0 4px">Conservez votre code promo et présentez-le lors de votre commande :</p>${codeBadge(d.promo_code)}${detailsTable(d)}`,
-      'Nova Graphik — communication visuelle.',
+      'Nova Graphik, communication visuelle.',
     ),
   }
 }

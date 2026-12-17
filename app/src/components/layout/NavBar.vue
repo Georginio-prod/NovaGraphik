@@ -16,30 +16,38 @@ import {
 import NIcon from '@/components/base/NIcon.vue'
 import NButton from '@/components/base/NButton.vue'
 import ThemeToggle from '@/components/base/ThemeToggle.vue'
+import LanguageSwitcher from '@/components/base/LanguageSwitcher.vue'
+import { useI18n } from '@/i18n'
 import LogoNova from '@/components/base/LogoNova.vue'
 import LogoCompass from '@/components/base/LogoCompass.vue'
 
-// Static fallback used while the live nav loads (and if the API is down).
-const FALLBACK_NAV: { label: string; path: string }[] = [
-  { label: 'Accueil', path: '/' },
-  { label: 'Portfolios', path: '/portfolios' },
-  { label: 'Blogs', path: '/blogs' },
-  { label: 'Promotions', path: '/promotions' },
-  { label: 'Contact', path: '/contact' },
-  { label: 'Partenaires', path: '/partenaires' },
-  { label: 'Grille tarifaire', path: '/grille-tarifaire' },
-]
 // Every CMS link, the logo and the CTA fit inside the floating pill from this width;
 // below it the links move to the dropdown menu.
-const FULL_NAV_QUERY = '(min-width: 1140px)'
+const FULL_NAV_QUERY = '(min-width: 1260px)'
 // Over a dark hero the pill stays see-through until most of the hero has scrolled by.
 const SEE_THROUGH_SCROLL_RATIO = 0.6
 
+const { t, localePath } = useI18n()
 const { items: navItems, loaded: navLoaded, load: loadNav } = useNav()
 onMounted(loadNav)
-const NAV_ITEMS = computed<{ label: string; path: string }[]>(() =>
-  navLoaded.value && navItems.value.length ? navItems.value : FALLBACK_NAV,
-)
+// The CMS links (written with French paths), or the static fallback while they
+// load or if the API is down, pointing at the current language's pages. The code
+// renames some of them ("Nos projets") and adds its own pages before Contact.
+const CONTACT_PATH = '/contact'
+const NAV_ITEMS = computed(() => {
+  const { fallback, labels, added } = t.value.nav
+  const links = (navLoaded.value && navItems.value.length ? navItems.value : fallback).map(({ label, path }) => ({
+    label: labels[path] ?? label,
+    path,
+  }))
+  const missing = added.filter(({ path }) => !links.some((link) => link.path === path))
+  const contactIndex = links.findIndex(({ path }) => path === CONTACT_PATH)
+  const insertAt = contactIndex === -1 ? links.length : contactIndex
+  return [...links.slice(0, insertAt), ...missing, ...links.slice(insertAt)].map(({ label, path }) => ({
+    label,
+    path: localePath(path),
+  }))
+})
 
 const route = useRoute()
 const isFullNav = useMediaQuery(FULL_NAV_QUERY)
@@ -88,12 +96,12 @@ const isSeeThrough = computed(
 const angle = computed(() => (prefersReducedMotion ? 0 : compassAngle(y.value)))
 const pageTitle = computed(() => {
   const navLabel = NAV_ITEMS.value.find((item) => isActive(item.path))?.label
-  const seoTitle = (route.meta.seo as { title?: string } | undefined)?.title
+  const seoTitle = route.meta.seoPage && t.value.seo.pages[route.meta.seoPage].title
   return navLabel || seoTitle || SITE_NAME
 })
 
 function isActive(path: string) {
-  return path === '/' ? route.path === '/' : route.path.startsWith(path)
+  return path === localePath('/') ? route.path === path : route.path.startsWith(path)
 }
 
 // Only keyboard focus keeps the bar open: a mouse click leaves focus on the clicked
@@ -133,11 +141,11 @@ function onFocusOut(event: FocusEvent) {
         />
 
         <div class="nav-full relative h-full flex items-center gap-6 pl-5 tab:pl-6 pr-1.5">
-          <RouterLink to="/" class="inline-flex shrink-0">
+          <RouterLink :to="localePath('/')" class="inline-flex shrink-0">
             <LogoNova variant="white" :mark-angle="angle" class="block w-[70px] tab:w-[82px]" />
           </RouterLink>
 
-          <nav v-if="isFullNav" class="ml-auto flex gap-[22px]" aria-label="Navigation principale">
+          <nav v-if="isFullNav" class="ml-auto flex gap-[22px]" :aria-label="t.nav.mainNavigation">
             <RouterLink
               v-for="(item, index) in NAV_ITEMS"
               :key="item.path"
@@ -149,15 +157,16 @@ function onFocusOut(event: FocusEvent) {
           </nav>
 
           <div v-if="isFullNav" class="flex gap-2.5 items-center">
+            <LanguageSwitcher on-dark />
             <ThemeToggle on-dark />
-            <NButton v-magnetic variant="accent" size="sm" to="/contact" class="!rounded-full !px-5 !py-3">Demander un devis</NButton>
+            <NButton variant="accent" size="sm" to="/contact" class="!rounded-full !px-5 !py-3">{{ t.common.requestQuote }}</NButton>
           </div>
 
           <button
             v-else
             type="button"
             class="ml-auto w-11 h-11 rounded-full border border-white/20 bg-white/10 text-white cursor-pointer grid place-items-center"
-            :aria-label="open ? 'Fermer le menu' : 'Ouvrir le menu'"
+            :aria-label="open ? t.nav.closeMenu : t.nav.openMenu"
             :aria-expanded="open"
             @click="open = !open"
           >
@@ -192,8 +201,9 @@ function onFocusOut(event: FocusEvent) {
           @click="open = false"
         >{{ item.label }}</RouterLink>
         <div class="flex gap-2.5 mt-4 items-center">
+          <LanguageSwitcher on-dark class="!w-11 !h-11 shrink-0" />
           <ThemeToggle on-dark class="!w-11 !h-11 shrink-0" />
-          <NButton variant="accent" block to="/contact" class="!rounded-full" @click="open = false">Demander un devis</NButton>
+          <NButton variant="accent" block to="/contact" class="!rounded-full" @click="open = false">{{ t.common.requestQuote }}</NButton>
         </div>
       </div>
     </div>

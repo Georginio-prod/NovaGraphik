@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { api } from '@/lib/api'
-import { useSettings } from '@/composables/useSettings'
+import { localizedSettingKey, useSettings } from '@/composables/useSettings'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -11,12 +11,28 @@ const inputClass =
 const labelClass = 'block text-[11px] font-semibold tracking-wider uppercase text-fg-2 mt-4'
 
 // key, label, placeholder, type ('text' | 'textarea')
-const FIELDS: [string, string, string, 'text' | 'textarea'][] = [
-  ['footer_description', 'Description (sous le logo)', 'Agence de communication visuelle — identité, print, digital & motion design.', 'textarea'],
+type FooterField = [string, string, string, 'text' | 'textarea']
+
+const FRENCH_FIELDS: FooterField[] = [
+  ['footer_description', 'Description (sous le logo)', 'Agence de communication visuelle : identité, print, digital & motion design.', 'textarea'],
   ['footer_newsletter_title', 'Titre du bloc abonnement', "S'abonner", 'text'],
   ['footer_newsletter_text', 'Texte du bloc abonnement', 'Recevez nos derniers projets.', 'text'],
   ['footer_copyright', 'Mention en bas de page', '© 2026 Nova Graphik. Tous droits réservés.', 'text'],
 ]
+// The same texts on the English site (stored as <key>_en).
+const ENGLISH_DEFAULTS: Record<string, string> = {
+  footer_description: 'Visual communication agency: identity, print, digital & motion design.',
+  footer_newsletter_title: 'Subscribe',
+  footer_newsletter_text: 'Get our latest projects.',
+  footer_copyright: '© 2026 Nova Graphik. All rights reserved.',
+}
+const ENGLISH_FIELDS: FooterField[] = FRENCH_FIELDS.map(([key, label, , type]) => [
+  localizedSettingKey(key, 'en'),
+  `${label} (anglais)`,
+  ENGLISH_DEFAULTS[key],
+  type,
+])
+const FIELDS = [...FRENCH_FIELDS, ...ENGLISH_FIELDS]
 
 const form = ref<Record<string, string>>({})
 const loading = ref(true)
@@ -84,7 +100,13 @@ async function save() {
   <p v-if="error" class="text-err text-[13px] mb-4">{{ error }}</p>
 
   <div v-if="!loading" class="max-w-[560px] bg-nova-surface border border-line rounded-lg p-[26px] shadow-nova-xs">
-    <template v-for="[key, label, ph, type] in FIELDS" :key="key">
+    <template v-for="([key, label, ph, type], index) in FIELDS" :key="key">
+      <div
+        v-if="index === FRENCH_FIELDS.length"
+        class="mt-7 pt-4 border-t border-dashed border-line-strong text-[12px] font-semibold tracking-wider uppercase text-nova-teal"
+      >
+        Version anglaise
+      </div>
       <label :class="labelClass">{{ label }}</label>
       <textarea
         v-if="type === 'textarea'"
