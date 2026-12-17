@@ -20,6 +20,7 @@ const NAV: [string, string, string][] = [
   ['award', 'Partenaires', '/admin/partenaires'],
   ['tag', 'Tarifs', '/admin/tarifs'],
   ['circle-help', 'FAQ', '/admin/faq'],
+  ['star', 'Avis clients', '/admin/avis'],
   ['menu', 'Navigation', '/admin/navigation'],
   ['layers', 'Pied de page', '/admin/footer'],
   ['settings', 'Réglages', '/admin/settings'],

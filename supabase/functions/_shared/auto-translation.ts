@@ -52,6 +52,7 @@ export const TEXT_FIELDS: Record<string, TextField[]> = {
   services: ['title', 'description'],
   articles: ['title', 'category', 'date', 'excerpt', 'body'],
   testimonials: ['quote', 'author_role'],
+  reviews: ['message', 'author_role'],
   pricing_items: ['group_title', 'name', 'description', 'price'],
   pricing_formulas: ['name', 'price', 'features[]'],
   promotions: [

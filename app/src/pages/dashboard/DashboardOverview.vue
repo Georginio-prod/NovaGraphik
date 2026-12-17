@@ -9,6 +9,7 @@ const CARDS: [string, string, string, string][] = [
   ['users', 'Équipe', 'Membres & organigramme', '/admin/team'],
   ['megaphone', 'Promotions', 'Publications mises en avant', '/admin/promotions'],
   ['inbox', 'Commandes', 'Commandes via code promo', '/admin/commandes'],
+  ['star', 'Avis clients', 'Avis à valider et à publier', '/admin/avis'],
   ['settings', 'Réglages', 'Contact & réseaux sociaux', '/admin/settings'],
 ]
 </script>
