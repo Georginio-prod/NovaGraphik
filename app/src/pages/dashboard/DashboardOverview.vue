@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NIcon from '@/components/base/NIcon.vue'
+import AudiencePanel from '@/components/dashboard/AudiencePanel.vue'
 
 const CARDS: [string, string, string, string][] = [
   ['file-text', 'Pages', 'Sections de la page d’accueil', '/admin/pages'],
@@ -19,6 +20,8 @@ const CARDS: [string, string, string, string][] = [
   <NEyebrow>Tableau de bord</NEyebrow>
   <h1 class="font-display text-[32px] font-semibold mt-1.5 mb-1 text-fg-1">Vue d'ensemble</h1>
   <p class="text-[13.5px] text-fg-3 mb-7">Gérez le contenu de votre site Nova Graphik.</p>
+
+  <AudiencePanel />
 
   <div class="grid grid-cols-1 tab:grid-cols-2 gap-4 max-w-[680px]">
     <RouterLink
