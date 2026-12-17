@@ -16,7 +16,7 @@ import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NSectionHeader from '@/components/base/NSectionHeader.vue'
-import PageBanner from '@/components/sections/PageBanner.vue'
+import PricingHero from '@/components/sections/PricingHero.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import { useI18n } from '@/i18n'
 
@@ -43,10 +43,12 @@ const groupsWithoutWeekDiscount = computed(() =>
 
 <template>
   <div>
-    <PageBanner
+    <PricingHero
       :eyebrow="t.pricing.eyebrow"
       :title="t.pricing.title"
+      :accent="t.pricing.accent"
       :intro="t.pricing.intro"
+      :formulas="FORMULES"
     />
 
     <section class="py-11 tab:py-16 pb-10 bg-nova-paper">

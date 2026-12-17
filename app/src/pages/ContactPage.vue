@@ -7,13 +7,15 @@ import { EXPRESS_DEADLINE, WEEK_DEADLINE, formatAdjustmentRate } from '@/lib/quo
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NIcon from '@/components/base/NIcon.vue'
-import PageBanner from '@/components/sections/PageBanner.vue'
+import ContactHero from '@/components/sections/ContactHero.vue'
 import QuoteRequestForm from '@/components/quote/QuoteRequestForm.vue'
 import { useI18n } from '@/i18n'
 
 const { get, load } = useSettings()
 const { t, localePath } = useI18n()
 onMounted(load)
+
+const QUOTE_SECTION_ID = 'devis'
 
 const { contacts } = useContacts()
 const socials = computed<[string, string][]>(() =>
@@ -30,12 +32,18 @@ const socials = computed<[string, string][]>(() =>
 
 <template>
   <div>
-    <PageBanner
+    <ContactHero
       :eyebrow="t.contact.eyebrow"
       :title="t.contact.title"
+      :accent="t.contact.accent"
       :intro="t.contact.intro"
+      :form-anchor="`#${QUOTE_SECTION_ID}`"
     />
-    <section class="py-11 tab:py-16 pb-16 tab:pb-24 bg-nova-paper" aria-labelledby="quote-request-title">
+    <section
+      :id="QUOTE_SECTION_ID"
+      class="py-11 tab:py-16 pb-16 tab:pb-24 bg-nova-paper scroll-mt-[var(--nav-h)]"
+      aria-labelledby="quote-request-title"
+    >
       <NContainer>
         <!-- On desktop the intro and the contact details share the left column;
              on smaller screens the contact details come after the form. -->

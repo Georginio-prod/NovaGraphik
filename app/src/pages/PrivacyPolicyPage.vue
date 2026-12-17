@@ -4,7 +4,7 @@ import { useContacts } from '@/composables/useContacts'
 import { useSettings } from '@/composables/useSettings'
 import { useI18n } from '@/i18n'
 import NContainer from '@/components/base/NContainer.vue'
-import PageBanner from '@/components/sections/PageBanner.vue'
+import PrivacyHero from '@/components/sections/PrivacyHero.vue'
 
 const { load } = useSettings()
 onMounted(load)
@@ -18,9 +18,10 @@ const sections = computed(() =>
 
 <template>
   <div>
-    <PageBanner
+    <PrivacyHero
       :eyebrow="t.privacy.eyebrow"
       :title="t.privacy.title"
+      :accent="t.privacy.accent"
       :intro="t.privacy.intro"
     />
 

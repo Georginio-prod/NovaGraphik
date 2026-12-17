@@ -7,7 +7,7 @@ import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NSectionHeader from '@/components/base/NSectionHeader.vue'
-import PageBanner from '@/components/sections/PageBanner.vue'
+import PartnersHero from '@/components/sections/PartnersHero.vue'
 import PartnerLogoWall from '@/components/sections/PartnerLogoWall.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import { useI18n } from '@/i18n'
@@ -30,10 +30,12 @@ const TESTIMONIALS = computed(() => (tLoaded.value && liveTestis.value.length ? 
 
 <template>
   <div>
-    <PageBanner
+    <PartnersHero
       :eyebrow="t.partners.eyebrow"
       :title="t.partners.title"
+      :accent="t.partners.accent"
       :intro="t.partners.intro"
+      :partners="PARTNERS"
     />
 
     <section class="py-11 tab:py-16 bg-nova-paper">

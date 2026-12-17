@@ -10,7 +10,7 @@ import NIcon from '@/components/base/NIcon.vue'
 import NPill from '@/components/base/NPill.vue'
 import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NSkeleton from '@/components/base/NSkeleton.vue'
-import PageBanner from '@/components/sections/PageBanner.vue'
+import BlogHero from '@/components/sections/BlogHero.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import ArticleCard from '@/components/blog/ArticleCard.vue'
 import { useI18n } from '@/i18n'
@@ -31,16 +31,21 @@ const shownArticles = computed(() => filterByCategory(articles.value, activeCate
 // The newest illustrated article of the selection leads; the others follow, newest first, in one even grid.
 const featured = computed(() => shownArticles.value.find(({ cover_image }) => cover_image) ?? shownArticles.value[0])
 const others = computed(() => shownArticles.value.filter((article) => article !== featured.value))
+
+const LIST_ID = 'articles'
 </script>
 
 <template>
   <div>
-    <PageBanner
+    <BlogHero
       :eyebrow="t.blog.eyebrow"
       :title="t.blog.title"
+      :accent="t.blog.accent"
       :intro="t.blog.intro"
+      :articles="articles"
+      :list-anchor="`#${LIST_ID}`"
     />
-    <section class="py-10 tab:py-14 pb-16 tab:pb-24 bg-nova-paper">
+    <section :id="LIST_ID" class="py-10 tab:py-14 pb-16 tab:pb-24 bg-nova-paper scroll-mt-[var(--nav-h)]">
       <NContainer>
         <template v-if="showSkeleton">
           <div class="grid grid-cols-1 tab:grid-cols-[1.2fr_1fr] gap-0 tab:gap-8 bg-nova-surface border border-line rounded-xl overflow-hidden shadow-nova-sm mb-10">

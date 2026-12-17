@@ -158,6 +158,8 @@ export const en: Messages = {
   blog: {
     eyebrow: 'Blog · Our articles',
     title: 'Ideas & inspiration',
+    accent: 'inspiration',
+    allArticles: 'All articles',
     intro: 'Tips, behind the scenes and trends in graphic design and visual communication.',
     featured: 'Featured',
     readMore: 'Read the article',
@@ -183,6 +185,7 @@ export const en: Messages = {
   partners: {
     eyebrow: 'Key partners',
     title: 'Collaborations that bring every project to life',
+    accent: 'life',
     intro: 'We work hand in hand with ambitious brands, with passion and high standards.',
     reviewsEyebrow: 'Client reviews',
     reviewsTitle: 'What our clients say',
@@ -198,6 +201,7 @@ export const en: Messages = {
   pricing: {
     eyebrow: 'Pricing',
     title: 'Clear prices, no surprises',
+    accent: 'Clear',
     intro:
       'Prices may vary depending on the complexity of the project, the deadline and the revisions requested. All prices are starting prices, in FCFA.',
     formulasEyebrow: 'Packages · Visual identity',
@@ -212,12 +216,21 @@ export const en: Messages = {
   faq: {
     eyebrow: 'FAQ',
     title: 'Your questions, our answers',
+    accent: 'answers',
+    askUs: 'Ask us a question',
+    chatName: 'Nova Graphik',
+    chatStatus: 'Online',
     intro: 'Quotes, turnaround times, prices and services: everything you need to start your project with Nova Graphik Visu.',
     loading: 'Loading the questions…',
   },
   contact: {
     eyebrow: 'Contact · Quote',
     title: "Let's talk about your project",
+    accent: 'project',
+    startQuote: 'Build my quote',
+    callUs: 'Call us',
+    localTime: 'Lomé time',
+    cardinals: ['N', 'E', 'S', 'W'],
     intro:
       'Build your project and the estimate follows each choice: we get back to you within 24 hours with a tailor-made proposal.',
     estimateEyebrow: 'Instant estimate',
@@ -278,6 +291,7 @@ export const en: Messages = {
   promotions: {
     eyebrow: 'Promotions · Our publications',
     title: 'Promotions',
+    accent: 'Promotions',
     intro: 'Discover our latest creations and featured offers: flyers, posters, stories and much more.',
     featured: 'Featured',
     seePromotion: 'See the promotion',
@@ -460,6 +474,8 @@ export const en: Messages = {
   privacy: {
     eyebrow: 'Your data',
     title: 'Privacy policy',
+    accent: 'Privacy',
+    exerciseRights: 'Exercise my rights',
     intro: 'How Nova Graphik Visu collects, uses and protects your personal data.',
     lastUpdated: 'Last updated: December 13, 2026',
     sections: ({ email, phone, location }) => [
