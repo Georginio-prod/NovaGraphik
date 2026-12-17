@@ -31,7 +31,14 @@ function check(error: { message: string } | null): void {
 }
 
 // ── Resource registry ────────────────────────────────────────────────────────
-type Res = { table: string; list: string; item: string; slugFrom?: 'name' | 'title' }
+type Res = {
+  table: string
+  list: string
+  item: string
+  slugFrom?: 'name' | 'title'
+  /** Listed newest first, instead of in the admin's `position` order. */
+  newestFirst?: boolean
+}
 
 const RES: Record<string, Res> = {
   sections: { table: 'sections', list: 'sections', item: 'section' },
@@ -46,6 +53,7 @@ const RES: Record<string, Res> = {
   'pricing-formulas': { table: 'pricing_formulas', list: 'items', item: 'item' },
   promotions: { table: 'promotions', list: 'items', item: 'item', slugFrom: 'title' },
   faq: { table: 'faq_items', list: 'items', item: 'item' },
+  reviews: { table: 'reviews', list: 'items', item: 'item', newestFirst: true },
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -114,11 +122,9 @@ async function get<T>(path: string): Promise<T> {
   }
 
   // list
-  let query = supabase
-    .from(cfg.table)
-    .select('*')
-    .order('position', { ascending: true })
-    .order('id', { ascending: true })
+  let query = cfg.newestFirst
+    ? supabase.from(cfg.table).select('*').order('created_at', { ascending: false })
+    : supabase.from(cfg.table).select('*').order('position', { ascending: true }).order('id', { ascending: true })
   if (!admin) query = query.eq('visible', 1)
   if (res === 'sections' && params.get('page')) query = query.eq('page', params.get('page'))
   if (res === 'portfolio' && params.get('category')) query = query.eq('category', params.get('category'))
@@ -313,6 +319,21 @@ export interface FaqItem extends Translatable {
   position: number
   visible: number
 }
+
+export interface Review extends Translatable {
+  id: number
+  author_name: string
+  author_role: string
+  /** 1 to 5 stars. */
+  rating: number
+  message: string
+  created_at: string
+  position: number
+  visible: number
+}
+
+/** What a visitor fills in to leave a review. */
+export type NewReview = Pick<Review, 'author_name' | 'author_role' | 'rating' | 'message'>
 
 export interface PricingItem extends Translatable {
   id: number
