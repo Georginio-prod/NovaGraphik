@@ -1,13 +1,13 @@
-// The images of the e-mail header, sent inside each e-mail: mail apps hide the
-// images they would have to download, so a linked logo does not show.
+// The images of the e-mail header, sent inside each e-mail: most mail apps show
+// them without asking, unlike images they would have to download.
 
 import { type InlineImage, SITE_HOST } from './email.ts'
 import { COMPASS_CONTENT_ID, LOGO_CONTENT_ID } from './email-template.ts'
 
 // Files of app/public/assets/email.
 const HEADER_IMAGES = [
-  { filename: 'logo-nova.png', contentId: LOGO_CONTENT_ID },
-  { filename: 'boussole.png', contentId: COMPASS_CONTENT_ID },
+  { filename: 'en-tete-logo.png', contentId: LOGO_CONTENT_ID },
+  { filename: 'en-tete-boussole.png', contentId: COMPASS_CONTENT_ID },
 ]
 const IMAGE_TYPE = 'image/png'
 const DOWNLOAD_TIMEOUT_MS = 4000
