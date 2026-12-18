@@ -1,5 +1,5 @@
 // Supabase Edge Function: the public site's audience, for the dashboard's
-// « Audience » panel. Reads four PostHog endpoints (saved HogQL queries over
+// « Audience » panel. Reads PostHog endpoints (saved HogQL queries over
 // the $pageview events of novagraphikvisu.com) and returns them in one shape.
 //
 // The PostHog personal API key can read the whole PostHog project, so it stays
@@ -28,9 +28,12 @@ const ENDPOINTS = {
   daily: { name: 'nova_audience_daily', version: 1 },
   topPages: { name: 'nova_audience_top_pages', version: 1 },
   countries: { name: 'nova_audience_countries', version: 1 },
+  hourly: { name: 'nova_audience_hourly', version: 1 },
 } as const
 
-const PERIODS_IN_DAYS = [7, 30, 90]
+// The one-day period is drawn hour by hour (the last 24 hours), the others day by day.
+const ONE_DAY = 1
+const PERIODS_IN_DAYS = [ONE_DAY, 7, 30, 90]
 const DEFAULT_PERIOD_IN_DAYS = 30
 
 type Cell = string | number | null
@@ -77,12 +80,16 @@ async function readAudience(days: number) {
   const apiKey = Deno.env.get('POSTHOG_PERSONAL_API_KEY')
   if (!apiKey) throw new Error('POSTHOG_PERSONAL_API_KEY manquant dans les secrets de la fonction.')
 
-  const [totals, daily, topPages, countries] = await Promise.all(
-    [ENDPOINTS.totals, ENDPOINTS.daily, ENDPOINTS.topPages, ENDPOINTS.countries].map((endpoint) =>
-      runEndpoint(apiKey, endpoint, days),
-    ),
-  )
+  const period = { lookback_days: days }
+  const isOneDay = days === ONE_DAY
+  const [totals, timeline, topPages, countries] = await Promise.all([
+    runEndpoint(apiKey, ENDPOINTS.totals, period),
+    isOneDay ? runEndpoint(apiKey, ENDPOINTS.hourly) : runEndpoint(apiKey, ENDPOINTS.daily, period),
+    runEndpoint(apiKey, ENDPOINTS.topPages, period),
+    runEndpoint(apiKey, ENDPOINTS.countries, period),
+  ])
   const [total] = rowsOf(totals)
+  const timelineRows = rowsOf(timeline)
   return {
     days,
     totals: {
@@ -92,11 +99,20 @@ async function readAudience(days: number) {
       previousVisitors: Number(total?.previous_visitors ?? 0),
       previousPageviews: Number(total?.previous_pageviews ?? 0),
     },
-    daily: rowsOf(daily).map((row) => ({
-      day: String(row.day),
-      visitors: Number(row.visitors),
-      pageviews: Number(row.pageviews),
-    })),
+    daily: isOneDay
+      ? []
+      : timelineRows.map((row) => ({
+          day: String(row.day),
+          visitors: Number(row.visitors),
+          pageviews: Number(row.pageviews),
+        })),
+    hourly: isOneDay
+      ? timelineRows.map((row) => ({
+          hour: String(row.hour),
+          visitors: Number(row.visitors),
+          pageviews: Number(row.pageviews),
+        }))
+      : [],
     pages: rowsOf(topPages).map((row) => ({
       path: String(row.path ?? '/'),
       pageviews: Number(row.pageviews),
@@ -114,13 +130,13 @@ async function readAudience(days: number) {
 async function runEndpoint(
   apiKey: string,
   { name, version }: { name: string; version: number },
-  days: number,
+  variables: Record<string, number> = {},
 ): Promise<EndpointResult> {
   const url = `${POSTHOG_API_HOST}/api/projects/${POSTHOG_PROJECT_ID}/endpoints/${name}/run?version=${version}`
   const response = await fetch(url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ variables: { lookback_days: days } }),
+    body: JSON.stringify({ variables }),
   })
   if (!response.ok) {
     throw new Error(`PostHog a refusé ${name} (${response.status}) : ${await response.text()}`)

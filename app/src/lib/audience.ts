@@ -4,8 +4,27 @@ import { localePath } from '@/i18n/locales'
 // (PostHog $pageview events of novagraphikvisu.com), and how the dashboard
 // reads it: one row per page whatever its language, named in plain words.
 
-export const AUDIENCE_PERIODS = [7, 30, 90] as const
+export const AUDIENCE_PERIODS = [1, 7, 30, 90] as const
 export type AudiencePeriod = (typeof AUDIENCE_PERIODS)[number]
+
+/** The one-day period covers the last 24 hours and is drawn hour by hour. */
+export const ONE_DAY: AudiencePeriod = 1
+
+interface PeriodWords {
+  /** Period button. */
+  button: string
+  /** Opens the summary: « Ces 30 derniers jours, … ». */
+  during: string
+  /** The period just before, for the trends: « … que les 30 jours d'avant ». */
+  before: string
+}
+
+export const PERIOD_WORDS: Record<AudiencePeriod, PeriodWords> = {
+  1: { button: '24 heures', during: 'Ces dernières 24 heures', before: "les 24 heures d'avant" },
+  7: { button: '7 jours', during: 'Ces 7 derniers jours', before: "les 7 jours d'avant" },
+  30: { button: '30 jours', during: 'Ces 30 derniers jours', before: "les 30 jours d'avant" },
+  90: { button: '90 jours', during: 'Ces 90 derniers jours', before: "les 90 jours d'avant" },
+}
 
 export interface AudienceTotals {
   visitors: number
@@ -18,6 +37,13 @@ export interface AudienceTotals {
 export interface DailyAudience {
   /** UTC day, YYYY-MM-DD. */
   day: string
+  visitors: number
+  pageviews: number
+}
+
+export interface HourlyAudience {
+  /** Start of the UTC hour, ISO 8601 (2026-12-17T14:00:00Z). */
+  hour: string
   visitors: number
   pageviews: number
 }
@@ -38,7 +64,10 @@ export interface CountryAudience {
 export interface SiteAudience {
   days: AudiencePeriod
   totals: AudienceTotals
+  /** Day by day; empty for the one-day period. */
   daily: DailyAudience[]
+  /** Hour by hour; only for the one-day period. */
+  hourly: HourlyAudience[]
   pages: PageAudience[]
   countries: CountryAudience[]
 }
@@ -79,7 +108,9 @@ const CONTENT_PAGE_KINDS: Record<string, string> = {
   promotions: 'Promotion',
 }
 
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
+const MILLISECONDS_PER_HOUR = 60 * 60 * 1000
+const MILLISECONDS_PER_DAY = 24 * MILLISECONDS_PER_HOUR
+const HOURS_PER_DAY = 24
 
 /** The French spelling of a visited path, so /en/pricing and /grille-tarifaire count as one page. */
 export function frenchPagePath(path: string): string {
@@ -135,6 +166,16 @@ export function fillDailyGaps(daily: DailyAudience[], days: number, today: Date)
   return Array.from({ length: days }, (_, index) => {
     const day = new Date(lastDay - (days - 1 - index) * MILLISECONDS_PER_DAY).toISOString().slice(0, 10)
     return byDay.get(day) ?? { day, visitors: 0, pageviews: 0 }
+  })
+}
+
+/** One entry per hour of the last 24, ending with the hour `now` is in, hours without visits at zero. */
+export function fillHourlyGaps(hourly: HourlyAudience[], now: Date): HourlyAudience[] {
+  const byHour = new Map(hourly.map((entry) => [Date.parse(entry.hour), entry]))
+  const currentHour = Math.floor(now.getTime() / MILLISECONDS_PER_HOUR) * MILLISECONDS_PER_HOUR
+  return Array.from({ length: HOURS_PER_DAY }, (_, index) => {
+    const start = currentHour - (HOURS_PER_DAY - 1 - index) * MILLISECONDS_PER_HOUR
+    return byHour.get(start) ?? { hour: new Date(start).toISOString().replace('.000Z', 'Z'), visitors: 0, pageviews: 0 }
   })
 }
 

@@ -6,11 +6,15 @@ import {
   type AudiencePeriod,
   describeTrend,
   fillDailyGaps,
+  fillHourlyGaps,
+  ONE_DAY,
+  PERIOD_WORDS,
   rankCountries,
   rankPages,
   trendPercent,
 } from '@/lib/audience'
 import NIcon from '@/components/base/NIcon.vue'
+import AudienceTimeline, { type TimelineBar } from '@/components/dashboard/AudienceTimeline.vue'
 
 const TOP_PAGES_SHOWN = 6
 const TOP_COUNTRIES_SHOWN = 6
@@ -22,9 +26,29 @@ const { audience, loading, error, load } = useSiteAudience()
 const period = ref<AudiencePeriod>(30)
 watch(period, load, { immediate: true })
 
-const days = computed(() => (audience.value ? fillDailyGaps(audience.value.daily, audience.value.days, new Date()) : []))
-const busiestDay = computed(() => days.value.reduce((best, day) => (day.visitors > best.visitors ? day : best), days.value[0]))
-const busiestDayVisitors = computed(() => Math.max(1, busiestDay.value?.visitors ?? 0))
+const words = computed(() => PERIOD_WORDS[audience.value?.days ?? period.value])
+const isOneDay = computed(() => audience.value?.days === ONE_DAY)
+
+const timeline = computed<TimelineBar[]>(() => {
+  if (!audience.value) return []
+  const now = new Date()
+  if (isOneDay.value) {
+    return fillHourlyGaps(audience.value.hourly, now).map(({ hour, visitors, pageviews }) => ({
+      key: hour,
+      axisLabel: hourFormat.format(new Date(hour)),
+      longLabel: longHourFormat.format(new Date(hour)),
+      visitors,
+      pageviews,
+    }))
+  }
+  return fillDailyGaps(audience.value.daily, audience.value.days, now).map(({ day, visitors, pageviews }) => ({
+    key: day,
+    axisLabel: dayFormat.format(utcDay(day)),
+    longLabel: longDayFormat.format(utcDay(day)),
+    visitors,
+    pageviews,
+  }))
+})
 const topPages = computed(() => (audience.value ? rankPages(audience.value.pages, TOP_PAGES_SHOWN) : []))
 const topCountries = computed(() => (audience.value ? rankCountries(audience.value.countries, TOP_COUNTRIES_SHOWN) : []))
 // « Autres pays » can outnumber the first country.
@@ -72,15 +96,6 @@ function trendOf(current: number, previous: number) {
   return { arrow, text }
 }
 
-const hoveredIndex = ref<number | null>(null)
-const hoveredDay = computed(() => (hoveredIndex.value === null ? null : days.value[hoveredIndex.value]))
-const tooltipLeft = computed(() => `${(((hoveredIndex.value ?? 0) + 0.5) / days.value.length) * 100}%`)
-
-const axisDays = computed(() => {
-  const list = days.value
-  return list.length ? [list[0], list[Math.floor(list.length / 2)], list[list.length - 1]] : []
-})
-
 const numberFormat = new Intl.NumberFormat('fr-FR')
 const decimalFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
 const formatNumber = (value: number) => numberFormat.format(value)
@@ -89,12 +104,13 @@ const formatCount = (count: number, singular: string, plural = `${singular}s`) =
   `${formatNumber(count)} ${count > 1 ? plural : singular}`
 const formatShare = (share: number) => `${Math.round(share * 100)} %`
 
+// Lomé is on UTC: the hours shown are the agency's local hours.
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const longDayFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
-const formatDay = (day: string) => dayFormat.format(new Date(`${day}T00:00:00Z`))
-const formatLongDay = (day: string) => longDayFormat.format(new Date(`${day}T00:00:00Z`))
+const hourFormat = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', timeZone: 'UTC' })
+const longHourFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', timeZone: 'UTC' })
+const utcDay = (day: string) => new Date(`${day}T00:00:00Z`)
 
-const barHeight = (visitors: number) => `${(visitors / busiestDayVisitors.value) * 100}%`
 const relativeWidth = (value: number, largest: number) => `${(value / (largest || 1)) * 100}%`
 </script>
 
@@ -117,7 +133,7 @@ const relativeWidth = (value: number, largest: number) => `${(value / (largest |
           :aria-pressed="period === option"
           @click="period = option"
         >
-          {{ option }} jours
+          {{ PERIOD_WORDS[option].button }}
         </button>
       </div>
     </div>
@@ -138,11 +154,11 @@ const relativeWidth = (value: number, largest: number) => `${(value / (largest |
     </div>
 
     <div v-else :class="{ 'opacity-60 transition-opacity': loading }" :aria-busy="loading">
-      <p v-if="!hasVisits" class="text-fg-3 text-center py-8 m-0">Personne n'est venu sur le site pendant ces {{ audience.days }} jours.</p>
+      <p v-if="!hasVisits" class="text-fg-3 text-center py-8 m-0">{{ words.during }}, personne n'est venu sur le site.</p>
 
       <template v-else>
         <p class="rounded-md bg-nova-fog border-l-4 border-nova-teal px-4 py-3.5 m-0 mb-5 text-[14.5px] leading-relaxed text-fg-2">
-          Ces <strong class="text-fg-1">{{ audience.days }} derniers jours</strong>,
+          <strong class="text-fg-1">{{ words.during }}</strong>,
           <strong class="text-fg-1">{{ formatCount(audience.totals.visitors, 'personne') }}</strong>
           {{ audience.totals.visitors > 1 ? 'sont venues' : 'est venue' }} sur le site et
           {{ audience.totals.visitors > 1 ? 'ont' : 'a' }} regardé
@@ -164,55 +180,18 @@ const relativeWidth = (value: number, largest: number) => `${(value / (largest |
             </dd>
             <dd v-if="kpi.trend" class="m-0 mt-1 text-[12.5px] text-fg-2">
               <span aria-hidden="true" class="font-bold">{{ kpi.trend.arrow }}</span>
-              <strong>{{ kpi.trend.text }}</strong> que les {{ audience.days }} jours d'avant
+              <strong>{{ kpi.trend.text }}</strong> que {{ words.before }}
             </dd>
             <dd class="m-0 mt-1.5 text-[12px] leading-snug text-fg-3">{{ kpi.hint }}</dd>
           </div>
         </dl>
 
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2">
-          <h3 class="text-[14px] font-semibold text-fg-1 m-0">Personnes venues chaque jour</h3>
-          <p v-if="busiestDay?.visitors" class="text-[12.5px] text-fg-3 m-0">
-            Jour le plus actif : <strong class="text-fg-2">{{ formatLongDay(busiestDay.day) }}</strong>,
-            {{ formatCount(busiestDay.visitors, 'personne') }}
-          </p>
-        </div>
-        <div class="relative mb-1" @mouseleave="hoveredIndex = null">
-          <div class="flex items-end h-[130px] gap-[2px] border-b border-line" aria-hidden="true">
-            <div
-              v-for="(day, index) in days"
-              :key="day.day"
-              class="flex-1 h-full flex items-end"
-              @mouseenter="hoveredIndex = index"
-            >
-              <div
-                class="w-full rounded-t-[4px] bg-nova-teal dark:bg-nova-teal-300 transition-opacity duration-nova"
-                :class="{ 'opacity-50': hoveredIndex !== null && hoveredIndex !== index }"
-                :style="{ height: barHeight(day.visitors), minHeight: day.visitors ? '2px' : '0' }"
-              />
-            </div>
-          </div>
-          <div
-            v-if="hoveredDay"
-            class="absolute bottom-full mb-1 -translate-x-1/2 pointer-events-none whitespace-nowrap rounded-sm bg-nova-navy text-white text-[12px] px-2.5 py-1.5 shadow-nova-sm"
-            :style="{ left: tooltipLeft }"
-          >
-            <strong>{{ formatDay(hoveredDay.day) }}</strong> ·
-            {{ formatCount(hoveredDay.visitors, 'personne') }} · {{ formatCount(hoveredDay.pageviews, 'page vue', 'pages vues') }}
-          </div>
-        </div>
-        <div class="flex justify-between text-[11.5px] text-fg-3 mb-7 tabular-nums" aria-hidden="true">
-          <span v-for="day in axisDays" :key="day.day">{{ formatDay(day.day) }}</span>
-        </div>
-        <table class="sr-only">
-          <caption>Personnes venues et pages regardées chaque jour</caption>
-          <thead><tr><th>Jour</th><th>Personnes</th><th>Pages regardées</th></tr></thead>
-          <tbody>
-            <tr v-for="day in days" :key="day.day">
-              <td>{{ formatDay(day.day) }}</td><td>{{ day.visitors }}</td><td>{{ day.pageviews }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <AudienceTimeline
+          class="mb-7"
+          :title="isOneDay ? 'Personnes venues chaque heure' : 'Personnes venues chaque jour'"
+          :peak-label="isOneDay ? 'Heure la plus active' : 'Jour le plus actif'"
+          :bars="timeline"
+        />
 
         <div class="grid gap-7 desk:grid-cols-2">
           <div>

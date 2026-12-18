@@ -3,6 +3,7 @@ import {
   countryName,
   describeTrend,
   fillDailyGaps,
+  fillHourlyGaps,
   frenchPagePath,
   pageLabel,
   rankCountries,
@@ -193,5 +194,31 @@ describe('rankCountries', () => {
 
   it('returns nothing without visits', () => {
     expect(rankCountries([], 5)).toEqual([])
+  })
+})
+
+describe('fillHourlyGaps', () => {
+  const now = new Date('2026-12-18T00:06:00Z')
+
+  it('gives the last 24 hours, ending with the current hour', () => {
+    const filled = fillHourlyGaps([], now)
+    expect(filled).toHaveLength(24)
+    expect(filled[0].hour).toBe('2026-12-17T01:00:00Z')
+    expect(filled[23].hour).toBe('2026-12-18T00:00:00Z')
+  })
+
+  it('keeps the hours with visits and puts the others at zero', () => {
+    const filled = fillHourlyGaps([{ hour: '2026-12-17T14:00:00Z', visitors: 5, pageviews: 12 }], now)
+    expect(filled.find((entry) => entry.hour === '2026-12-17T14:00:00Z')).toEqual({
+      hour: '2026-12-17T14:00:00Z',
+      visitors: 5,
+      pageviews: 12,
+    })
+    expect(filled.filter((entry) => entry.visitors > 0)).toHaveLength(1)
+  })
+
+  it('drops the hour that started more than 24 hours ago', () => {
+    const filled = fillHourlyGaps([{ hour: '2026-12-17T00:00:00Z', visitors: 1, pageviews: 8 }], now)
+    expect(filled.every((entry) => entry.visitors === 0)).toBe(true)
   })
 })
