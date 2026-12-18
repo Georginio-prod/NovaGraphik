@@ -3,14 +3,14 @@
 // the $pageview events of novagraphikvisu.com) and returns them in one shape.
 //
 // The PostHog personal API key can read the whole PostHog project, so it stays
-// in this function's secrets and only a signed-in admin gets an answer.
+// in this function's secrets and only an admin gets an answer (../_shared/admin-auth.ts).
 //
 // Deploy (it checks its callers itself):
 //   supabase functions deploy site-stats --project-ref <ref> --no-verify-jwt
 //   supabase secrets set POSTHOG_PERSONAL_API_KEY=phx_xxx --project-ref <ref>
 // The key needs the `endpoint:read` and `query:read` scopes.
 
-import { createClient } from 'npm:@supabase/supabase-js@^2.106.2'
+import { isAdminRequest } from '../_shared/admin-auth.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -50,7 +50,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
 
   try {
-    if (!(await isSignedIn(req))) return json({ error: 'Connexion requise.' }, 401)
+    if (!(await isAdminRequest(req))) return json({ error: 'Accès réservé aux admins.' }, 401)
     const days = periodOf(await req.json().catch(() => ({})))
     return json(await readAudience(days))
   } catch (error) {
@@ -59,14 +59,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json({ error: error instanceof Error ? error.message : String(error) }, status)
   }
 })
-
-async function isSignedIn(req: Request): Promise<boolean> {
-  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
-  if (!token) return false
-  const auth = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!)
-  const { data } = await auth.auth.getUser(token)
-  return Boolean(data.user)
-}
 
 function periodOf(body: { days?: unknown }): number {
   const days = body.days ?? DEFAULT_PERIOD_IN_DAYS

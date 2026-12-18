@@ -9,7 +9,7 @@ import NIcon from '@/components/base/NIcon.vue'
 import { useI18n } from '@/i18n'
 
 // The visitor's review form, in a modal dialog. A sent review waits in
-// /admin/avis until the admin publishes it.
+// /espace-nova/avis until the admin publishes it.
 const isOpen = defineModel<boolean>('open', { required: true })
 
 const { t } = useI18n()

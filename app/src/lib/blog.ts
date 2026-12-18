@@ -2,7 +2,7 @@ import type { Article } from './api'
 import { parseFrenchDate } from './frenchDate'
 
 // The blog lists articles newest first and filters them by category. Article
-// dates are French labels typed in /admin/blogs (see frenchDate.ts); the English
+// dates are French labels typed in /espace-nova/blogs (see frenchDate.ts); the English
 // site shows translated dates, so the order always comes from the French rows.
 
 type DatedArticle = Pick<Article, 'id' | 'date'>

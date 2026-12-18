@@ -26,6 +26,7 @@ import {
   sourceTexts,
   textsToTranslate,
 } from '../_shared/auto-translation.ts'
+import { isAdminRequest } from '../_shared/admin-auth.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -78,8 +79,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   try {
     const body = await req.json()
     if (await isFromDatabase(db, req)) return json(await translateChange(db, body as RowChange))
-    if (await isSignedIn(db, req)) return json(await translateEverything(db))
-    return json({ error: 'Connexion requise.' }, 401)
+    if (await isAdminRequest(req)) return json(await translateEverything(db))
+    return json({ error: 'Accès réservé aux admins.' }, 401)
   } catch (error) {
     console.error('[translate-content]', error)
     const status = error instanceof TranslationError ? 400 : 500
@@ -93,13 +94,6 @@ async function isFromDatabase(db: SupabaseClient, req: Request): Promise<boolean
   const { data, error } = await db.rpc('is_translation_webhook_secret', { candidate })
   if (error) throw new Error(`Vérification du déclencheur impossible : ${error.message}`)
   return data === true
-}
-
-async function isSignedIn(db: SupabaseClient, req: Request): Promise<boolean> {
-  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
-  if (!token) return false
-  const { data } = await db.auth.getUser(token)
-  return Boolean(data.user)
 }
 
 /** Translates the row once the admin has stopped editing it. */

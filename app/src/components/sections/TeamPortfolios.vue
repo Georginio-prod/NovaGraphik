@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n'
 
 // "Nos portfolios", under the agency's projects: each member's own portfolio
 // site, so visitors see the difference between Nova's work and each member's.
-// They are the "Portfolio" entries of /admin/portfolio: capture, title and link.
+// They are the "Portfolio" entries of /espace-nova/portfolio: capture, title and link.
 defineProps<{ portfolios: PortfolioItem[] }>()
 
 const { t, localePath } = useI18n()

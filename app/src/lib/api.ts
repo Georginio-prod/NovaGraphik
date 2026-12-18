@@ -54,7 +54,7 @@ const RES: Record<string, Res> = {
   promotions: { table: 'promotions', list: 'items', item: 'item', slugFrom: 'title' },
   faq: { table: 'faq_items', list: 'items', item: 'item' },
   reviews: { table: 'reviews', list: 'items', item: 'item', newestFirst: true },
-  // Private: only read from /admin (the database hides it from visitors).
+  // Private: only read from the dashboard (the database hides it from visitors).
   feedback: { table: 'feedback', list: 'items', item: 'item', newestFirst: true },
 }
 

@@ -1,4 +1,5 @@
 import posthog from 'posthog-js'
+import { DASHBOARD_PATH } from '@/lib/dashboardPaths'
 
 // Visitor analytics (PostHog). Every page view, page leave (time on page +
 // scroll depth), click and session replay of the public site is captured, plus
@@ -35,7 +36,7 @@ export type EventProperties = Record<string, string | number | boolean | null>
 // The owner's own admin browsing must not pollute the visitor stats, so
 // everything captured automatically there is dropped. What the admin does
 // (business events), who they are and the errors they hit are still sent.
-const PRIVATE_PATH_PREFIX = '/admin'
+const PRIVATE_PATH_PREFIX = DASHBOARD_PATH
 const EVENTS_KEPT_ON_PRIVATE_PAGES = new Set<string>([...BUSINESS_EVENTS, '$identify', '$exception'])
 
 const isPrivatePage = () => window.location.pathname.startsWith(PRIVATE_PATH_PREFIX)

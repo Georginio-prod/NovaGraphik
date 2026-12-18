@@ -65,7 +65,7 @@ export const fr = {
       { label: 'Grille tarifaire', path: '/grille-tarifaire' },
       { label: 'Contact', path: '/contact' },
     ],
-    /** Labels decided in the code, over the ones written in /admin/navigation. */
+    /** Labels decided in the code, over the ones written in /espace-nova/navigation. */
     labels: { '/portfolios': 'Nos projets' } as Record<string, string>,
     /** Pages of the code added to the menu, before Contact. */
     added: [{ label: 'Location', path: '/location' }],
@@ -246,7 +246,7 @@ export const fr = {
     quote: (text: string) => `« ${text} »`,
     // Les mots de nos partenaires, affichés tels quels. `author_name` reprend
     // exactement le nom du partenaire (son logo s'affiche à côté). Un témoignage
-    // écrit dans /admin/partenaires sous ce nom remplace celui-ci.
+    // écrit dans /espace-nova/partenaires sous ce nom remplace celui-ci.
     testimonials: [
       {
         author_name: 'Pharmacie Aurore',

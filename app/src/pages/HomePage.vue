@@ -24,7 +24,7 @@ import { useI18n } from '@/i18n'
 const { isMobile, isTablet } = useViewport()
 const { t, localePath } = useI18n()
 
-// Services are editable from /admin/services and loaded from the API.
+// Services are editable from /espace-nova/services and loaded from the API.
 // The static fallback keeps the home rendering correctly while the API loads.
 const { items: liveServices, loaded: servicesLoaded, load: loadServices } = useServices()
 const SERVICES = computed(() =>
