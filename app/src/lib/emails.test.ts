@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatReceivedAt, quotation, replyButtons } from '../../../supabase/functions/_shared/email-template.ts'
+import { buildInvitationEmail } from '../../../supabase/functions/manage-admins/invitation-email.ts'
 import { buildOrderEmails, readOrder } from '../../../supabase/functions/notify-order/order-emails.ts'
 import { buildFeedbackEmail, readFeedback } from '../../../supabase/functions/send-feedback/feedback-email.ts'
 import { buildQuoteEmail, readQuoteRequest } from '../../../supabase/functions/send-quote/quote-email.ts'
@@ -138,5 +139,14 @@ describe('buildOrderEmails', () => {
 
     expect(customerEmail?.to).toBe('ama@exemple.com')
     expect(customerEmail?.html).toContain('NOVA10')
+  })
+})
+
+describe('buildInvitationEmail', () => {
+  it('gives the new admin their whole sign-in link', () => {
+    const email = buildInvitationEmail('ama@exemple.com', 'https://novagraphikvisu.com/bienvenue?token_hash=abc&type=invite')
+
+    expect(email.to).toBe('ama@exemple.com')
+    expect(email.html).toContain('href="https://novagraphikvisu.com/bienvenue?token_hash=abc&amp;type=invite"')
   })
 })
