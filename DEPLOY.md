@@ -78,6 +78,19 @@ la version majeure doit rester celle du Chrome visé par `puppeteer`.
 Elles servent au build, sitemap et pré-rendu compris. Cocher aussi **Preview** pour
 que les previews affichent le contenu.
 
+**Statistiques du tableau de bord** (bloc « Audience » de `/admin`) : la fonction
+Supabase `site-stats` lit cinq endpoints PostHog (`nova_audience_totals`,
+`nova_audience_daily`, `nova_audience_hourly`, `nova_audience_top_pages`,
+`nova_audience_countries`,
+projet 724817). Elle a besoin
+d'une clé personnelle PostHog (Settings → Personal API keys, scopes `endpoint:read`
+et `query:read`), gardée dans ses secrets et jamais dans le navigateur :
+
+```
+supabase functions deploy site-stats --project-ref <ref> --no-verify-jwt
+supabase secrets set POSTHOG_PERSONAL_API_KEY=phx_xxx --project-ref <ref>
+```
+
 **Domaine** (DNS chez Hostinger, le reste de la zone, dont les e-mails, ne change pas) :
 
 | Nom | Type | Valeur |
