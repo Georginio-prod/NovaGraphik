@@ -8,9 +8,11 @@ import {
   DEFAULT_GROUP_ICON,
   estimateQuote,
   groupPricingItems,
+  quoteEmailEstimate,
   quoteRequestMessage,
   quoteServices,
   STANDARD_DEADLINE,
+  visitorLanguage,
   type Deadline,
   type PricingGroup,
 } from '@/lib/quote'
@@ -160,6 +162,9 @@ function buildRequest(): QuoteRequest {
     phone: phone.value.trim(),
     services: quoteServices(estimate.value),
     message: quoteRequestMessage(notes.value, estimate.value, deadline.value, locale.value),
+    notes: notes.value.trim(),
+    language: visitorLanguage(locale.value),
+    estimate: quoteEmailEstimate(estimate.value, deadline.value),
   }
 }
 

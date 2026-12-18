@@ -10,6 +10,15 @@ export const SITE_HOST = 'novagraphikvisu.com'
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails'
 
+/** An image shown in the HTML through `cid:<contentId>`. */
+export interface InlineImage {
+  filename: string
+  contentId: string
+  contentType: string
+  /** Base64. */
+  content: string
+}
+
 export interface Email {
   to: string
   subject: string
@@ -28,7 +37,11 @@ export class EmailRejectedError extends Error {
   }
 }
 
-export async function sendEmail(apiKey: string, { to, subject, html, replyTo }: Email): Promise<void> {
+export async function sendEmail(
+  apiKey: string,
+  { to, subject, html, replyTo }: Email,
+  images: InlineImage[] = [],
+): Promise<void> {
   const response = await fetch(RESEND_ENDPOINT, {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
@@ -38,6 +51,12 @@ export async function sendEmail(apiKey: string, { to, subject, html, replyTo }: 
       subject,
       html,
       ...(replyTo ? { reply_to: replyTo } : {}),
+      attachments: images.map(({ filename, contentId, contentType, content }) => ({
+        filename,
+        content,
+        content_id: contentId,
+        content_type: contentType,
+      })),
     }),
   })
   if (!response.ok) throw new EmailRejectedError(response.status, await response.text())
