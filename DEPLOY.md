@@ -79,8 +79,9 @@ Elles servent au build, sitemap et pré-rendu compris. Cocher aussi **Preview** 
 que les previews affichent le contenu.
 
 **Statistiques du tableau de bord** (bloc « Audience » de `/admin`) : la fonction
-Supabase `site-stats` lit trois endpoints PostHog (`nova_audience_totals`,
-`nova_audience_daily`, `nova_audience_top_pages`, projet 724817). Elle a besoin
+Supabase `site-stats` lit quatre endpoints PostHog (`nova_audience_totals`,
+`nova_audience_daily`, `nova_audience_top_pages`, `nova_audience_countries`,
+projet 724817). Elle a besoin
 d'une clé personnelle PostHog (Settings → Personal API keys, scopes `endpoint:read`
 et `query:read`), gardée dans ses secrets et jamais dans le navigateur :
 

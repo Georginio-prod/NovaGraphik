@@ -28,11 +28,28 @@ export interface PageAudience {
   visitors: number
 }
 
+export interface CountryAudience {
+  /** ISO 3166 code from PostHog's GeoIP, null when the address gave no country. */
+  countryCode: string | null
+  visitors: number
+  pageviews: number
+}
+
 export interface SiteAudience {
   days: AudiencePeriod
   totals: AudienceTotals
   daily: DailyAudience[]
   pages: PageAudience[]
+  countries: CountryAudience[]
+}
+
+export interface RankedCountry {
+  /** Lowercase ISO code, for the flag; null for « Pays inconnu » and « Autres pays ». */
+  code: string | null
+  name: string
+  visitors: number
+  /** Part of all the period's visitors, from 0 to 1. */
+  share: number
 }
 
 export interface RankedPage extends PageAudience {
@@ -125,4 +142,59 @@ export function fillDailyGaps(daily: DailyAudience[], days: number, today: Date)
 export function trendPercent(current: number, previous: number): number | null {
   if (previous === 0) return null
   return Math.round(((current - previous) / previous) * 100)
+}
+
+// From this ratio on, « 3 fois plus » reads better than « +200 % ».
+const MULTIPLE_FROM_RATIO = 2
+
+/**
+ * The change from the previous period in plain words: « 7 fois plus »,
+ * « 12 % de plus », « 8 % de moins », « autant ». Null when there was nothing
+ * to compare with.
+ */
+export function describeTrend(current: number, previous: number): string | null {
+  const percent = trendPercent(current, previous)
+  if (percent === null) return null
+  if (percent === 0) return 'autant'
+  const ratio = current / previous
+  if (ratio >= MULTIPLE_FROM_RATIO) return `${formatDecimal(ratio)} fois plus`
+  return percent > 0 ? `${percent} % de plus` : `${-percent} % de moins`
+}
+
+function formatDecimal(value: number): string {
+  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(value)
+}
+
+const UNKNOWN_COUNTRY = 'Pays inconnu'
+const OTHER_COUNTRIES = 'Autres pays'
+const countryNames = new Intl.DisplayNames(['fr'], { type: 'region' })
+
+/** « Togo », « États-Unis »… from an ISO code; « Pays inconnu » without one. */
+export function countryName(countryCode: string | null): string {
+  if (!countryCode) return UNKNOWN_COUNTRY
+  try {
+    return countryNames.of(countryCode.toUpperCase()) ?? countryCode
+  } catch {
+    return countryCode // Not a region code Intl knows.
+  }
+}
+
+/** The countries with the most visitors; the rest are gathered in « Autres pays ». */
+export function rankCountries(countries: CountryAudience[], limit: number): RankedCountry[] {
+  const totalVisitors = countries.reduce((sum, country) => sum + country.visitors, 0)
+  const shareOf = (visitors: number) => (totalVisitors ? visitors / totalVisitors : 0)
+  const sorted = [...countries].sort((a, b) => b.visitors - a.visitors)
+  const hasOthers = sorted.length > limit
+  const shown = hasOthers ? sorted.slice(0, limit - 1) : sorted
+
+  const ranked: RankedCountry[] = shown.map(({ countryCode, visitors }) => ({
+    code: countryCode?.toLowerCase() ?? null,
+    name: countryName(countryCode),
+    visitors,
+    share: shareOf(visitors),
+  }))
+  if (!hasOthers) return ranked
+
+  const otherVisitors = sorted.slice(limit - 1).reduce((sum, country) => sum + country.visitors, 0)
+  return [...ranked, { code: null, name: OTHER_COUNTRIES, visitors: otherVisitors, share: shareOf(otherVisitors) }]
 }

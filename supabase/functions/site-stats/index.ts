@@ -1,5 +1,5 @@
 // Supabase Edge Function: the public site's audience, for the dashboard's
-// « Audience » panel. Reads three PostHog endpoints (saved HogQL queries over
+// « Audience » panel. Reads four PostHog endpoints (saved HogQL queries over
 // the $pageview events of novagraphikvisu.com) and returns them in one shape.
 //
 // The PostHog personal API key can read the whole PostHog project, so it stays
@@ -27,6 +27,7 @@ const ENDPOINTS = {
   totals: { name: 'nova_audience_totals', version: 1 },
   daily: { name: 'nova_audience_daily', version: 1 },
   topPages: { name: 'nova_audience_top_pages', version: 1 },
+  countries: { name: 'nova_audience_countries', version: 1 },
 } as const
 
 const PERIODS_IN_DAYS = [7, 30, 90]
@@ -76,8 +77,10 @@ async function readAudience(days: number) {
   const apiKey = Deno.env.get('POSTHOG_PERSONAL_API_KEY')
   if (!apiKey) throw new Error('POSTHOG_PERSONAL_API_KEY manquant dans les secrets de la fonction.')
 
-  const [totals, daily, topPages] = await Promise.all(
-    [ENDPOINTS.totals, ENDPOINTS.daily, ENDPOINTS.topPages].map((endpoint) => runEndpoint(apiKey, endpoint, days)),
+  const [totals, daily, topPages, countries] = await Promise.all(
+    [ENDPOINTS.totals, ENDPOINTS.daily, ENDPOINTS.topPages, ENDPOINTS.countries].map((endpoint) =>
+      runEndpoint(apiKey, endpoint, days),
+    ),
   )
   const [total] = rowsOf(totals)
   return {
@@ -98,6 +101,12 @@ async function readAudience(days: number) {
       path: String(row.path ?? '/'),
       pageviews: Number(row.pageviews),
       visitors: Number(row.visitors),
+    })),
+    // GeoIP gives no country for some visitors (VPN, unknown address): code null.
+    countries: rowsOf(countries).map((row) => ({
+      countryCode: row.country_code === null ? null : String(row.country_code),
+      visitors: Number(row.visitors),
+      pageviews: Number(row.pageviews),
     })),
   }
 }
