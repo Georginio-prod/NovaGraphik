@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatReceivedAt, quotation, replyButtons } from '../../../supabase/functions/_shared/email-template.ts'
+import { formatReceivedAt, quotation, renderEmail, replyButtons } from '../../../supabase/functions/_shared/email-template.ts'
 import { buildInvitationEmail } from '../../../supabase/functions/manage-admins/invitation-email.ts'
 import { buildOrderEmails, readOrder } from '../../../supabase/functions/notify-order/order-emails.ts'
 import { buildFeedbackEmail, readFeedback } from '../../../supabase/functions/send-feedback/feedback-email.ts'
@@ -32,7 +32,7 @@ function quoteHtml(overrides: Record<string, unknown> = {}): string {
 
 describe('formatReceivedAt', () => {
   it('gives the date and time in Lomé', () => {
-    expect(formatReceivedAt(RECEIVED_AT)).toBe('18 décembre 2026 à 13 h 35')
+    expect(formatReceivedAt(RECEIVED_AT)).toBe('18 décembre 2026 à 13\u00a0h\u00a035')
   })
 })
 
@@ -45,6 +45,15 @@ describe('replyButtons', () => {
 
   it('leaves WhatsApp out when the number has no country code', () => {
     expect(replyButtons({ ...contact, phone: '90 00 00 00' })).not.toContain('wa.me')
+  })
+})
+
+describe('renderEmail', () => {
+  it('still names Nova when the images are blocked', () => {
+    const html = renderEmail({ title: 'Titre', subtitle: 'Sous-titre', sections: [], footer: 'Pied' })
+    const withoutImages = html.replace(/<img[^>]*>/g, '')
+
+    expect(withoutImages).toContain('GRAPHIK')
   })
 })
 

@@ -1,6 +1,7 @@
 // The look of every e-mail the site sends: navy header with the Nova logo and the
 // compass, white body, light footer. Tables and inline styles only: mail apps
-// ignore most modern CSS.
+// ignore most modern CSS, and some (Gmail with a non-Google address) the whole
+// <style> block. The inline styles must therefore suit phones on their own.
 //
 // No Deno API here: the site's test suite imports this file too.
 
@@ -19,9 +20,13 @@ const COLORS = {
   page: '#e9efee',
   teal: '#02735e',
   lime: '#0cf25d',
+  compass: '#6dbc84',
 }
 const SERIF = "Georgia,'Times New Roman',serif"
 const SANS = 'Helvetica,Arial,sans-serif'
+const ROUNDED = "'Arial Rounded MT Bold',Helvetica,Arial,sans-serif"
+// The header images include this margin.
+const SIDE_PADDING = '32px'
 // Nova works from Lomé: dates are given in its time zone.
 const TIME_ZONE = 'Africa/Lome'
 
@@ -53,36 +58,57 @@ export function escapeHtml(text: string): string {
 export function formatReceivedAt(date: Date): string {
   const day = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: TIME_ZONE }).format(date)
   const time = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short', timeZone: TIME_ZONE }).format(date)
-  return `${day} à ${time.replace(':', ' h ')}`
+  return `${day} à ${time.replace(':', '\u00a0h\u00a0')}`
 }
 
 export function renderEmail({ title, subtitle, sections, footer }: EmailLayout): string {
   return `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
-<style>@media(max-width:520px){.outer{padding:0!important}.sheet{border-radius:0!important}.pad{padding-left:24px!important;padding-right:24px!important}.logo{padding-left:24px!important}.title{font-size:29px!important;line-height:35px!important}.button{display:block!important;margin:0 0 12px!important;text-align:center!important}}</style>
+<style>@media(max-width:520px){.button{display:block!important;margin:0 0 12px!important;text-align:center!important}}</style>
 </head>
 <body style="margin:0;background:${COLORS.page};font-family:${SANS}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="outer" align="center" style="padding:32px 16px">
-<table role="presentation" class="sheet" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:16px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden">
 ${header(title, subtitle)}
 ${sections.map(section).join('\n')}
-<tr><td style="height:40px;font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td class="pad" style="padding:22px 44px 26px;background:${COLORS.fog};color:${COLORS.slate};font-size:13px;line-height:20px">${escapeHtml(footer)}</td></tr>
+<tr><td style="height:28px;font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td style="padding:22px ${SIDE_PADDING} 26px;background:${COLORS.fog};color:${COLORS.slate};font-size:13px;line-height:20px">${escapeHtml(footer)}</td></tr>
 </table></td></tr></table>
 </body></html>`
 }
 
 function header(title: string, subtitle: string): string {
   return `<tr><td style="background:${COLORS.navy}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-<tr><td class="logo" valign="bottom" style="padding:36px 0 0 44px"><img src="cid:${LOGO_CONTENT_ID}" width="148" height="76" alt="Nova Graphik" style="display:block;border:0;color:#ffffff;font:22px ${SERIF}"></td>
-<td align="right" valign="top" style="line-height:0"><img src="cid:${COMPASS_CONTENT_ID}" width="200" height="120" alt="" style="display:block;border:0"></td></tr>
-<tr><td class="pad" colspan="2" style="padding:30px 44px 38px"><h1 class="title" style="margin:0;color:#ffffff;font:normal 34px/41px ${SERIF}">${escapeHtml(title)}</h1>
+<tr><td valign="top" style="line-height:0">${logo()}</td><td align="right" valign="top" style="line-height:0">${compass()}</td></tr>
+<tr><td colspan="2" style="padding:22px ${SIDE_PADDING} 32px"><h1 style="margin:0;color:#ffffff;font:normal 30px/37px ${SERIF}">${escapeHtml(title)}</h1>
 <p style="margin:12px 0 0;color:${COLORS.onNavy};font-size:14px;line-height:21px">${escapeHtml(subtitle)}</p></td></tr></table></td></tr>`
 }
 
+/**
+ * The logo image lies over the same logo written in HTML, and hides it. Mail apps
+ * that block images show the HTML one instead. The images touch the edges of the
+ * header and lose 2px on the other sides, so that the frame drawn around a blocked
+ * image does not show. Outlook cannot overlay: it only gets the image.
+ */
+function logo(): string {
+  return `<!--[if !mso]><!--><div style="max-width:0;max-height:0">${textLogo()}</div><!--<![endif]-->
+<div style="width:182px;height:118px;overflow:hidden"><img src="cid:${LOGO_CONTENT_ID}" width="184" height="120" alt="" style="display:inline-block;vertical-align:top;border:0"></div>`
+}
+
+function compass(): string {
+  return `<div dir="rtl" style="width:138px;height:118px;overflow:hidden"><img src="cid:${COMPASS_CONTENT_ID}" width="140" height="120" alt="" style="display:inline-block;vertical-align:top;border:0"></div>`
+}
+
+function textLogo(): string {
+  // `overflow:hidden` sits the ring on the baseline of the letters, whatever the font.
+  const ring = `display:inline-block;overflow:hidden;width:18px;height:18px;margin:0 2px 0 3px;border:8px solid #ffffff;border-radius:50%;color:${COLORS.compass};font:normal 22px/18px ${SANS};letter-spacing:0;text-align:center`
+  return `<div style="width:148px;padding:36px 0 0 ${SIDE_PADDING};color:#ffffff;white-space:nowrap"><div style="font:bold 43px/44px ${ROUNDED};letter-spacing:-1px">N<span style="${ring}">&#10038;</span>VA</div>
+<div style="padding-top:8px;font:bold 14px/16px ${ROUNDED};letter-spacing:3px">GRAPHIK<span style="font-family:${SANS};font-weight:normal;letter-spacing:1px">VISU</span></div></div>`
+}
+
 function section(html: string): string {
-  return `<tr><td class="pad" style="padding:34px 44px 0">${html}</td></tr>`
+  return `<tr><td style="padding:32px ${SIDE_PADDING} 0">${html}</td></tr>`
 }
 
 export function heading(text: string): string {
@@ -135,7 +161,7 @@ export function link(href: string, text: string): string {
 }
 
 export function primaryButton(href: string, text: string): string {
-  return button(href, text, `margin-right:10px;background:${COLORS.lime};padding:15px 26px`)
+  return button(href, text, `background:${COLORS.lime};padding:15px 26px`)
 }
 
 export function secondaryButton(href: string, text: string): string {
@@ -143,7 +169,7 @@ export function secondaryButton(href: string, text: string): string {
 }
 
 function button(href: string, text: string, style: string): string {
-  return `<a class="button" href="${escapeHtml(href)}" style="display:inline-block;color:${COLORS.navy};font-weight:bold;font-size:15px;line-height:20px;border-radius:99px;text-decoration:none;${style}">${escapeHtml(text)}</a>`
+  return `<a class="button" href="${escapeHtml(href)}" style="display:inline-block;margin:0 10px 12px 0;color:${COLORS.navy};font-weight:bold;font-size:15px;line-height:20px;border-radius:99px;text-decoration:none;${style}">${escapeHtml(text)}</a>`
 }
 
 export function emailLink(email: string): string {

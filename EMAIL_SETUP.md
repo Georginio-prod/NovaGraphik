@@ -26,6 +26,7 @@ exposée au navigateur.
   `notify-order/order-emails.ts`, `manage-admins/invitation-email.ts` (testés par `app/src/lib/emails.test.ts`)
 - Logo et boussole de l'en-tête : `app/public/assets/email/`. Ils sont joints à chaque e-mail
   (`_shared/email-images.ts`), car les messageries masquent les images à télécharger.
+  Certaines bloquent aussi les images jointes : le logo est alors écrit en HTML, dessous.
   Mettre le site en ligne avant les fonctions si ces images changent.
 
 ## Domaine d'envoi `novagraphikvisu.com` (obligatoire)
