@@ -21,8 +21,12 @@ exposée au navigateur.
 
 ## Fichiers
 - Expéditeur, adresse de réception et envoi Resend (partagés) : `supabase/functions/_shared/email.ts`
-- Fonctions : `supabase/functions/send-quote/index.ts`, `supabase/functions/notify-order/index.ts`
-- Logo de l'e-mail : `…/storage/v1/object/public/media/email-logo.png`
+- Design commun (en-tête, tableaux, boutons) : `supabase/functions/_shared/email-template.ts`
+- Contenu de chaque e-mail : `send-quote/quote-email.ts`, `send-feedback/feedback-email.ts`,
+  `notify-order/order-emails.ts` (testés par `app/src/lib/emails.test.ts`)
+- Logo et boussole de l'en-tête : `app/public/assets/email/`. Ils sont joints à chaque e-mail
+  (`_shared/email-images.ts`), car les messageries masquent les images à télécharger.
+  Mettre le site en ligne avant les fonctions si ces images changent.
 
 ## Domaine d'envoi `novagraphikvisu.com` (obligatoire)
 Resend n'envoie depuis `contact@novagraphikvisu.com` que si le domaine est
@@ -45,6 +49,7 @@ L'expéditeur se change à un seul endroit : `EMAIL_FROM` dans `_shared/email.ts
 ```bash
 supabase functions deploy send-quote --project-ref iksyoxumzctnwxeziiad --no-verify-jwt
 supabase functions deploy notify-order --project-ref iksyoxumzctnwxeziiad --no-verify-jwt
+supabase functions deploy send-feedback --project-ref iksyoxumzctnwxeziiad --no-verify-jwt
 # changer la clé Resend :
 supabase secrets set RESEND_API_KEY=re_xxx --project-ref iksyoxumzctnwxeziiad
 ```

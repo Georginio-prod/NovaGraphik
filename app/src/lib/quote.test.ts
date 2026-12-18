@@ -12,6 +12,7 @@ import {
   lineLabel,
   parsePrice,
   priceBatch,
+  quoteEmailEstimate,
   quoteRecap,
   quoteRequestMessage,
   quoteServices,
@@ -222,6 +223,52 @@ describe('quoteServices', () => {
 
   it('shows a dash when nothing is selected', () => {
     expect(quoteServices(estimateQuote([], NO_RUSH))).toBe('Aucune prestation')
+  })
+})
+
+describe('quoteEmailEstimate', () => {
+  const logo = { name: 'Logo professionnel', price: '25 000' }
+  const affiche = { name: 'Affiche grand format', price: 'Sur devis' }
+
+  const spaced = (line?: { label: string; price: string }) =>
+    line && { label: plainSpaces(line.label), price: plainSpaces(line.price) }
+
+  it('is empty when nothing is selected', () => {
+    expect(quoteEmailEstimate(estimateQuote([], NO_RUSH), NO_RUSH)).toBeNull()
+  })
+
+  it('gives each prestation its price', () => {
+    const email = quoteEmailEstimate(estimateQuote([logo, affiche], NO_RUSH), NO_RUSH)
+
+    expect(email?.lines.map(spaced)).toEqual([
+      { label: 'Logo professionnel', price: '25 000 FCFA' },
+      { label: 'Affiche grand format', price: 'Sur devis' },
+    ])
+  })
+
+  it('shows what the express deadline adds', () => {
+    const email = quoteEmailEstimate(estimateQuote([logo], URGENT), URGENT)
+
+    expect(spaced(email?.deadline)).toEqual({ label: 'Délai : Express (24 h), +20 %', price: '+5 000 FCFA' })
+    expect(spaced(email?.total)).toEqual({ label: 'Estimation', price: '30 000 FCFA' })
+  })
+
+  it('keeps the normal price on the standard deadline', () => {
+    const email = quoteEmailEstimate(estimateQuote([logo], NO_RUSH), NO_RUSH)
+
+    expect(spaced(email?.deadline)).toEqual({ label: 'Délai : Pas pressé (48 h)', price: 'prix normal' })
+  })
+
+  it('says when the total leaves out prestations on quote', () => {
+    const email = quoteEmailEstimate(estimateQuote([logo, affiche], NO_RUSH), NO_RUSH)
+
+    expect(email?.total.label).toBe('Estimation (hors éléments sur devis)')
+  })
+
+  it('has no figure when everything is on quote', () => {
+    const email = quoteEmailEstimate(estimateQuote([affiche], NO_RUSH), NO_RUSH)
+
+    expect(email?.total).toEqual({ label: 'Estimation', price: 'Sur devis' })
   })
 })
 

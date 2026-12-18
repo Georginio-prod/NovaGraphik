@@ -1,6 +1,7 @@
 import type { PricingItem } from './api'
 import { getLocale, localeTag, messagesFor } from '@/i18n'
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales'
+import type { PriceLine, QuoteEmailEstimate } from '../../../supabase/functions/send-quote/quote-email.ts'
 
 // Instant quote estimate behind the configurator, built from the public pricing
 // grid (/espace-nova/tarifs). Grid prices are free text written by the admin:
@@ -252,21 +253,53 @@ export function quoteServices(estimate: QuoteEstimate): string {
   return estimate.lines.map((line) => lineLabel(line, DEFAULT_LOCALE)).join(', ') || messagesFor(DEFAULT_LOCALE).quote.noService
 }
 
-/** Message of the quote request email: the visitor's language, their own notes, then the estimate recap. */
+/** The estimate laid out line by line in the quote request email; null when nothing is selected. */
+export function quoteEmailEstimate(estimate: QuoteEstimate, deadline: Deadline): QuoteEmailEstimate | null {
+  if (!estimate.lines.length) return null
+  const { recapEstimate, recapExcludingOnQuote, onQuote } = messagesFor(DEFAULT_LOCALE).quote
+  return {
+    lines: estimate.lines.map((line) => ({
+      label: lineLabel(line, DEFAULT_LOCALE),
+      price: formatPrice(line.price, DEFAULT_LOCALE),
+    })),
+    deadline: deadlinePriceLine(estimate, deadline),
+    total: {
+      label: estimate.total && estimate.hasOnQuote ? `${recapEstimate}${recapExcludingOnQuote}` : recapEstimate,
+      price: estimate.total ? formatRange(estimate.total, DEFAULT_LOCALE) : onQuote,
+    },
+  }
+}
+
+function deadlinePriceLine({ adjustment }: QuoteEstimate, deadline: Deadline): PriceLine {
+  const { recapDeadline, noSurcharge } = messagesFor(DEFAULT_LOCALE).quote
+  const label = `${recapDeadline} : ${deadlineLabel(deadline, DEFAULT_LOCALE)}`
+  if (!adjustment) return { label, price: noSurcharge }
+  return {
+    label: `${label}, ${formatAdjustmentRate(deadline.priceAdjustmentRate)}`,
+    price: formatSignedRange(adjustment, DEFAULT_LOCALE),
+  }
+}
+
+/**
+ * The whole request as plain text, for the fallback email: the visitor's
+ * language, their own notes, then the estimate recap.
+ */
 export function quoteRequestMessage(
   notes: string,
   estimate: QuoteEstimate,
   deadline: Deadline,
   visitorLocale: Locale = DEFAULT_LOCALE,
 ): string {
+  const language = visitorLanguage(visitorLocale)
+  const languageNote = language && `Langue du visiteur : ${language}`
   const recap = estimate.lines.length ? quoteRecap(estimate, deadline, DEFAULT_LOCALE) : ''
-  return [visitorLanguageNote(visitorLocale), notes.trim(), recap].filter(Boolean).join('\n\n')
+  return [languageNote, notes.trim(), recap].filter(Boolean).join('\n\n')
 }
 
-function visitorLanguageNote(visitorLocale: Locale): string {
+/** The visitor's language, named in French ("anglais"); empty when it is French. */
+export function visitorLanguage(visitorLocale: Locale): string {
   if (visitorLocale === DEFAULT_LOCALE) return ''
-  const languageName = new Intl.DisplayNames([localeTag(DEFAULT_LOCALE)], { type: 'language' }).of(visitorLocale)
-  return `Langue du visiteur : ${languageName}`
+  return new Intl.DisplayNames([localeTag(DEFAULT_LOCALE)], { type: 'language' }).of(visitorLocale) ?? visitorLocale
 }
 
 function toAmount(text: string): number {

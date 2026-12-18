@@ -1,6 +1,7 @@
 import { NOVA_CONTACT_EMAIL } from '@/composables/useContacts'
 import { sendToNovaInbox } from '@/lib/formSubmit'
 import { supabase } from '@/lib/supabase'
+import type { QuoteEmailEstimate } from '../../../supabase/functions/send-quote/quote-email.ts'
 
 // Quote requests are emailed to Nova's inbox by the `send-quote` Supabase Edge
 // Function, which builds a branded HTML email (Nova logo + a "Télécharger la
@@ -14,7 +15,13 @@ export interface QuoteRequest {
   email: string
   phone: string
   services: string
+  /** The whole request as plain text, for the FormSubmit fallback. */
   message: string
+  /** What the visitor wrote. */
+  notes: string
+  /** The visitor's language, when it is not French. */
+  language: string
+  estimate: QuoteEmailEstimate | null
 }
 
 interface UploadedAttachment {
