@@ -23,7 +23,7 @@ exposée au navigateur.
 - Expéditeur, adresse de réception et envoi Resend (partagés) : `supabase/functions/_shared/email.ts`
 - Design commun (en-tête, tableaux, boutons) : `supabase/functions/_shared/email-template.ts`
 - Contenu de chaque e-mail : `send-quote/quote-email.ts`, `send-feedback/feedback-email.ts`,
-  `notify-order/order-emails.ts` (testés par `app/src/lib/emails.test.ts`)
+  `notify-order/order-emails.ts`, `manage-admins/invitation-email.ts` (testés par `app/src/lib/emails.test.ts`)
 - Logo et boussole de l'en-tête : `app/public/assets/email/`. Ils sont joints à chaque e-mail
   (`_shared/email-images.ts`), car les messageries masquent les images à télécharger.
   Mettre le site en ligne avant les fonctions si ces images changent.

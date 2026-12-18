@@ -17,6 +17,8 @@ import { createClient, type SupabaseClient, type User } from 'npm:@supabase/supa
 import { isAdminRequest, isOwnerRequest } from '../_shared/admin-auth.ts'
 import { DASHBOARD_WELCOME_PATH } from '../_shared/dashboard-paths.ts'
 import { SITE_HOST, sendEmail } from '../_shared/email.ts'
+import { loadHeaderImages } from '../_shared/email-images.ts'
+import { buildInvitationEmail } from './invitation-email.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -27,7 +29,6 @@ const CORS = {
 const PRODUCTION_ORIGIN = `https://${SITE_HOST}`
 // The invitation link opens the site the owner invited from, if it is one of ours.
 const SITE_ORIGINS = [PRODUCTION_ORIGIN, `https://www.${SITE_HOST}`, 'http://localhost:5180']
-const LOGO = 'https://iksyoxumzctnwxeziiad.supabase.co/storage/v1/object/public/media/email-logo.png'
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const EMAIL_ALREADY_REGISTERED = 'email_exists'
 
@@ -101,7 +102,7 @@ async function inviteAdmin(db: SupabaseClient, email: string, siteOrigin: string
   if (error) throw new Error(`Ajout de ${email} impossible : ${error.message}`)
 
   const welcomeUrl = `${siteOrigin}${DASHBOARD_WELCOME_PATH}?${new URLSearchParams({ token_hash: hashedToken, type })}`
-  await sendEmail(Deno.env.get('RESEND_API_KEY')!, buildInvitationEmail(email, welcomeUrl))
+  await sendEmail(Deno.env.get('RESEND_API_KEY')!, buildInvitationEmail(email, welcomeUrl), await loadHeaderImages())
 
   const { data, error: readError } = await db.from('admins').select('role, created_at').eq('user_id', user.id).single()
   if (readError) throw new Error(`Lecture de ${email} impossible : ${readError.message}`)
@@ -160,37 +161,6 @@ function emailOf(value: unknown): string {
 function siteOriginOf(req: Request): string {
   const origin = req.headers.get('Origin') ?? ''
   return SITE_ORIGINS.includes(origin) ? origin : PRODUCTION_ORIGIN
-}
-
-function buildInvitationEmail(to: string, welcomeUrl: string) {
-  return {
-    to,
-    subject: 'Votre accès au tableau de bord Nova Graphik',
-    html: `<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
-</head>
-<body style="margin:0;padding:24px;background:#eef2f1;font-family:Arial,Helvetica,sans-serif">
-  <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e6ecec;border-radius:12px;overflow:hidden">
-    <div style="background:#ffffff;padding:26px;text-align:center">
-      <img src="${LOGO}" alt="Nova Graphik" width="190" style="display:block;margin:0 auto;background:#ffffff"/>
-    </div>
-    <div style="background:#022c3d;height:4px;font-size:0;line-height:0">&nbsp;</div>
-    <div style="padding:28px;background:#ffffff;color:#0c1a1f;font-size:15px;line-height:1.55">
-      <h2 style="color:#022c3d;margin:0 0 12px;font-size:20px">Vous avez accès au tableau de bord</h2>
-      <p style="margin:0 0 12px">Nova Graphik vous invite à gérer le contenu du site ${SITE_HOST}.</p>
-      <p style="margin:0 0 12px">Cliquez sur le bouton pour choisir votre mot de passe. Vous activerez ensuite la double authentification avec une application comme Google Authenticator.</p>
-      <div style="margin:24px 0;text-align:center">
-        <a href="${welcomeUrl}" style="display:inline-block;background:#022c3d;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px;font-size:14px">Choisir mon mot de passe</a>
-      </div>
-      <p style="margin:0;color:#6b7d83;font-size:13px">Ce lien ne sert qu’une fois et expire rapidement. S’il ne marche plus, demandez une nouvelle invitation.</p>
-    </div>
-    <div style="background:#f1f5f4;padding:16px;text-align:center;color:#8aa1a4;font-size:11px">
-      Vous n’attendiez pas cet e-mail ? Ignorez-le : sans ce lien, personne ne peut utiliser votre accès.
-    </div>
-  </div>
-</body></html>`,
-  }
 }
 
 function statusOf(error: unknown): number {
