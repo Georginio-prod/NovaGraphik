@@ -10,7 +10,7 @@ export type ReviewField = 'author_name' | 'rating' | 'message'
 
 /**
  * Saves a visitor's review. It stays hidden until the admin publishes it from
- * /admin/avis (the database refuses any other column from a visitor).
+ * /espace-nova/avis (the database refuses any other column from a visitor).
  */
 export async function submitReview(review: NewReview): Promise<void> {
   const { error } = await supabase.from('reviews').insert(cleanReview(review))

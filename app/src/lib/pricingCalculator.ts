@@ -3,7 +3,7 @@ import { priceBatch } from './quote'
 
 // Starting lists of the pricing page's calculator: a typical project picks the
 // grid prestations it usually needs, which the visitor then adjusts. Prestations
-// are found by their French name in the grid (/admin/tarifs); one the grid no
+// are found by their French name in the grid (/espace-nova/tarifs); one the grid no
 // longer has is simply left out.
 
 export type StarterId = 'brand' | 'event' | 'social' | 'web' | 'blank'

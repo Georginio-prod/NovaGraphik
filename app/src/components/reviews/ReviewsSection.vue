@@ -14,7 +14,7 @@ import ReviewSpotlight from './ReviewSpotlight.vue'
 import ReviewDialog from './ReviewDialog.vue'
 import { useI18n } from '@/i18n'
 
-// Client reviews published from /admin/avis, newest first, and the form to
+// Client reviews published from /espace-nova/avis, newest first, and the form to
 // leave one. Reading pauses while the visitor hovers, focuses or writes.
 const RING_SEATS = 12
 

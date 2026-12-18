@@ -10,6 +10,7 @@
 //   # RESEND_API_KEY is already set for send-quote; reused here.
 
 import { NOVA_INBOX, SITE_HOST, sendEmail } from '../_shared/email.ts'
+import { dashboardPath } from '../_shared/dashboard-paths.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -17,7 +18,7 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 const LOGO = 'https://iksyoxumzctnwxeziiad.supabase.co/storage/v1/object/public/media/email-logo.png'
-const ADMIN_URL = `https://${SITE_HOST}/admin/retours`
+const ADMIN_URL = `https://${SITE_HOST}${dashboardPath('retours')}`
 const TOPICS: Record<string, string> = { site: 'Le site web', services: 'Nos prestations', other: 'Autre chose' }
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

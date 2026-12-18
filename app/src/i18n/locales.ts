@@ -1,4 +1,5 @@
 import ENGLISH_SEGMENTS from './english-segments.json'
+import { DASHBOARD_PATH } from '@/lib/dashboardPaths'
 
 // Supported languages and the URL scheme that carries them.
 // ----------------------------------------------------------------------------
@@ -29,7 +30,7 @@ const FR_SEGMENTS: Record<string, string> = Object.fromEntries(
 )
 
 // Areas that exist in one language only (the French back office).
-const UNTRANSLATED_AREAS = ['/admin']
+const UNTRANSLATED_AREAS = [DASHBOARD_PATH]
 
 export function isLocale(value: unknown): value is Locale {
   return LOCALES.includes(value as Locale)

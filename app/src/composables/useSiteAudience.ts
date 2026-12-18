@@ -1,10 +1,9 @@
 import { ref } from 'vue'
-import { FunctionsHttpError } from '@supabase/supabase-js'
-import { supabase } from '@/lib/supabase'
+import { invokeEdgeFunction } from '@/lib/edgeFunctions'
 import { captureError } from '@/lib/analytics'
 import type { AudiencePeriod, SiteAudience } from '@/lib/audience'
 
-// The `site-stats` Edge Function holds the PostHog key and answers signed-in
+// The `site-stats` Edge Function holds the PostHog key and answers
 // admins only (see supabase/functions/site-stats).
 const FUNCTION_NAME = 'site-stats'
 
@@ -30,16 +29,6 @@ export function useSiteAudience() {
   return { audience, loading, error, load }
 }
 
-async function fetchAudience(days: AudiencePeriod): Promise<SiteAudience> {
-  const { data, error } = await supabase.functions.invoke<SiteAudience>(FUNCTION_NAME, { body: { days } })
-  if (error) throw new Error(await reasonOf(error))
-  if (!data) throw new Error('réponse vide.')
-  return data
-}
-
-/** The function's own message (« POSTHOG_PERSONAL_API_KEY manquant… ») rather than a bare status code. */
-async function reasonOf(error: Error): Promise<string> {
-  if (!(error instanceof FunctionsHttpError)) return error.message
-  const body = await (error.context as Response).json().catch(() => null)
-  return body?.error ?? error.message
+function fetchAudience(days: AudiencePeriod): Promise<SiteAudience> {
+  return invokeEdgeFunction<SiteAudience>(FUNCTION_NAME, { days })
 }

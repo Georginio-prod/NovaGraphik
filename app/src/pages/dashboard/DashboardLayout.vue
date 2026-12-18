@@ -3,36 +3,38 @@ import { useRoute, useRouter, RouterLink, RouterView } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import NIcon from '@/components/base/NIcon.vue'
 import LogoNova from '@/components/base/LogoNova.vue'
+import { DASHBOARD_LOGIN_PATH, DASHBOARD_PATH, dashboardPath } from '@/lib/dashboardPaths'
 
 const route = useRoute()
 const router = useRouter()
 const { logout } = useAuth()
 
 const NAV: [string, string, string][] = [
-  ['layout-dashboard', "Vue d'ensemble", '/admin'],
-  ['file-text', 'Pages', '/admin/pages'],
-  ['sparkles', 'Services', '/admin/services'],
-  ['image', 'Portfolios', '/admin/portfolio'],
-  ['users', 'Équipe', '/admin/team'],
-  ['pen-line', 'Blogs', '/admin/blogs'],
-  ['megaphone', 'Promotions', '/admin/promotions'],
-  ['inbox', 'Commandes', '/admin/commandes'],
-  ['award', 'Partenaires', '/admin/partenaires'],
-  ['tag', 'Tarifs', '/admin/tarifs'],
-  ['circle-help', 'FAQ', '/admin/faq'],
-  ['star', 'Avis clients', '/admin/avis'],
-  ['lightbulb', 'Retours visiteurs', '/admin/retours'],
-  ['menu', 'Navigation', '/admin/navigation'],
-  ['layers', 'Pied de page', '/admin/footer'],
-  ['settings', 'Réglages', '/admin/settings'],
+  ['layout-dashboard', "Vue d'ensemble", dashboardPath()],
+  ['file-text', 'Pages', dashboardPath('pages')],
+  ['sparkles', 'Services', dashboardPath('services')],
+  ['image', 'Portfolios', dashboardPath('portfolio')],
+  ['users', 'Équipe', dashboardPath('team')],
+  ['pen-line', 'Blogs', dashboardPath('blogs')],
+  ['megaphone', 'Promotions', dashboardPath('promotions')],
+  ['inbox', 'Commandes', dashboardPath('commandes')],
+  ['award', 'Partenaires', dashboardPath('partenaires')],
+  ['tag', 'Tarifs', dashboardPath('tarifs')],
+  ['circle-help', 'FAQ', dashboardPath('faq')],
+  ['star', 'Avis clients', dashboardPath('avis')],
+  ['lightbulb', 'Retours visiteurs', dashboardPath('retours')],
+  ['menu', 'Navigation', dashboardPath('navigation')],
+  ['layers', 'Pied de page', dashboardPath('footer')],
+  ['settings', 'Réglages', dashboardPath('settings')],
+  ['shield-check', 'Accès', dashboardPath('acces')],
 ]
 
 function isActive(path: string) {
-  return path === '/admin' ? route.path === '/admin' : route.path.startsWith(path)
+  return path === DASHBOARD_PATH ? route.path === DASHBOARD_PATH : route.path.startsWith(path)
 }
 async function signOut() {
   await logout()
-  router.push('/admin/login')
+  router.push(DASHBOARD_LOGIN_PATH)
 }
 </script>
 
@@ -42,7 +44,7 @@ async function signOut() {
     <aside
       class="hidden min-[901px]:flex w-[248px] shrink-0 sticky top-0 h-screen box-border flex-col bg-nova-navy-900 text-white py-6 px-4"
     >
-      <RouterLink to="/admin">
+      <RouterLink :to="DASHBOARD_PATH">
         <LogoNova variant="white" interactive class="w-[128px] mx-2 mb-7 mt-1.5 block" />
       </RouterLink>
       <nav class="flex flex-col gap-1">

@@ -8,7 +8,7 @@ import NIcon from '@/components/base/NIcon.vue'
 import NSectionHeader from '@/components/base/NSectionHeader.vue'
 import { useI18n } from '@/i18n'
 
-// The first questions of the FAQ (in the order set in /admin/faq), one open at
+// The first questions of the FAQ (in the order set in /espace-nova/faq), one open at
 // a time; the full list lives on /faq.
 const HOME_QUESTION_COUNT = 5
 

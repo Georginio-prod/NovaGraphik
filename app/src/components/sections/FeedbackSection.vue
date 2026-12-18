@@ -24,7 +24,7 @@ import { localeTag, useI18n } from '@/i18n'
 
 // « Donnez-nous votre avis » : a visitor tells Nova what to improve on the site
 // or in the services. The message is emailed to contact@novagraphikvisu.com and
-// saved for /admin/retours; once the admin publishes it, it shows below the
+// saved for /espace-nova/retours; once the admin publishes it, it shows below the
 // form, with the visitor's name or anonymously, as they chose. E-mail and phone
 // are never published: they are only there to answer.
 const { t, locale } = useI18n()

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteComponent, type RouteRecordRaw } from 'vue-router'
-import { useAuth } from './composables/useAuth'
+import { useDashboardAccess } from './composables/useDashboardAccess'
+import { DASHBOARD_LOGIN_PATH, DASHBOARD_PATH, DASHBOARD_WELCOME_PATH } from './lib/dashboardPaths'
 import { startLoading, doneLoading } from './composables/useLoadingBar'
 import { ScrollTrigger } from './lib/gsap'
 import { setLocale, type Messages } from './i18n'
@@ -56,9 +57,15 @@ const publicRoutes: RouteRecordRaw[] = LOCALES.flatMap((locale) =>
 )
 
 const adminRoutes: RouteRecordRaw[] = [
-  { path: '/admin/login', name: 'login', component: () => import('./pages/LoginPage.vue'), meta: { bare: true, noindex: true } },
+  { path: DASHBOARD_LOGIN_PATH, name: 'login', component: () => import('./pages/LoginPage.vue'), meta: { bare: true, noindex: true } },
   {
-    path: '/admin',
+    path: DASHBOARD_WELCOME_PATH,
+    name: 'welcome',
+    component: () => import('./pages/WelcomePage.vue'),
+    meta: { bare: true, noindex: true },
+  },
+  {
+    path: DASHBOARD_PATH,
     component: () => import('./pages/dashboard/DashboardLayout.vue'),
     meta: { bare: true, requiresAdmin: true, noindex: true },
     children: [
@@ -78,6 +85,7 @@ const adminRoutes: RouteRecordRaw[] = [
       { path: 'navigation', name: 'dash-navigation', component: () => import('./pages/dashboard/DashboardNavigation.vue') },
       { path: 'footer', name: 'dash-footer', component: () => import('./pages/dashboard/DashboardFooter.vue') },
       { path: 'settings', name: 'dash-settings', component: () => import('./pages/dashboard/DashboardSettings.vue') },
+      { path: 'acces', name: 'dash-acces', component: () => import('./pages/dashboard/DashboardAccess.vue') },
     ],
   },
 ]
@@ -128,14 +136,10 @@ router.beforeEach(async (to) => {
   // The language follows the URL, and is set before the page renders.
   setLocale(to.meta.locale ?? localeFromPath(to.path))
 
-  // Auth guard: the admin area is reserved for authenticated users (Supabase).
-  const { isAuthenticated, ensureSession } = useAuth()
-  await ensureSession()
-  if (to.meta.requiresAdmin && !isAuthenticated.value) {
-    return { path: '/admin/login', query: { redirect: to.fullPath } }
-  }
-  if (to.name === 'login' && isAuthenticated.value) {
-    return { path: '/admin' }
+  // The dashboard is for admins who passed double authentication; the login
+  // page takes everyone else through the steps they still have to do.
+  if (to.meta.requiresAdmin && !(await useDashboardAccess().hasAccess())) {
+    return { path: DASHBOARD_LOGIN_PATH, query: { redirect: to.fullPath } }
   }
   return true
 })

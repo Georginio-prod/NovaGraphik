@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { localeFromPath, localePath } from './locales'
+import { dashboardPath } from '@/lib/dashboardPaths'
 
 describe('localePath', () => {
   it('prefixes English pages and translates their first segment', () => {
@@ -36,7 +37,7 @@ describe('localePath', () => {
   it('leaves external links, anchors and the back office alone', () => {
     expect(localePath('https://wa.me/228', 'en')).toBe('https://wa.me/228')
     expect(localePath('#realisations', 'en')).toBe('#realisations')
-    expect(localePath('/admin/pages', 'en')).toBe('/admin/pages')
+    expect(localePath(dashboardPath('pages'), 'en')).toBe(dashboardPath('pages'))
   })
 })
 

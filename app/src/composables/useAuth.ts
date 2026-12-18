@@ -1,7 +1,9 @@
-import { ref, computed } from 'vue'
-import type { Session, User } from '@supabase/supabase-js'
+import { ref } from 'vue'
+import type { EmailOtpType, Session, User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { identifyUser, resetIdentity } from '@/lib/analytics'
+
+const INVALID_CREDENTIALS = 'invalid_credentials'
 
 // Module-level singleton state, kept in sync with the Supabase session.
 const session = ref<Session | null>(null)
@@ -48,15 +50,23 @@ function startInit() {
 startInit()
 
 export function useAuth() {
-  // With a single shared credential, any authenticated user is an admin.
-  const isAuthenticated = computed(() => !!session.value)
-  const isAdmin = computed(() => !!user.value)
-
   async function login(email: string, password: string): Promise<User> {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) throw new Error(error.message)
+    if (error) throw new Error(error.code === INVALID_CREDENTIALS ? 'E-mail ou mot de passe incorrect.' : error.message)
     applySession(data.session)
     return data.user
+  }
+
+  /** Opens a session from the one-time link of an invitation (or a resent one). */
+  async function signInWithEmailLink(tokenHash: string, type: EmailOtpType): Promise<void> {
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
+    if (error) throw new Error(error.message)
+    applySession(data.session)
+  }
+
+  async function changePassword(password: string): Promise<void> {
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) throw new Error(error.message)
   }
 
   async function logout(): Promise<void> {
@@ -70,5 +80,5 @@ export function useAuth() {
     return user.value
   }
 
-  return { session, user, ready, isAdmin, isAuthenticated, login, logout, ensureSession }
+  return { session, user, ready, login, signInWithEmailLink, changePassword, logout, ensureSession }
 }

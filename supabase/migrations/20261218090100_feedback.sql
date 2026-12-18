@@ -43,24 +43,24 @@ create trigger feedback_public_name before insert or update on public.feedback
 
 alter table public.feedback enable row level security;
 
--- Tout le monde lit les retours publiés ; l'admin lit tout.
+-- Tout le monde lit les retours publiés ; un admin lit tout.
 drop policy if exists feedback_read on public.feedback;
 create policy feedback_read on public.feedback for select
-  using (visible = 1 or auth.role() = 'authenticated');
+  using (visible = 1 or (select public.is_admin()));
 
 -- Un visiteur ajoute un retour masqué et « à traiter » : publier reste le choix de l'admin.
 drop policy if exists feedback_insert on public.feedback;
 create policy feedback_insert on public.feedback for insert
-  with check ((visible = 0 and handled = 0) or auth.role() = 'authenticated');
+  with check ((visible = 0 and handled = 0) or (select public.is_admin()));
 
 drop policy if exists feedback_write on public.feedback;
 create policy feedback_write on public.feedback for update
-  using (auth.role() = 'authenticated')
-  with check (auth.role() = 'authenticated');
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
 
 drop policy if exists feedback_delete on public.feedback;
 create policy feedback_delete on public.feedback for delete
-  using (auth.role() = 'authenticated');
+  using ((select public.is_admin()));
 
 -- Un visiteur écrit les champs du formulaire, et ne relit que la partie publique :
 -- ni le nom saisi, ni l'e-mail, ni le téléphone.
@@ -76,7 +76,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if auth.role() <> 'authenticated' and (
+  if not public.is_admin() and (
     select count(*) from public.feedback where created_at > now() - interval '1 hour'
   ) >= 30 then
     raise exception 'Trop de messages reçus en peu de temps, réessayez plus tard.' using errcode = 'P0001';

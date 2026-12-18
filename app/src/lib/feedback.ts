@@ -18,7 +18,7 @@ const TOPIC_LABELS: Record<FeedbackTopic, string> = { site: 'Le site web', servi
 
 /**
  * Sends a visitor's feedback two ways at once: emailed to
- * contact@novagraphikvisu.com and saved for /admin/retours (where the admin
+ * contact@novagraphikvisu.com and saved for /espace-nova/retours (where the admin
  * publishes it, once the `feedback` table exists). It only fails if both fail,
  * so a message is never lost to one broken channel. Resolves to whether it was
  * saved, i.e. whether it can be published.

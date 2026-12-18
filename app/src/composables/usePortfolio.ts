@@ -7,7 +7,7 @@ import { localizeRows } from '@/i18n/content'
 const CACHE_KEY = 'portfolio:items'
 
 // The team's personal portfolios are entered among the projects in
-// /admin/portfolio, under the "Portfolio" category (in French). The site shows
+// /espace-nova/portfolio, under the "Portfolio" category (in French). The site shows
 // them apart, under "Nos portfolios", and keeps them out of the projects.
 const PERSONAL_PORTFOLIO_CATEGORY = 'portfolio'
 const isPersonalPortfolio = (row: PortfolioItem) => row.category.trim().toLowerCase() === PERSONAL_PORTFOLIO_CATEGORY

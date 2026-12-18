@@ -3,7 +3,7 @@ import { getLocale, localeTag, messagesFor } from '@/i18n'
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales'
 
 // Instant quote estimate behind the configurator, built from the public pricing
-// grid (/admin/tarifs). Grid prices are free text written by the admin:
+// grid (/espace-nova/tarifs). Grid prices are free text written by the admin:
 // "25 000", "3 000 – 7 000", "50 000 / 500 ex." or "Sur devis" ("25,000" on the English site).
 
 export interface PriceRange {
@@ -23,7 +23,7 @@ export interface QuoteLine {
   name: string
   /** Price of the whole quantity. */
   price: Price
-  /** The one-week discount applies to it (set per pricing group in /admin/tarifs). */
+  /** The one-week discount applies to it (set per pricing group in /espace-nova/tarifs). */
   hasWeekDiscount: boolean
   /** How many: prestations, or copies when the grid price is given per batch. */
   quantity: number
