@@ -5,8 +5,8 @@
 // This server instead resolves clean URLs to their prerendered file:
 //   1. exact asset on disk (JS/CSS/img…)        → serve it
 //   2. <route>/index.html (prerendered page)     → serve it
-//   3. otherwise                                  → base index.html (SPA fallback
-//      so client-side routes that weren't prerendered still work)
+//   3. otherwise                                  → spa.html, the empty app (so
+//      client-side routes that weren't prerendered still work)
 import { createServer } from 'node:http'
 import { readFileSync, existsSync, statSync } from 'node:fs'
 import { dirname, resolve, extname, join, normalize } from 'node:path'
@@ -27,7 +27,7 @@ const MIME = {
   '.map': 'application/json',
 }
 
-const indexHtml = readFileSync(join(DIST, 'index.html'))
+const spaHtml = readFileSync(join(DIST, 'spa.html'))
 
 function send(res, status, body, type, immutable = false) {
   res.statusCode = status
@@ -67,7 +67,7 @@ const server = createServer((req, res) => {
   } catch { /* fall through to SPA index */ }
 
   // 3. SPA fallback.
-  send(res, 200, indexHtml, 'text/html; charset=utf-8')
+  send(res, 200, spaHtml, 'text/html; charset=utf-8')
 })
 
 server.listen(PORT, HOST, () => {

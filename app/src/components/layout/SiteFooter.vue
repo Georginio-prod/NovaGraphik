@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useViewport } from '@/composables/useViewport'
 import { useContacts } from '@/composables/useContacts'
+import { useNavLinks } from '@/composables/useNavLinks'
 import { useSettings } from '@/composables/useSettings'
 import { track } from '@/lib/analytics'
 import { supabase } from '@/lib/supabase'
@@ -14,6 +15,15 @@ const { isMobile } = useViewport()
 const { get, getText, load } = useSettings()
 const { t, localePath } = useI18n()
 onMounted(load)
+
+// Every page, always in the HTML: on phones the navbar only renders its links once
+// opened, and search engines, which read the phone version, would not find them.
+const { links: navLinks, load: loadNavLinks } = useNavLinks()
+onMounted(loadNavLinks)
+const pageLinks = computed(() => [
+  ...navLinks.value,
+  { label: t.value.footer.vtc, path: localePath('/site-web-vtc') },
+])
 
 // Newsletter signup — stores the email in Supabase (`subscribers`); the agency
 // exports the list to send their latest projects. Anonymous insert is allowed
@@ -131,10 +141,19 @@ const copyright = computed(() => getText('footer_copyright', t.value.footer.copy
           </template>
         </div>
       </div>
-      <div
-        class="pt-5 border-t border-white/12 flex justify-between items-center flex-wrap gap-3"
+      <nav
+        :aria-label="t.footer.pages"
+        class="pt-6 border-t border-white/12 flex flex-wrap gap-x-6 gap-y-3"
         :class="isMobile ? 'mt-9' : 'mt-14'"
       >
+        <RouterLink
+          v-for="page in pageLinks"
+          :key="page.path"
+          :to="page.path"
+          class="text-[13px] text-fg-on-dark-2 no-underline transition-colors duration-nova hover:text-white"
+        >{{ page.label }}</RouterLink>
+      </nav>
+      <div class="mt-6 pt-5 border-t border-white/12 flex justify-between items-center flex-wrap gap-3">
         <span class="font-glyphic text-[11px] tracking-[0.22em] text-fg-on-dark-3">{{ tagline }}</span>
         <div class="flex items-center gap-4 flex-wrap">
           <RouterLink

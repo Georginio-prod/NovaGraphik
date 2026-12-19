@@ -2,546 +2,470 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://novagraphikvisu.com/</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/portfolios</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolios"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolios"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolios"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolios"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolios"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolios"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/portfolios</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolios"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolios"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolios"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolios"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolios"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolios"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/blogs</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/blogs</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/promotions</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/promotions"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/promotions"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/promotions"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/promotions"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/promotions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/promotions"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/promotions</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/promotions"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/promotions"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/promotions"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/promotions"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/promotions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/promotions"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/contact</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/contact"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/contact"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/contact"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/contact"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/contact</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/contact"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/contact"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/contact"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/contact"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/contact"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/partenaires</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/partenaires"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/partners"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/partenaires"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/partenaires"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/partners"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/partners"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/partners</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/partenaires"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/partners"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/partenaires"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/partenaires"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/partners"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/partners"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/grille-tarifaire</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/grille-tarifaire"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/pricing"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/grille-tarifaire"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/grille-tarifaire"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/pricing"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/pricing</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/grille-tarifaire"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/pricing"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/grille-tarifaire"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/grille-tarifaire"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/pricing"/>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/location</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/location"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/rental"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/rental"/>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/rental</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/location"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/rental"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/rental"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/site-web-vtc</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/site-web-vtc"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/vtc-website"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/site-web-vtc"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/site-web-vtc"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/vtc-website"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/vtc-website"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/vtc-website</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/site-web-vtc"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/vtc-website"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/site-web-vtc"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/site-web-vtc"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/vtc-website"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/vtc-website"/>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/faq</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/faq"/>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/faq</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/faq"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/faq"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/politique-de-confidentialite</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/politique-de-confidentialite"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/privacy-policy"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/politique-de-confidentialite"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/politique-de-confidentialite"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/privacy-policy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/privacy-policy"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/privacy-policy</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/politique-de-confidentialite"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/privacy-policy"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/politique-de-confidentialite"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/politique-de-confidentialite"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/privacy-policy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/privacy-policy"/>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/blogs/le-print-marque-encore-les-esprits</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/le-print-marque-encore-les-esprits"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/le-print-marque-encore-les-esprits"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/le-print-marque-encore-les-esprits"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/blogs/le-print-marque-encore-les-esprits</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/le-print-marque-encore-les-esprits"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/le-print-marque-encore-les-esprits"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/le-print-marque-encore-les-esprits"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/reseaux-sociaux-la-coherence-qui-fait-grandir-votre-marque"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/blogs/pourquoi-une-identite-visuelle-forte-change-tout</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/blogs/pourquoi-une-identite-visuelle-forte-change-tout</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/pourquoi-une-identite-visuelle-forte-change-tout"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/anniversaire-de-marque-une-affiche-pour-dire-merci"/>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/blogs/le-print-marque-encore-les-esprits</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/le-print-marque-encore-les-esprits"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/le-print-marque-encore-les-esprits"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/le-print-marque-encore-les-esprits"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/blogs/le-print-marque-encore-les-esprits</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/le-print-marque-encore-les-esprits"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/le-print-marque-encore-les-esprits"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/le-print-marque-encore-les-esprits"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/blogs/votre-site-web-est-il-encore-a-votre-image</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/votre-site-web-est-il-encore-a-votre-image"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/votre-site-web-est-il-encore-a-votre-image"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/votre-site-web-est-il-encore-a-votre-image"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/votre-site-web-est-il-encore-a-votre-image"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/votre-site-web-est-il-encore-a-votre-image"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/votre-site-web-est-il-encore-a-votre-image"/>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/blogs/votre-site-web-est-il-encore-a-votre-image</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/blogs/votre-site-web-est-il-encore-a-votre-image"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/blogs/votre-site-web-est-il-encore-a-votre-image"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/blogs/votre-site-web-est-il-encore-a-votre-image"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/votre-site-web-est-il-encore-a-votre-image"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/votre-site-web-est-il-encore-a-votre-image"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/votre-site-web-est-il-encore-a-votre-image"/>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/kakemono-affiche-roll-up-briller-lors-de-vos-evenements"/>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/blogs/une-mascotte-pour-donner-un-visage-a-votre-marque"/>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/portfolio/logo-identites</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/logo-identites"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/logo-identites"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/logo-identites"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/logo-identites"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/logo-identites"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/logo-identites"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/portfolio/logo-identites</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/logo-identites"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/logo-identites"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/logo-identites"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/portfolio/cnc-portal</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/cnc-portal"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/cnc-portal"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/cnc-portal"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/portfolio/cnc-portal</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/cnc-portal"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/cnc-portal"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/cnc-portal"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/portfolio/orga-africa</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/orga-africa"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/orga-africa"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/orga-africa"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/portfolio/orga-africa</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/orga-africa"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/orga-africa"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/orga-africa"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/portfolio/reportage</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/reportage"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/reportage"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/reportage"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/portfolio/reportage</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/reportage"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/reportage"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/reportage"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/portfolio/motion-design</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/motion-design"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/motion-design"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/motion-design"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/portfolio/motion-design</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/motion-design"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/motion-design"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/motion-design"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/portfolio/audiophile-e-commerce</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/audiophile-e-commerce"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/audiophile-e-commerce"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/audiophile-e-commerce"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/portfolio/audiophile-e-commerce</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/audiophile-e-commerce"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/audiophile-e-commerce"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/audiophile-e-commerce"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/portfolio/flyers-affiches</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/flyers-affiches"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/flyers-affiches"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/flyers-affiches"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/portfolio/flyers-affiches</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/flyers-affiches"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/flyers-affiches"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/flyers-affiches"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/portfolio/pomodoro-app</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/pomodoro-app"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/pomodoro-app"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/pomodoro-app"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/portfolio/pomodoro-app</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/pomodoro-app"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/pomodoro-app"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/pomodoro-app"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/logo-identites"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/logo-identites"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/logo-identites"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/portfolio/shootings-direction-artistique</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/shootings-direction-artistique"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/shootings-direction-artistique"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/shootings-direction-artistique"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/shootings-direction-artistique"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/shootings-direction-artistique"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/shootings-direction-artistique"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/portfolio/shootings-direction-artistique</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/shootings-direction-artistique"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/shootings-direction-artistique"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/shootings-direction-artistique"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/shootings-direction-artistique"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/shootings-direction-artistique"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/shootings-direction-artistique"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/portfolio/orga-africa</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/orga-africa"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/orga-africa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/orga-africa"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/portfolio/orga-africa</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/orga-africa"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/orga-africa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/orga-africa"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/portfolio/cnc-portal</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/cnc-portal"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/cnc-portal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/cnc-portal"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/portfolio/cnc-portal</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/cnc-portal"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/cnc-portal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/cnc-portal"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/portfolio/reportage</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/reportage"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/reportage"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/reportage"/>
+    <lastmod>2026-06-07</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/portfolio/reportage</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/reportage"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/reportage"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/reportage"/>
+    <lastmod>2026-06-07</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/portfolio/flyers-affiches</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/flyers-affiches"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/flyers-affiches"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/flyers-affiches"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/portfolio/flyers-affiches</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/flyers-affiches"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/flyers-affiches"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/flyers-affiches"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/portfolio/motion-design</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/motion-design"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/motion-design"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/motion-design"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/portfolio/motion-design</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/motion-design"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/motion-design"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/motion-design"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/portfolio/audiophile-e-commerce</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/audiophile-e-commerce"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/audiophile-e-commerce"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/audiophile-e-commerce"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/portfolio/audiophile-e-commerce</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/audiophile-e-commerce"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/audiophile-e-commerce"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/audiophile-e-commerce"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/portfolio/developpeur-web-web3</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/developpeur-web-web3"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/developpeur-web-web3"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/developpeur-web-web3"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/developpeur-web-web3"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/developpeur-web-web3"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/developpeur-web-web3"/>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/portfolio/developpeur-web-web3</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/developpeur-web-web3"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/developpeur-web-web3"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/developpeur-web-web3"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/developpeur-web-web3"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/developpeur-web-web3"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/developpeur-web-web3"/>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/portfolio/graphiste-designer</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/graphiste-designer"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/graphiste-designer"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/graphiste-designer"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/graphiste-designer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/graphiste-designer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/graphiste-designer"/>
+    <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/portfolio/graphiste-designer</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/portfolio/graphiste-designer"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/portfolio/graphiste-designer"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/portfolio/graphiste-designer"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/graphiste-designer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/graphiste-designer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/graphiste-designer"/>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/portfolio/pomodoro-app</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/pomodoro-app"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/pomodoro-app"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/pomodoro-app"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/portfolio/pomodoro-app</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/portfolio/pomodoro-app"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/portfolio/pomodoro-app"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/portfolio/pomodoro-app"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/promotions/promo-week-end</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/promotions/promo-week-end"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/promotions/promo-week-end"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/promotions/promo-week-end"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/promotions/promo-week-end"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/promotions/promo-week-end"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/promotions/promo-week-end"/>
+    <lastmod>2026-06-12</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/promotions/promo-week-end</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/promotions/promo-week-end"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/promotions/promo-week-end"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/promotions/promo-week-end"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/promotions/nouvelle-promotion</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/promotions/nouvelle-promotion"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/promotions/nouvelle-promotion"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/promotions/nouvelle-promotion"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/promotions/nouvelle-promotion</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/promotions/nouvelle-promotion"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/promotions/nouvelle-promotion"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/promotions/nouvelle-promotion"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/promotions/promo-week-end"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/promotions/promo-week-end"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/promotions/promo-week-end"/>
+    <lastmod>2026-06-12</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/equipe/amegnaglo-k-s</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/equipe/amegnaglo-k-s"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/team/amegnaglo-k-s"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/equipe/amegnaglo-k-s"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/equipe/amegnaglo-k-s"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/team/amegnaglo-k-s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/team/amegnaglo-k-s"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/team/amegnaglo-k-s</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/equipe/amegnaglo-k-s"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/team/amegnaglo-k-s"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/equipe/amegnaglo-k-s"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/equipe/amegnaglo-k-s"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/team/amegnaglo-k-s"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/team/amegnaglo-k-s"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/equipe/tamegnon-k-k</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/equipe/tamegnon-k-k"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/team/tamegnon-k-k"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/equipe/tamegnon-k-k"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/equipe/tamegnon-k-k"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/team/tamegnon-k-k"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/team/tamegnon-k-k"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/team/tamegnon-k-k</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/equipe/tamegnon-k-k"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/team/tamegnon-k-k"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/equipe/tamegnon-k-k"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/equipe/banawoye-eliezer</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/equipe/banawoye-eliezer"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/team/banawoye-eliezer"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/equipe/banawoye-eliezer"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://novagraphikvisu.com/en/team/banawoye-eliezer</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/equipe/banawoye-eliezer"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/team/banawoye-eliezer"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/equipe/banawoye-eliezer"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/equipe/tamegnon-k-k"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/team/tamegnon-k-k"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/team/tamegnon-k-k"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/equipe/fia-yaovi-daniel</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/equipe/fia-yaovi-daniel"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/team/fia-yaovi-daniel"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/equipe/fia-yaovi-daniel"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/equipe/fia-yaovi-daniel"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/team/fia-yaovi-daniel"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/team/fia-yaovi-daniel"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/team/fia-yaovi-daniel</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/equipe/fia-yaovi-daniel"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/team/fia-yaovi-daniel"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/equipe/fia-yaovi-daniel"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/equipe/fia-yaovi-daniel"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/team/fia-yaovi-daniel"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/team/fia-yaovi-daniel"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/equipe/banawoye-eliezer</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/equipe/banawoye-eliezer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/team/banawoye-eliezer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/team/banawoye-eliezer"/>
+    <lastmod>2026-05-31</lastmod>
+  </url>
+  <url>
+    <loc>https://novagraphikvisu.com/en/team/banawoye-eliezer</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/equipe/banawoye-eliezer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/team/banawoye-eliezer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/team/banawoye-eliezer"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/equipe/eklou-k-e-georges</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/equipe/eklou-k-e-georges"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/team/eklou-k-e-georges"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/equipe/eklou-k-e-georges"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/equipe/eklou-k-e-georges"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/team/eklou-k-e-georges"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/team/eklou-k-e-georges"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
   <url>
     <loc>https://novagraphikvisu.com/en/team/eklou-k-e-georges</loc>
-    <xhtml:link rel="alternate" hreflang="fr-FR" href="https://novagraphikvisu.com/equipe/eklou-k-e-georges"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="https://novagraphikvisu.com/en/team/eklou-k-e-georges"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/equipe/eklou-k-e-georges"/>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://novagraphikvisu.com/equipe/eklou-k-e-georges"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://novagraphikvisu.com/en/team/eklou-k-e-georges"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://novagraphikvisu.com/en/team/eklou-k-e-georges"/>
+    <lastmod>2026-05-31</lastmod>
   </url>
 </urlset>

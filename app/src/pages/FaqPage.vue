@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
-import { useHead } from '@unhead/vue'
+import { onMounted } from 'vue'
+import { useJsonLd } from '@/composables/useJsonLd'
 import { useFaq } from '@/composables/useEditable'
 import NContainer from '@/components/base/NContainer.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -13,18 +13,15 @@ const { items, loaded, load } = useFaq()
 onMounted(load)
 
 // Lets search engines show the answers straight in their results.
-const faqJsonLd = computed(() =>
-  JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: items.value.map(({ question, answer }) => ({
-      '@type': 'Question',
-      name: question,
-      acceptedAnswer: { '@type': 'Answer', text: answer },
-    })),
-  }),
-)
-useHead({ script: [{ type: 'application/ld+json', innerHTML: faqJsonLd }] })
+useJsonLd(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.value.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+}))
 </script>
 
 <template>

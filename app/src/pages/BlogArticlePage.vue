@@ -9,11 +9,14 @@ import NContainer from '@/components/base/NContainer.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
+import { useJsonLd } from '@/composables/useJsonLd'
 import { useSeo } from '@/composables/useSeo'
+import { frenchDateToIso } from '@/lib/frenchDate'
+import { blogPostingJsonLd, breadcrumbJsonLd } from '@/lib/seo'
 import { useI18n, useLocalizedRow } from '@/i18n'
 
 const route = useRoute()
-const { t, localePath } = useI18n()
+const { t, locale, localePath } = useI18n()
 const row = ref<Article | null>(null)
 const article = useLocalizedRow(row)
 const loading = ref(true)
@@ -28,6 +31,28 @@ useSeo({
   image: () => article.value?.cover_image || undefined,
   noindex: () => notFound.value,
 })
+useJsonLd(() =>
+  article.value && row.value
+    ? blogPostingJsonLd({
+        title: article.value.title,
+        description: article.value.excerpt,
+        path: route.path,
+        language: locale.value,
+        image: article.value.cover_image,
+        // The date is typed in French, whatever the page's language.
+        datePublished: frenchDateToIso(row.value.date),
+      })
+    : undefined,
+)
+useJsonLd(() =>
+  article.value
+    ? breadcrumbJsonLd([
+        { name: t.value.nav.home, path: localePath('/') },
+        { name: t.value.nav.blog, path: localePath('/blogs') },
+        { name: article.value.title, path: route.path },
+      ])
+    : undefined,
+)
 
 const paragraphs = computed(() =>
   (article.value?.body || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean),

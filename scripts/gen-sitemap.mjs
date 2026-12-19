@@ -13,15 +13,13 @@
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { englishPath } from './locales.mjs'
+import { SITE_URL, STATIC_PAGES, englishPath } from './site-pages.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
-const SITE_URL = 'https://novagraphikvisu.com'
 const OUT = resolve(root, 'app/public/sitemap.xml')
 
-// Static public routes (path → change frequency hint).
-const STATIC = ['/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire', '/location', '/site-web-vtc', '/faq', '/politique-de-confidentialite']
+const ISO_DATE_LENGTH = 10
 
 // Dynamic routes: Supabase table → URL prefix. RLS already restricts anon reads
 // to visible rows, and we also filter visible=eq.1 for safety.
@@ -51,21 +49,23 @@ function loadEnv() {
   return { url, key }
 }
 
-async function fetchSlugs(url, key, table) {
-  const endpoint = `${url}/rest/v1/${table}?select=slug,visible&visible=eq.1`
+/** Visible rows of a content table, as { path, lastmod }. */
+async function fetchPages(url, key, { table, prefix }) {
+  const endpoint = `${url}/rest/v1/${table}?select=slug,created_at&visible=eq.1`
   const res = await fetch(endpoint, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
   if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`)
   const rows = await res.json()
-  return rows.map((r) => r.slug).filter(Boolean)
+  return rows
+    .filter(({ slug }) => slug)
+    .map(({ slug, created_at }) => ({ path: `${prefix}/${slug}`, lastmod: created_at.slice(0, ISO_DATE_LENGTH) }))
 }
 
-function urlEntry(loc, alternates, lastmod, priority) {
+function urlEntry(loc, alternates, lastmod) {
   return (
     `  <url>\n` +
     `    <loc>${SITE_URL}${loc}</loc>\n` +
     alternates.map(alternateLink).join('') +
-    `    <lastmod>${lastmod}</lastmod>\n` +
-    `    <priority>${priority}</priority>\n` +
+    (lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : '') +
     `  </url>`
   )
 }
@@ -74,36 +74,40 @@ function alternateLink({ hreflang, path }) {
   return `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${SITE_URL}${path}"/>\n`
 }
 
-/** The French page and its English version, each listing both. */
-function bilingualEntries(frenchPath, lastmod, priority) {
+/**
+ * The French page and its English version, each listing both. The alternates name no
+ * country, and English is the default for the other languages (INTERNATIONAL_LOCALE in
+ * app/src/i18n/locales.ts).
+ */
+function bilingualEntries({ path: frenchPath, lastmod }) {
   const alternates = [
-    { hreflang: 'fr-FR', path: frenchPath },
-    { hreflang: 'en-US', path: englishPath(frenchPath) },
-    { hreflang: 'x-default', path: frenchPath },
+    { hreflang: 'fr', path: frenchPath },
+    { hreflang: 'en', path: englishPath(frenchPath) },
+    { hreflang: 'x-default', path: englishPath(frenchPath) },
   ]
-  return [frenchPath, englishPath(frenchPath)].map((loc) => urlEntry(loc, alternates, lastmod, priority))
+  return [frenchPath, englishPath(frenchPath)].map((loc) => urlEntry(loc, alternates, lastmod))
 }
 
 async function main() {
-  const today = new Date().toISOString().slice(0, 10)
-  const locs = new Set(STATIC)
+  // Static pages carry no date: search engines distrust dates that change at every build.
+  const pages = STATIC_PAGES.map((path) => ({ path }))
 
   const { url, key } = loadEnv()
   if (url && key) {
-    for (const { table, prefix } of DYNAMIC) {
+    for (const source of DYNAMIC) {
       try {
-        const slugs = await fetchSlugs(url, key, table)
-        for (const slug of slugs) locs.add(`${prefix}/${slug}`)
-        console.log(`[sitemap] ${table}: ${slugs.length} URLs`)
+        const contentPages = await fetchPages(url, key, source)
+        pages.push(...contentPages)
+        console.log(`[sitemap] ${source.table}: ${contentPages.length} URLs`)
       } catch (err) {
-        console.warn(`[sitemap] skip ${table}: ${err.message}`)
+        console.warn(`[sitemap] skip ${source.table}: ${err.message}`)
       }
     }
   } else {
     console.warn('[sitemap] VITE_SUPABASE_* missing — static routes only')
   }
 
-  const entries = [...locs].flatMap((loc) => bilingualEntries(loc, today, loc === '/' ? '1.0' : '0.7'))
+  const entries = pages.flatMap(bilingualEntries)
   const out =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +

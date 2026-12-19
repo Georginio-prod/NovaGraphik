@@ -1,14 +1,14 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useHead, useSeoMeta } from '@unhead/vue'
 import { useRoute } from 'vue-router'
-import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, pageTitle } from '@/lib/seo'
+import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, metaDescription, pageTitle } from '@/lib/seo'
 import { useI18n } from '@/i18n'
-import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, OG_LOCALES, localePath } from '@/i18n/locales'
+import { INTERNATIONAL_LOCALE, LOCALES, OG_LOCALES, localePath } from '@/i18n/locales'
 
 export interface SeoInput {
   /** Page title without the brand suffix (e.g. "Portfolio"). Omit for home. */
   title?: MaybeRefOrGetter<string | undefined>
-  /** Meta description (≤ 160 chars). Falls back to the brand default. */
+  /** Meta description, shortened when too long. Falls back to the brand default. */
   description?: MaybeRefOrGetter<string | undefined>
   /** Absolute image URL for social cards. Falls back to the brand OG image. */
   image?: MaybeRefOrGetter<string | undefined>
@@ -30,20 +30,20 @@ export function useSeo(input: SeoInput = {}): void {
   const { t, locale } = useI18n()
 
   const title = computed(() => pageTitle(toValue(input.title), t.value.seo.homeTitle))
-  const description = computed(() => toValue(input.description) || t.value.seo.defaultDescription)
+  const description = computed(() => metaDescription(toValue(input.description) || t.value.seo.defaultDescription))
   const image = computed(() => toValue(input.image) || DEFAULT_OG_IMAGE)
   const path = computed(() => toValue(input.path) ?? route.path)
   const canonical = computed(() => absoluteUrl(path.value))
   const robots = computed(() => (toValue(input.noindex) ? 'noindex, nofollow' : 'index, follow'))
 
-  // hreflang: each language version points to all of them, French being the default.
+  // hreflang: each language version points to all of them.
   const alternates = computed(() => toValue(input.noindex) ? [] : [
     ...LOCALES.map((alternate) => ({
       rel: 'alternate' as const,
-      hreflang: LOCALE_TAGS[alternate],
+      hreflang: alternate,
       href: absoluteUrl(localePath(path.value, alternate)),
     })),
-    { rel: 'alternate' as const, hreflang: 'x-default', href: absoluteUrl(localePath(path.value, DEFAULT_LOCALE)) },
+    { rel: 'alternate' as const, hreflang: 'x-default', href: absoluteUrl(localePath(path.value, INTERNATIONAL_LOCALE)) },
   ])
 
   useHead({

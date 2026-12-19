@@ -4,7 +4,12 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "app/dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/:section(portfolio|blogs|promotions|equipe)/:slug", "destination": "/spa.html" },
+    { "source": "/en/:section(portfolio|blogs|promotions|team)/:slug", "destination": "/spa.html" },
+    { "source": "/espace-nova/:path*", "destination": "/spa.html" }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
