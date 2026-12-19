@@ -17,15 +17,13 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync, statSync } from 'no
 import { dirname, resolve, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execSync } from 'node:child_process'
-import { englishPath } from './locales.mjs'
+import { SITE_URL, STATIC_PAGES, englishPath } from './site-pages.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
 const DIST = resolve(root, 'app/dist')
-const SITE_URL = 'https://novagraphikvisu.com'
 
-const FRENCH_ROUTES = ['/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire', '/location', '/site-web-vtc', '/faq', '/politique-de-confidentialite']
-const STATIC_ROUTES = [...FRENCH_ROUTES, ...FRENCH_ROUTES.map(englishPath)]
+const STATIC_ROUTES = [...STATIC_PAGES, ...STATIC_PAGES.map(englishPath)]
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
@@ -39,8 +37,7 @@ const MIME = {
 // route falls back to the base index.html so the SPA router renders it.
 // Binds an OS-assigned ephemeral port (0) to avoid clashing with anything on
 // the build host, and resolves to the chosen port.
-function startServer() {
-  const indexHtml = readFileSync(join(DIST, 'index.html'), 'utf8')
+function startServer(shell) {
   const server = createServer((req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost')
@@ -52,7 +49,7 @@ function startServer() {
       }
     } catch { /* fall through to SPA index */ }
     res.setHeader('Content-Type', 'text/html')
-    res.end(indexHtml)
+    res.end(shell)
   })
   return new Promise((resolve, reject) => {
     server.once('error', reject)
@@ -115,11 +112,34 @@ function outFile(route) {
   return join(DIST, clean)
 }
 
+function writePage(route, html) {
+  const dest = outFile(route)
+  mkdirSync(dirname(dest), { recursive: true })
+  writeFileSync(dest, html, 'utf8')
+}
+
+/**
+ * Writes the pages that only hold the empty app:
+ *   - spa.html, served by vercel.json for the dashboard and for content published
+ *     since the build;
+ *   - 404.html, which Vercel sends with a 404 status for any unknown URL;
+ *   - every route, so that a page still opens if its prerendering fails.
+ */
+function writeShells(shell, routes) {
+  writeFileSync(join(DIST, 'spa.html'), shell, 'utf8')
+  writeFileSync(join(DIST, '404.html'), shell.replace('content="index, follow"', 'content="noindex"'), 'utf8')
+  for (const route of routes) writePage(route, shell)
+}
+
 async function main() {
   if (!existsSync(join(DIST, 'index.html'))) {
     console.warn('[prerender] dist/index.html missing — run after `vite build`. Skipping.')
     return
   }
+
+  const shell = readFileSync(join(DIST, 'index.html'), 'utf8')
+  const routes = collectRoutes()
+  writeShells(shell, routes)
 
   let puppeteer
   try {
@@ -129,8 +149,7 @@ async function main() {
     return
   }
 
-  const { server, port } = await startServer()
-  const routes = collectRoutes()
+  const { server, port } = await startServer(shell)
   console.log(`[prerender] ${routes.length} routes (server on :${port})`)
 
   const browser = await puppeteer.launch(await resolveBrowserLaunchOptions())
@@ -150,10 +169,7 @@ async function main() {
       ).catch(() => {})
       // Drop the boot splash so crawlers don't capture the spinner.
       await page.evaluate(() => document.getElementById('boot-loader')?.remove())
-      const html = await page.content()
-      const dest = outFile(route)
-      mkdirSync(dirname(dest), { recursive: true })
-      writeFileSync(dest, html, 'utf8')
+      writePage(route, await page.content())
       ok++
       console.log(`[prerender] ✓ ${route}`)
     } catch (err) {

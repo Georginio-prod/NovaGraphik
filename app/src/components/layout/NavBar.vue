@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, watch, useTemplateRef } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { useElementBounding, useElementSize, useMediaQuery, useWindowScroll, useWindowSize } from '@vueuse/core'
-import { useNav } from '@/composables/useEditable'
+import { useNavLinks } from '@/composables/useNavLinks'
 import { isNavOverDarkHero } from '@/composables/useNavSurface'
 import { prefersReducedMotion } from '@/lib/gsap'
 import { SITE_NAME } from '@/lib/seo'
@@ -28,26 +28,8 @@ const FULL_NAV_QUERY = '(min-width: 1260px)'
 const SEE_THROUGH_SCROLL_RATIO = 0.6
 
 const { t, localePath } = useI18n()
-const { items: navItems, loaded: navLoaded, load: loadNav } = useNav()
+const { links: navLinks, load: loadNav } = useNavLinks()
 onMounted(loadNav)
-// The CMS links (written with French paths), or the static fallback while they
-// load or if the API is down, pointing at the current language's pages. The code
-// renames some of them ("Nos projets") and adds its own pages before Contact.
-const CONTACT_PATH = '/contact'
-const NAV_ITEMS = computed(() => {
-  const { fallback, labels, added } = t.value.nav
-  const links = (navLoaded.value && navItems.value.length ? navItems.value : fallback).map(({ label, path }) => ({
-    label: labels[path] ?? label,
-    path,
-  }))
-  const missing = added.filter(({ path }) => !links.some((link) => link.path === path))
-  const contactIndex = links.findIndex(({ path }) => path === CONTACT_PATH)
-  const insertAt = contactIndex === -1 ? links.length : contactIndex
-  return [...links.slice(0, insertAt), ...missing, ...links.slice(insertAt)].map(({ label, path }) => ({
-    label,
-    path: localePath(path),
-  }))
-})
 
 const route = useRoute()
 const isFullNav = useMediaQuery(FULL_NAV_QUERY)
@@ -95,7 +77,7 @@ const isSeeThrough = computed(
 )
 const angle = computed(() => (prefersReducedMotion ? 0 : compassAngle(y.value)))
 const pageTitle = computed(() => {
-  const navLabel = NAV_ITEMS.value.find((item) => isActive(item.path))?.label
+  const navLabel = navLinks.value.find((item) => isActive(item.path))?.label
   const seoTitle = route.meta.seoPage && t.value.seo.pages[route.meta.seoPage].title
   return navLabel || seoTitle || SITE_NAME
 })
@@ -147,7 +129,7 @@ function onFocusOut(event: FocusEvent) {
 
           <nav v-if="isFullNav" class="ml-auto flex gap-[22px]" :aria-label="t.nav.mainNavigation">
             <RouterLink
-              v-for="(item, index) in NAV_ITEMS"
+              v-for="(item, index) in navLinks"
               :key="item.path"
               :to="item.path"
               class="nav-link whitespace-nowrap font-sans text-[11.5px] font-medium tracking-[0.12em] uppercase no-underline pb-1 border-b-2"
@@ -193,7 +175,7 @@ function onFocusOut(event: FocusEvent) {
         class="absolute inset-x-0 top-[calc(100%+8px)] rounded-[22px] border border-white/10 bg-nova-navy-900/95 backdrop-blur-[14px] shadow-nova-lg px-5 pt-2 pb-5 flex flex-col"
       >
         <RouterLink
-          v-for="item in NAV_ITEMS"
+          v-for="item in navLinks"
           :key="item.path"
           :to="item.path"
           class="font-sans text-[13px] font-semibold tracking-widest uppercase py-3 px-1 no-underline border-b border-white/10"

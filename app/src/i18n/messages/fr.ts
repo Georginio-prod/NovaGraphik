@@ -38,24 +38,26 @@ export const fr = {
     optional: '(optionnel)',
   },
   seo: {
-    homeTitle: 'Communication visuelle & design',
+    homeTitle: 'Agence de design graphique, logo et web',
     defaultDescription:
-      'Nova Graphik Visu, agence de communication visuelle : identité de marque, supports imprimés, motion design, 3D, photo et sites web sur mesure.',
+      'Agence de communication visuelle : logo, identité de marque, print, motion design et sites web. À distance en France, en Europe et en Afrique.',
     pages: {
-      home: { title: '', description: 'Nova Graphik Visu, agence de communication visuelle : identité de marque, supports imprimés, motion design, 3D, photo et sites web sur mesure.' },
-      portfolios: { title: 'Nos projets', description: 'Découvrez les réalisations de Nova Graphik Visu : identités visuelles, supports print, motion design, 3D et sites web.' },
-      blogs: { title: 'Blog', description: 'Conseils, tendances et coulisses du design et de la communication visuelle par Nova Graphik Visu.' },
-      promotions: { title: 'Promotions', description: 'Profitez des offres et promotions en cours sur les services de Nova Graphik Visu.' },
-      contact: { title: 'Contact', description: 'Contactez Nova Graphik Visu pour votre projet de communication visuelle, design graphique ou site web.' },
-      partners: { title: 'Partenaires', description: 'Ils nous font confiance : les partenaires et clients de Nova Graphik Visu.' },
-      pricing: { title: 'Grille tarifaire', description: 'Découvrez les formules et tarifs de Nova Graphik Visu pour vos projets de design et communication.' },
+      home: { title: '', description: '' },
+      portfolios: { title: 'Portfolio : logos, print et sites web', description: 'Découvrez les réalisations de Nova Graphik Visu : identités visuelles, supports imprimés, motion design, 3D et sites web.' },
+      blogs: { title: 'Blog design et communication visuelle', description: 'Conseils, tendances et coulisses du design et de la communication visuelle par Nova Graphik Visu.' },
+      promotions: { title: 'Promotions design graphique et web', description: 'Les offres en cours de Nova Graphik Visu sur ses prestations de design graphique et de communication visuelle.' },
+      contact: { title: 'Devis logo, design graphique et web', description: 'Estimez en ligne votre projet de logo, de design graphique ou de site web et recevez une proposition sur mesure sous 24 h, où que vous soyez.' },
+      partners: { title: 'Nos partenaires et clients', description: 'Ils nous font confiance : les partenaires et clients de Nova Graphik Visu, agence de communication visuelle.' },
+      pricing: { title: 'Tarifs logo, charte graphique et web', description: 'Les prix de départ de nos prestations : logo, charte graphique, flyers, cartes de visite, réseaux sociaux, motion design et maquettes de sites web.' },
       rental: { title: 'Location de matériel', description: 'Le matériel photo, vidéo, éclairage et son de Nova Graphik Visu, bientôt disponible à la location.' },
-      vtc: { title: 'Site web pour VTC', description: 'Création de sites web professionnels pour chauffeurs VTC par Nova Graphik Visu : réservation, image de marque et visibilité.' },
+      vtc: { title: 'Création de site web pour VTC', description: 'Création de sites web pour chauffeurs VTC et chauffeurs privés : réservation directe, image de marque et visibilité sur Google.' },
       faq: { title: 'Questions fréquentes', description: 'Devis, délais, prix, prestations : les réponses aux questions les plus fréquentes sur Nova Graphik Visu.' },
       privacy: { title: 'Politique de confidentialité', description: 'Comment Nova Graphik Visu collecte, utilise et protège vos données personnelles, et comment exercer vos droits.' },
     },
   },
   nav: {
+    home: 'Accueil',
+    blog: 'Blog',
     fallback: [
       { label: 'Accueil', path: '/' },
       { label: 'Nos projets', path: '/portfolios' },
@@ -95,6 +97,8 @@ export const fr = {
     emailLabel: 'Votre e-mail',
     subscribed: 'Merci, vous êtes inscrit !',
     invalidEmail: 'Adresse e-mail invalide.',
+    pages: 'Pages du site',
+    vtc: 'Site web pour VTC',
     faq: 'FAQ',
     privacy: 'Politique de confidentialité',
     copyright: (siteTitle: string) => `© 2026 ${siteTitle}. Tous droits réservés.`,
@@ -366,6 +370,17 @@ export const fr = {
     chatStatus: 'En ligne',
     intro: "Devis, délais, prix et prestations : l'essentiel pour lancer votre projet avec Nova Graphik Visu.",
     loading: 'Chargement des questions…',
+  },
+  serviceArea: {
+    eyebrow: 'Où nous travaillons',
+    title: 'En France, en Europe, en Afrique : partout à distance',
+    intro:
+      "Basés à Lomé, au Togo, nous échangeons à distance avec nos clients, où qu'ils soient.",
+    steps: [
+      { icon: 'monitor', title: 'Votre devis en ligne', description: "Composez votre projet sur la page Contact : l'estimation se calcule aussitôt et notre proposition suit sous 24 h." },
+      { icon: 'phone', title: 'Un suivi à distance', description: 'Nous échangeons avec vous par WhatsApp, e-mail ou téléphone.' },
+      { icon: 'download', title: 'Des fichiers prêts à servir', description: "Votre logo vous est remis en haute définition et en vectoriel, pour le web comme pour l'impression." },
+    ],
   },
   homeFaq: {
     eyebrow: 'FAQ',

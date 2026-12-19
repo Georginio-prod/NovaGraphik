@@ -13,8 +13,15 @@ export type Locale = (typeof LOCALES)[number]
 
 export const DEFAULT_LOCALE: Locale = 'fr'
 
-/** BCP 47 tags, for <html lang>, Intl formatting and hreflang. */
+/** BCP 47 tags, for Intl formatting. */
 export const LOCALE_TAGS: Record<Locale, string> = { fr: 'fr-FR', en: 'en-US' }
+
+/**
+ * Language offered to readers of neither French nor English (hreflang "x-default").
+ * The alternates name languages without a country, so that search engines offer
+ * them everywhere: "fr-FR" would leave out Belgium or Switzerland.
+ */
+export const INTERNATIONAL_LOCALE: Locale = 'en'
 
 /** Open Graph locale codes. */
 export const OG_LOCALES: Record<Locale, string> = { fr: 'fr_FR', en: 'en_US' }

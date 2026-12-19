@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useRoute, RouterView } from 'vue-router'
-import { useHead } from '@unhead/vue'
 import NavBar from '@/components/layout/NavBar.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
 import ThemeToggle from '@/components/base/ThemeToggle.vue'
 import CompassCursor from '@/components/base/CompassCursor.vue'
 import RouteProgress from '@/components/base/RouteProgress.vue'
 import { useTheme } from '@/composables/useTheme'
+import { useJsonLd } from '@/composables/useJsonLd'
 import { useSeo } from '@/composables/useSeo'
 import { useSettings } from '@/composables/useSettings'
 import { useI18n } from '@/i18n'
@@ -35,8 +35,9 @@ useSeo({
 // Organization structured data (JSON-LD) — helps Google build a knowledge panel.
 const { settings, load: loadSettings } = useSettings()
 onMounted(() => void loadSettings())
-const orgJsonLd = computed(() =>
+useJsonLd(() =>
   organizationJsonLd({
+    description: t.value.seo.defaultDescription,
     email: settings.value.contact_email,
     phone: settings.value.contact_phone,
     location: settings.value.contact_location,
@@ -48,14 +49,6 @@ const orgJsonLd = computed(() =>
     ],
   }),
 )
-useHead({
-  script: [
-    {
-      type: 'application/ld+json',
-      innerHTML: computed(() => JSON.stringify(orgJsonLd.value)),
-    },
-  ],
-})
 </script>
 
 <template>

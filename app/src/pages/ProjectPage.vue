@@ -11,7 +11,9 @@ import NIcon from '@/components/base/NIcon.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
 import MediaLightbox from '@/components/base/MediaLightbox.vue'
 import VideoPlayer from '@/components/base/VideoPlayer.vue'
+import { useJsonLd } from '@/composables/useJsonLd'
 import { useSeo } from '@/composables/useSeo'
+import { breadcrumbJsonLd } from '@/lib/seo'
 import { useI18n, useLocalizedRow } from '@/i18n'
 
 const route = useRoute()
@@ -27,6 +29,15 @@ useSeo({
   image: () => item.value?.cover_image || undefined,
   noindex: () => notFound.value,
 })
+useJsonLd(() =>
+  item.value
+    ? breadcrumbJsonLd([
+        { name: t.value.nav.home, path: localePath('/') },
+        { name: t.value.nav.labels['/portfolios'], path: localePath('/portfolios') },
+        { name: item.value.title, path: route.path },
+      ])
+    : undefined,
+)
 const lightboxSrc = ref<string | null>(null)
 const coverFailed = ref(false)
 
@@ -110,7 +121,7 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
               :style="{ background: novaGrad(i) }"
               @click="lightboxSrc = media"
             >
-              <img :src="media" alt="" class="h-full w-full object-cover transition-transform duration-nova ease-nova group-hover:scale-105" @error="($event.target as HTMLImageElement).style.display = 'none'" />
+              <img :src="media" :alt="`${item.title} (${i + 1})`" class="h-full w-full object-cover transition-transform duration-nova ease-nova group-hover:scale-105" @error="($event.target as HTMLImageElement).style.display = 'none'" />
               <span class="absolute inset-0 grid place-items-center bg-[rgba(2,44,61,0.55)] opacity-0 transition-opacity duration-nova group-hover:opacity-100">
                 <span class="inline-flex items-center gap-2 font-glyphic text-xs uppercase tracking-[0.18em] text-white">
                   {{ t.common.enlarge }} <NIcon name="arrow-up-right" :size="16" color="#0cf25d" />

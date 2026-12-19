@@ -15,6 +15,7 @@ import { RouterLink } from 'vue-router'
 import CmsContentSection from '@/components/sections/CmsContentSection.vue'
 import AboutSection from '@/components/sections/AboutSection.vue'
 import TeamOrgChart from '@/components/sections/TeamOrgChart.vue'
+import ServiceAreaSection from '@/components/sections/ServiceAreaSection.vue'
 import HomeFaqSection from '@/components/sections/HomeFaqSection.vue'
 import { useTeam } from '@/composables/useTeam'
 import { usePortfolio } from '@/composables/usePortfolio'
@@ -178,6 +179,8 @@ const trailingSections = computed(() => customSections.value.filter((s) => s.typ
       :section="s"
       :alt="i % 2 === 1"
     />
+
+    <ServiceAreaSection />
 
     <HomeFaqSection />
 
