@@ -58,8 +58,9 @@ en production, les autres branches en preview. Tout le build est décrit dans
 `vercel.json` :
 
 - install `npm ci`, build `npm run build`, sortie `app/dist` ;
-- fallback SPA : les routes non pré-rendues (`/admin`…) retombent sur `index.html`,
-  les pages pré-rendues sont servies telles quelles ;
+- les pages pré-rendues sont servies telles quelles ; le dashboard (`/espace-nova`) et
+  les contenus publiés depuis le dernier build passent par `spa.html`, l’app vide ;
+- toute autre URL reçoit `404.html`, avec un statut 404 ;
 - cache immuable d'un an sur `/assets/*` (fichiers hashés par Vite).
 
 Le Chrome de Puppeteer ne démarre pas sur l'image de build Vercel (bibliothèques
