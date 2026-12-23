@@ -1,13 +1,19 @@
+import { COVERAGE_OPTIONS, type CoverageJob } from './coverage'
+import { DEFAULT_PRINT_JOB, MAX_SIDE_CM, type PrintJob } from './printArea'
 import { DEADLINES, type DeadlineId } from './quote'
 
 // The pricing page's calculator hands its list over to the quote request form on
-// the contact page: the form opens with the same prestations, quantities and
-// deadline, and the needs outside the grid in its notes. The draft lives in the
+// the contact page: the form opens with the same prestations, quantities,
+// print sizes, event coverage and deadline, and the needs outside the grid in its notes. The draft lives in the
 // tab's session and is read once.
 
 export interface QuoteDraftItem {
   id: number
   quantity: number
+  /** Size of one copy, for the prints priced per square metre. */
+  print?: PrintJob
+  /** The event coverage as adjusted. */
+  coverage?: CoverageJob
 }
 
 export interface QuoteDraft {
@@ -43,7 +49,7 @@ function readDraft(value: unknown): QuoteDraft | null {
   const { items, extras, deadline } = value as Record<string, unknown>
   if (!Array.isArray(items) || !Array.isArray(extras)) return null
   return {
-    items: items.filter(isDraftItem),
+    items: items.filter(isDraftItem).map(readItem),
     extras: extras.filter((extra): extra is string => typeof extra === 'string' && extra.trim() !== ''),
     deadline: DEADLINES.find(({ id }) => id === deadline)?.id ?? 'standard',
   }
@@ -52,4 +58,23 @@ function readDraft(value: unknown): QuoteDraft | null {
 function isDraftItem(item: unknown): item is QuoteDraftItem {
   const { id, quantity } = (item ?? {}) as Record<string, unknown>
   return Number.isInteger(id) && Number.isInteger(quantity) && (quantity as number) > 0
+}
+
+function readItem({ id, quantity, print, coverage }: QuoteDraftItem): QuoteDraftItem {
+  return {
+    id,
+    quantity,
+    ...(print && { print: readPrint(print) }),
+    ...(coverage && isCoverage(coverage) && { coverage }),
+  }
+}
+
+function isCoverage(coverage: CoverageJob): boolean {
+  return COVERAGE_OPTIONS.every(({ id, max }) => Number.isInteger(coverage[id]) && coverage[id] >= 0 && coverage[id] <= max)
+}
+
+function readPrint(print: PrintJob): PrintJob {
+  const isSide = (side: unknown): side is number => Number.isInteger(side) && (side as number) > 0 && (side as number) <= MAX_SIDE_CM
+  if (!isSide(print.widthCm) || !isSide(print.heightCm)) return DEFAULT_PRINT_JOB
+  return { widthCm: print.widthCm, heightCm: print.heightCm, isCut: print.isCut === true }
 }

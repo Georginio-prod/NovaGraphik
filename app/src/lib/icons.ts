@@ -14,7 +14,7 @@ import {
   Lightbulb, Megaphone, Film, Video, Smartphone, ShoppingBag, TrendingUp,
   Compass, Target, Gem, Crown, Brush, ShieldCheck, Pencil, Wand2,
   Maximize, Square, RectangleHorizontal, RectangleVertical, File as FileIcon,
-  Download, RefreshCw, Inbox, Calendar, Copy, CircleHelp, ThumbsUp,
+  Download, RefreshCw, Inbox, Calendar, Copy, CircleHelp, ThumbsUp, Drone, Usb,
 } from '@lucide/vue'
 import { Instagram, Facebook, Youtube, Tiktok } from './socialIcons'
 
@@ -97,6 +97,8 @@ export const ICONS: Record<string, Component> = {
   'calendar': Calendar,
   'copy': Copy,
   'thumbs-up': ThumbsUp,
+  'drone': Drone,
+  'usb': Usb,
 }
 
 export type IconName = keyof typeof ICONS

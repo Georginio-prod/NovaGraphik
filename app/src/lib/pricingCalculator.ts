@@ -1,12 +1,13 @@
-import type { PricingItem } from './api'
-import { priceBatch } from './quote'
+import { nameKey, takesPlaceOf, type GridItem } from './pricingGrid'
+import { coveragePlan, moveToPlan, type CoverageJob } from './coverage'
+import { DEFAULT_PRINT_JOB, type PrintJob } from './printArea'
+import { isAreaPrice, priceBatch } from './quote'
 
-// Starting lists of the pricing page's calculator: a typical project picks the
-// grid prestations it usually needs, which the visitor then adjusts. Prestations
-// are found by their French name in the grid (/espace-nova/tarifs); one the grid no
-// longer has is simply left out.
+// The pricing page's calculator: the lines the visitor picks in the price list, and
+// the typical projects that pick several at once. Their prestations are found by
+// their French name in the grid; one the grid no longer has is simply left out.
 
-export type StarterId = 'brand' | 'event' | 'social' | 'web' | 'blank'
+export type StarterId = 'brand' | 'event' | 'social' | 'web'
 
 interface StarterLine {
   /** French name of the prestation in the pricing grid. */
@@ -61,43 +62,77 @@ export const STARTERS: Starter[] = [
       { name: 'Email marketing / signature mail' },
     ],
   },
-  { id: 'blank', icon: 'pen-line', lines: [] },
 ]
 
 export interface CalculatorLine {
   id: number
+  /** Prestations, or copies. */
   quantity: number
+  /** Size of one copy, for the prints priced per square metre. */
+  print?: PrintJob
+  /** The event coverage as adjusted by the client. */
+  coverage?: CoverageJob
 }
+
+/** What the quantity rules read in a grid row. */
+type Countable = Pick<GridItem, 'price' | 'quantityStep' | 'coveragePlan'>
 
 /** Highest quantity the stepper allows: past it, it is a quote of its own. */
 export const MAX_QUANTITY = 100_000
 
 /** The starter's prestations found in the grid, with their quantity. */
-export function starterLines(starter: Starter, frenchItems: readonly Pick<PricingItem, 'id' | 'name' | 'price'>[]): CalculatorLine[] {
+export function starterLines(
+  starter: Starter,
+  frenchItems: readonly (Pick<GridItem, 'id' | 'name'> & Countable)[],
+): CalculatorLine[] {
   const byName = new Map(frenchItems.map((item) => [nameKey(item.name), item]))
   return starter.lines.flatMap(({ name, quantity }) => {
     const item = byName.get(nameKey(name))
-    return item ? [{ id: item.id, quantity: quantity ?? quantityStep(item.price) }] : []
+    return item ? [{ ...newLine(item), ...(quantity && { quantity }) }] : []
   })
 }
 
-/** Copies go by whole batches (500 flyers at a time), prestations one by one. */
-export function quantityStep(price: string): number {
+/** A row as it joins the list: the grid's own quantity, one square metre for a print, the package as it is for an event. */
+export function newLine(item: Pick<GridItem, 'id'> & Countable): CalculatorLine {
+  const line = { id: item.id, quantity: minQuantity(item) }
+  if (item.coveragePlan) return { ...line, coverage: coveragePlan(item.coveragePlan).includes }
+  return isAreaPrice(item.price) ? { ...line, print: DEFAULT_PRINT_JOB } : line
+}
+
+/** The list with one more row; a package takes the place of the other one, keeping what the client added to it. */
+export function addLine(lines: readonly CalculatorLine[], item: GridItem, items: ReadonlyMap<number, GridItem>): CalculatorLine[] {
+  if (lines.some(({ id }) => id === item.id)) return [...lines]
+  const line = newLine(item)
+  const replaced = lines.find(({ id }) => {
+    const other = items.get(id)
+    return other && takesPlaceOf(item, other)
+  })
+  if (!replaced) return [...lines, line]
+  const previousPlan = items.get(replaced.id)?.coveragePlan
+  if (item.coveragePlan && previousPlan && replaced.coverage) {
+    line.coverage = moveToPlan(coveragePlan(previousPlan), coveragePlan(item.coveragePlan), replaced.coverage)
+  }
+  return lines.map((existing) => (existing.id === replaced.id ? line : existing))
+}
+
+/** Copies start at the grid's batch (100 cards, 500 flyers), prestations at one. */
+export function minQuantity({ price }: Countable): number {
   return priceBatch(price)?.size ?? 1
 }
 
-/** A typed quantity, kept whole and within bounds: never below one step. */
-export function clampQuantity(quantity: number, price: string): number {
-  const step = quantityStep(price)
-  if (!Number.isFinite(quantity)) return step
-  return Math.min(MAX_QUANTITY, Math.max(step, Math.round(quantity)))
+/** How much one press of "+" adds: 50 cards, a batch of 500 flyers, one prestation. */
+export function quantityStep(item: Countable): number {
+  return item.quantityStep ?? minQuantity(item)
 }
 
-// Accents, case and punctuation aside, so a small edit of a name in the grid still matches.
-function nameKey(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/gi, '')
-    .toLowerCase()
+/**
+ * A typed quantity, kept whole and within bounds. Copies sold by a set step are
+ * rounded up to it: 130 cards are ordered as 150.
+ */
+export function clampQuantity(quantity: number, item: Countable): number {
+  const min = minQuantity(item)
+  if (!Number.isFinite(quantity)) return min
+  const whole = Math.min(MAX_QUANTITY, Math.max(min, Math.round(quantity)))
+  const step = item.quantityStep
+  return step ? min + Math.ceil((whole - min) / step) * step : whole
 }
