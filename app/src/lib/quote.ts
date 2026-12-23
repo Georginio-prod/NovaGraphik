@@ -1,7 +1,15 @@
 import type { PricingItem } from './api'
 import { getLocale, localeTag, messagesFor } from '@/i18n'
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales'
-import { coverageDetails, coverageExtras, coveragePlan, type CoverageJob, type CoveragePlanId } from './coverage'
+import {
+  coverageDetails,
+  coverageExtras,
+  coveragePlan,
+  isUsbKeyBilled,
+  type CoverageJob,
+  type CoveragePlan,
+  type CoveragePlanId,
+} from './coverage'
 import { DEFAULT_PRINT_JOB, billedSquareMeters, formatPrintSize, formatSquareMeters, type PrintJob } from './printArea'
 import type { PriceLine, QuoteEmailEstimate } from '../../../supabase/functions/send-quote/quote-email.ts'
 
@@ -37,8 +45,8 @@ export interface QuoteLine {
   unit: string
   /** The size printed, when the grid price is given per square metre. */
   print: PrintedArea | null
-  /** The event coverage as the client adjusted it. */
-  coverage: CoverageJob | null
+  /** The event coverage: its package, and the job as the client adjusted it. */
+  coverage: { plan: CoveragePlan; job: CoverageJob } | null
 }
 
 export interface PrintedArea extends PrintJob {
@@ -177,9 +185,14 @@ export function estimateQuote(items: QuoteItem[], deadline: Deadline): QuoteEsti
     subtotal,
     adjustment,
     total: subtotal && adjustment ? addRanges(subtotal, adjustment) : subtotal,
-    hasOnQuote: lines.some(({ price }) => price.kind === 'onQuote'),
+    hasOnQuote: lines.some(isPartlyOnQuote),
     linesWithoutDiscount: isDiscount ? lines.filter(({ hasWeekDiscount }) => !hasWeekDiscount) : [],
   }
+}
+
+// The USB stick asked for with the Basic coverage has no price in the grid either.
+function isPartlyOnQuote({ price, coverage }: QuoteLine): boolean {
+  return price.kind === 'onQuote' || Boolean(coverage && isUsbKeyBilled(coverage.plan, coverage.job))
 }
 
 // A batch price is spread over its copies: 1 000 flyers at "50 000 / 500 ex." cost 100 000.
@@ -231,7 +244,7 @@ function toCoverageLine({ name, price, group_week_discount = true, coverage }: Q
     baseQuantity: 1,
     unit: '',
     print: null,
-    coverage: job,
+    coverage: { plan, job },
   }
 }
 
@@ -257,7 +270,7 @@ export function quantityLabel({ quantity, unit }: Pick<QuoteLine, 'quantity' | '
  */
 export function lineLabel(line: QuoteLine, locale: Locale = getLocale()): string {
   if (line.print) return `${line.name} (${printDetails(line, line.print, locale)})`
-  if (line.coverage) return `${line.name} (${coverageDetails(line.coverage, locale)})`
+  if (line.coverage) return `${line.name} (${coverageDetails(line.coverage.plan, line.coverage.job, locale)})`
   return line.quantity === line.baseQuantity ? line.name : `${line.name} (${quantityLabel(line, locale)})`
 }
 

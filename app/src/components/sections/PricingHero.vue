@@ -96,7 +96,7 @@ const position = computed(() => `${twoDigits(activeIndex.value + 1)} / ${twoDigi
       <p class="m-0 mt-2 text-[13px] text-fg-on-dark-3">{{ t.pricing.priceNotes[current.family] }}</p>
 
       <Transition name="ticket-swap" mode="out-in">
-        <ul :key="current.itemId" class="list-none m-0 mt-5 p-0 flex flex-col gap-2.5 min-h-[140px] tab:min-h-[118px]">
+        <ul :key="current.itemId" class="list-none m-0 mt-5 p-0 flex flex-col gap-2.5 min-h-[156px]">
           <li v-for="feature in current.features" :key="feature" class="flex items-start gap-2.5 text-[14px] leading-snug text-fg-on-dark-2">
             <NIcon name="check" :size="15" color="#0cf25d" class="mt-0.5" />{{ feature }}
           </li>

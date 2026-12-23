@@ -4,11 +4,12 @@ import {
   COVERAGE_OPTIONS,
   cheaperPlan,
   clampOption,
+  coverageFeatures,
   coveragePlan,
   optionPrice,
   type CoverageJob,
+  type CoverageFeatureId,
   type CoverageOption,
-  type CoverageOptionId,
   type CoveragePlan,
 } from '@/lib/coverage'
 import type { CalculatorLine } from '@/lib/pricingCalculator'
@@ -26,12 +27,14 @@ import { useI18n } from '@/i18n'
 const props = defineProps<{ items: GridItem[]; line?: CalculatorLine; price?: Price }>()
 const emit = defineEmits<{ add: [item: GridItem]; remove: [id: number]; coverage: [item: GridItem, job: CoverageJob] }>()
 
-const OPTION_ICONS: Record<CoverageOptionId, string> = {
+const FEATURE_ICONS: Record<CoverageFeatureId, string> = {
   cameras: 'video',
   photoCameras: 'camera',
   drones: 'drone',
   videoMinutes: 'film',
   photos: 'image',
+  creativeVideos: 'megaphone',
+  usbKey: 'usb',
 }
 
 const { t } = useI18n()
@@ -55,8 +58,8 @@ const cheaper = computed(() => {
   return best && offer ? { ...offer, total: best.total } : null
 })
 
-const included = ({ includes }: CoveragePlan) =>
-  COVERAGE_OPTIONS.filter(({ id }) => includes[id] > 0).map(({ id }) => ({ id, text: c.value.amounts[id](includes[id]) }))
+const included = (plan: CoveragePlan) =>
+  coverageFeatures(plan, plan.includes).map(({ id, text, dependsOnEvent }) => ({ id, text: dependsOnEvent ? c.value.byEvent(text) : text }))
 
 function adjust(change: Partial<CoverageJob>) {
   if (chosen.value && job.value) emit('coverage', chosen.value.item, { ...job.value, ...change })
@@ -66,10 +69,23 @@ function setOption(option: CoverageOption, amount: number) {
   if (chosen.value) adjust({ [option.id]: clampOption(chosen.value.plan, option, amount) })
 }
 
-function addedPrice(option: CoverageOption): string {
-  const price = chosen.value && job.value ? optionPrice(chosen.value.plan, option, job.value) : 0
-  return price ? `+ ${formatFcfa(price)}` : c.value.isIncluded
-}
+/** The options of the chosen package, each with what it costs here. */
+const options = computed(() => {
+  if (!chosen.value || !job.value) return []
+  const { plan } = chosen.value
+  const current = job.value
+  return COVERAGE_OPTIONS.map((option) => {
+    const stepPrice = c.value.stepPrice(formatFcfa(option.stepPrice), option.step)
+    const upTo = plan.upTo?.[option.id]
+    return {
+      option,
+      quantity: current[option.id],
+      min: plan.includes[option.id],
+      hint: upTo ? c.value.stepPriceAfterRange(plan.includes[option.id], upTo, stepPrice) : stepPrice,
+      addedPrice: optionPrice(plan, option, current),
+    }
+  })
+})
 </script>
 
 <template>
@@ -87,12 +103,8 @@ function addedPrice(option: CoverageOption): string {
         <span class="text-[14.5px] font-bold text-nova-teal dark:text-nova-teal-300 tabular-nums mt-0.5">{{ formatGridPrice(item.price) }}</span>
         <ul class="list-none m-0 mt-3 mb-4 p-0 grid grid-cols-2 tab:grid-cols-1 gap-x-3 gap-y-1.5 text-[13px] leading-snug text-fg-2">
           <li v-for="{ id, text } in included(plan)" :key="id" class="flex items-start gap-2">
-            <NIcon :name="OPTION_ICONS[id]" :size="15" class="text-nova-teal dark:text-nova-teal-300 mt-px" />
+            <NIcon :name="FEATURE_ICONS[id]" :size="15" class="text-nova-teal dark:text-nova-teal-300 mt-px" />
             <span class="block first-letter:uppercase">{{ text }}</span>
-          </li>
-          <li class="flex items-start gap-2">
-            <NIcon name="usb" :size="15" class="text-nova-teal dark:text-nova-teal-300 mt-px" />
-            <span class="block first-letter:uppercase">{{ c.usbKeyOnRequest }}</span>
           </li>
         </ul>
         <button
@@ -127,23 +139,21 @@ function addedPrice(option: CoverageOption): string {
 
       <ul class="list-none m-0 mt-3 p-0">
         <li
-          v-for="option in COVERAGE_OPTIONS"
+          v-for="{ option, quantity, min, hint, addedPrice } in options"
           :key="option.id"
           class="grid grid-cols-[minmax(0,1fr)_auto] tab:grid-cols-[minmax(0,1fr)_auto_116px] items-center gap-x-4 gap-y-2.5 border-t border-line py-3"
         >
           <div class="flex items-start gap-2.5 min-w-0">
-            <NIcon :name="OPTION_ICONS[option.id]" :size="18" class="text-nova-teal dark:text-nova-teal-300 mt-0.5" />
+            <NIcon :name="FEATURE_ICONS[option.id]" :size="18" class="text-nova-teal dark:text-nova-teal-300 mt-0.5" />
             <div class="min-w-0">
               <div class="text-[14px] font-semibold text-fg-1 leading-snug">{{ c.options[option.id] }}</div>
-              <div class="text-[12.5px] text-fg-3 leading-snug mt-0.5">
-                {{ c.stepPrice(formatFcfa(option.stepPrice), option.step) }}
-              </div>
+              <div class="text-[12.5px] text-fg-3 leading-snug mt-0.5">{{ hint }}</div>
             </div>
           </div>
           <QuantityStepper
             class="row-start-2 tab:row-start-auto"
-            :quantity="job[option.id]"
-            :min="chosen.plan.includes[option.id]"
+            :quantity="quantity"
+            :min="min"
             :max="option.max"
             :step="option.step"
             :name="c.options[option.id]"
@@ -151,15 +161,19 @@ function addedPrice(option: CoverageOption): string {
           />
           <span
             class="text-right text-[13.5px] tabular-nums whitespace-nowrap"
-            :class="job[option.id] > chosen.plan.includes[option.id] ? 'font-bold text-fg-1' : 'text-fg-3'"
-          >{{ addedPrice(option) }}</span>
+            :class="addedPrice ? 'font-bold text-fg-1' : 'text-fg-3'"
+          >{{ addedPrice ? `+ ${formatFcfa(addedPrice)}` : c.isIncluded }}</span>
         </li>
       </ul>
 
       <div class="border-t border-line pt-4">
-        <NSwitch :model-value="job.hasUsbKey" @update:model-value="adjust({ hasUsbKey: $event })">
+        <div v-if="chosen.plan.includes.hasUsbKey" class="flex items-center gap-2.5 text-[14px] font-semibold text-fg-1">
+          <NIcon name="usb" :size="18" class="text-nova-teal dark:text-nova-teal-300" />
+          <span class="block first-letter:uppercase">{{ c.usbKeyOffered }}</span>
+        </div>
+        <NSwitch v-else :model-value="job.hasUsbKey" @update:model-value="adjust({ hasUsbKey: $event })">
           {{ c.usbKeyOption }}
-          <span class="font-medium text-nova-teal dark:text-nova-teal-300">· {{ c.isIncluded }}</span>
+          <span class="block text-[12.5px] font-normal text-fg-3">{{ c.billedExtra }}</span>
         </NSwitch>
       </div>
 

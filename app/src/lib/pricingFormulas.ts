@@ -1,5 +1,5 @@
 import type { PricingFormula } from './api'
-import { COVERAGE_PLANS, type CoverageOptionId, type CoveragePlan } from './coverage'
+import { COVERAGE_PLANS, coverageHighlights } from './coverage'
 import { MOTION_ROW_ID, designPlanRowId, type GridItem } from './pricingGrid'
 import { formatAmount, parsePrice } from './quote'
 import { messagesFor } from '@/i18n'
@@ -47,19 +47,10 @@ export function heroFormulas(designFormulas: readonly PricingFormula[], items: r
   const coverages = COVERAGE_PLANS.flatMap((plan) =>
     fromGrid(
       items.find((item) => item.coveragePlan === plan.id),
-      { family: 'coverage', name: coverage.plans[plan.id], features: coverageFeatures(plan, locale) },
+      { family: 'coverage', name: coverage.plans[plan.id], features: coverageHighlights(plan, locale).map(capitalize) },
     ),
   )
   return [...design, ...motion, ...coverages]
 }
 
-function coverageFeatures({ includes }: CoveragePlan, locale: Locale): string[] {
-  const { amounts, wholeEventVideo, usbKeyOnRequest } = messagesFor(locale).coverage
-  const equipment: CoverageOptionId[] = ['cameras', 'photoCameras', 'drones']
-  return [
-    equipment.filter((id) => includes[id] > 0).map((id) => amounts[id](includes[id])).join(', '),
-    wholeEventVideo(includes.videoMinutes),
-    amounts.photos(includes.photos),
-    usbKeyOnRequest,
-  ].map((text) => text.charAt(0).toUpperCase() + text.slice(1))
-}
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)

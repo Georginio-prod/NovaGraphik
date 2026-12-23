@@ -141,11 +141,12 @@ function withRule(item: PricingItem, rule: GridRule | undefined, locale: Locale)
 function codeItem({ id, text, group, price, unit, rule }: CodeRow, locale: Locale): PricingItem {
   const amount = formatAmount(price, locale)
   const { name, description } = messagesFor(locale).pricing.items[text]
+  const plan = rule?.coveragePlan && coveragePlan(rule.coveragePlan)
   return {
     id,
     ...groupFields(group, locale),
     name,
-    description: rule?.coveragePlan ? coverageDetails(coveragePlan(rule.coveragePlan).includes, locale) : description,
+    description: plan ? coverageDetails(plan, plan.includes, locale) : description,
     price: unit ? `${amount} / ${unit}` : amount,
     position: 0,
     visible: 1,

@@ -1,27 +1,76 @@
 import { describe, expect, it } from 'vitest'
-import { COVERAGE_OPTIONS, COVERAGE_PLANS, cheaperPlan, clampOption, coverageDetails, coverageExtras, coveragePlan, moveToPlan, type CoverageOptionId } from './coverage'
+import {
+  COVERAGE_OPTIONS,
+  COVERAGE_PLANS,
+  cheaperPlan,
+  clampOption,
+  coverageDetails,
+  coverageExtras,
+  coverageHighlights,
+  coveragePlan,
+  isUsbKeyBilled,
+  moveToPlan,
+  type CoverageOptionId,
+} from './coverage'
 
 const basic = coveragePlan('basic')
 const standard = coveragePlan('standard')
+const premium = coveragePlan('premium')
 const option = (id: CoverageOptionId) => COVERAGE_OPTIONS.find((candidate) => candidate.id === id)!
 
 describe('coverage packages', () => {
   it('starts at 150 000 with two 4K cameras, a photo camera, 20 minutes and 20 photos', () => {
     expect(basic.price).toBe(150_000)
-    expect(coverageDetails(basic.includes, 'fr')).toBe('2 caméras 4K, 1 appareil photo, vidéo de 20 min max, 20 photos')
+    expect(coverageDetails(basic, basic.includes, 'fr')).toBe('2 caméras 4K, 1 appareil photo, vidéo de l’événement de 20 min max, 20 photos')
   })
 
   it('brings drones from the standard package on', () => {
     expect(basic.includes.drones).toBe(0)
-    expect(coverageDetails({ ...standard.includes, hasUsbKey: true }, 'en')).toBe(
-      '3 4K cameras, 1 photo camera, 1 drone, video up to 30 min, 50 photos, USB stick',
+    expect(coverageDetails(standard, standard.includes, 'en')).toBe(
+      '3 4K cameras, 1 photo camera, 1 drone, event video up to 30 min, 50 photos, free USB stick',
+    )
+  })
+
+  it('lets the event decide the equipment of the premium package', () => {
+    expect(premium.price).toBe(400_000)
+    expect(coverageHighlights(premium, 'fr')).toEqual([
+      '5 à 6 caméras 4K, 3 à 4 appareils photo selon l’événement, 2 drones',
+      '2 vidéos créatives publicitaires',
+      'vidéo de l’événement de 60 min max',
+      '100 photos',
+      'clé USB offerte',
+    ])
+  })
+
+  it('names the number the client settled on', () => {
+    expect(coverageDetails(premium, { ...premium.includes, cameras: 6 }, 'fr')).toContain(
+      '6 caméras 4K, 3 à 4 appareils photo selon l’événement, 2 drones',
     )
   })
 })
 
+describe('USB stick', () => {
+  it('is on request and billed with the basic package only', () => {
+    expect(coverageHighlights(basic, 'fr')).toContain('clé USB à la demande, facturée en plus')
+    expect(coverageDetails(basic, { ...basic.includes, hasUsbKey: true }, 'fr')).toContain('clé USB facturée en plus')
+    expect(isUsbKeyBilled(basic, basic.includes)).toBe(false)
+    expect(isUsbKeyBilled(basic, { ...basic.includes, hasUsbKey: true })).toBe(true)
+    expect([standard, premium].map((plan) => isUsbKeyBilled(plan, plan.includes))).toEqual([false, false])
+  })
+
+  it('is never billed to a client who comes from a package that offers it', () => {
+    expect(moveToPlan(standard, basic, standard.includes).hasUsbKey).toBe(false)
+  })
+})
+
 describe('coverageExtras', () => {
-  it('costs nothing for the package as it is, USB stick included', () => {
-    expect(coverageExtras(basic, { ...basic.includes, hasUsbKey: true })).toBe(0)
+  it('costs nothing for the package as it is', () => {
+    expect(COVERAGE_PLANS.map((plan) => coverageExtras(plan, plan.includes))).toEqual([0, 0, 0])
+  })
+
+  it('costs nothing up to what the event may require', () => {
+    expect(coverageExtras(premium, { ...premium.includes, cameras: 6, photoCameras: 4 })).toBe(0)
+    expect(coverageExtras(premium, { ...premium.includes, cameras: 7 })).toBe(35_000)
   })
 
   it('adds up each option, by whole steps', () => {
@@ -57,6 +106,10 @@ describe('moveToPlan', () => {
   it('keeps what the client added', () => {
     const job = { ...basic.includes, photos: 80, hasUsbKey: true }
     expect(moveToPlan(basic, standard, job)).toEqual({ ...standard.includes, photos: 80, hasUsbKey: true })
+  })
+
+  it('does not count as added what the package covers at its own price', () => {
+    expect(moveToPlan(premium, standard, { ...premium.includes, cameras: 6 })).toEqual(standard.includes)
   })
 
   it('comes back to the price of a smaller package when nothing was added', () => {

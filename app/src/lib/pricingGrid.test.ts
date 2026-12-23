@@ -142,8 +142,10 @@ describe('event coverage', () => {
     const estimate = estimateQuote([{ ...basic, coverage }], STANDARD_DEADLINE)
     expect(estimate.total?.min).toBe(150_000 + 60_000 + 10_000)
     expect(quoteServices(estimate)).toBe(
-      'Reportage Basique (2 caméras 4K, 1 appareil photo, 1 drone, vidéo de 20 min max, 40 photos, clé USB)',
+      'Reportage Basique (2 caméras 4K, 1 appareil photo, 1 drone, vidéo de l’événement de 20 min max, 40 photos, clé USB facturée en plus)',
     )
+    // The USB stick is priced in the quote.
+    expect(estimate.hasOnQuote).toBe(true)
   })
 
   it('has no discount for waiting a week', () => {
