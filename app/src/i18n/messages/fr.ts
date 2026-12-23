@@ -237,7 +237,7 @@ export const fr = {
     wallEyebrow: 'Ils nous font confiance',
     wallTitle: 'Des marques de tous horizons, une même exigence',
     wallText:
-      'Pharmacie, institut de beauté, salon de tresses, cabinet de conseil, association, pâtisserie ou articles pour enfants : nos partenaires viennent d’univers très différents. Pour chacun, nous construisons une image claire et durable, de l’identité visuelle aux supports imprimés et aux réseaux sociaux.',
+      'Pharmacie, institut de beauté, salon de tresses, cabinet de conseil, association, pâtisserie ou articles pour enfants : nos partenaires viennent d’univers très différents. Pour chacun, nous construisons une image claire et durable, de l’identité visuelle aux supports imprimés et aux réseaux sociaux. Pour l’impression, nous travaillons en partenariat avec l’imprimerie J\u00a0Group.',
     wallCta: 'Lire leurs témoignages',
     wallCount: 'marques nous font confiance',
     wallYours: 'Votre logo ici ?',

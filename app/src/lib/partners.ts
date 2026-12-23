@@ -34,6 +34,26 @@ export function partnerKey(name: string): string {
 }
 
 /**
+ * Partners kept in the code, shown after the dashboard's. Their negative ids
+ * never meet a stored row's.
+ */
+const CODE_PARTNERS: readonly Partner[] = [
+  // The print shop Nova works with.
+  { id: -100, name: 'J Group', logo_url: '/assets/partners/logo-j-group.webp', position: 0, visible: 1 },
+]
+
+/**
+ * The partners to show: the dashboard's, then those of the code. A dashboard
+ * partner of the same name takes the place of the code's. Nothing is added to an
+ * empty list: the partners are not loaded yet.
+ */
+export function completePartners(stored: readonly Partner[]): Partner[] {
+  if (!stored.length) return []
+  const known = new Set(stored.map(({ name }) => partnerKey(name)))
+  return [...stored, ...CODE_PARTNERS.filter(({ name }) => !known.has(partnerKey(name)))]
+}
+
+/**
  * Where a partner's logo leads: its website or social page, by partner name
  * (as partnerKey reads it). A partner missing here has a logo that is not a link.
  */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { partnerKey, partnerLink, partnerTestimonials, wallFillers } from './partners'
+import { completePartners, partnerKey, partnerLink, partnerTestimonials, wallFillers } from './partners'
 
 describe('wallFillers', () => {
   it('completes the last row, ending on « Devenir partenaire »', () => {
@@ -29,6 +29,24 @@ const names = (shown: { author_name: string }[]) => shown.map((testimonial) => t
 describe('partnerKey', () => {
   it('ignores case, accents and spaces', () => {
     expect(partnerKey(' Dély  Beauty-House ')).toBe(partnerKey('dely beauty house'))
+  })
+})
+
+describe('completePartners', () => {
+  const stored = PARTNERS.map((partner, index) => ({ ...partner, id: index + 1, position: index, visible: 1 }))
+
+  it('adds the partners of the code after those of the dashboard', () => {
+    expect(completePartners(stored).map(({ name }) => name)).toEqual([...PARTNERS.map(({ name }) => name), 'J Group'])
+  })
+
+  it('leaves the place to a dashboard partner of the same name', () => {
+    const own = { id: 20, name: 'J GROUP', logo_url: 'autre.jpg', position: 0, visible: 1 }
+    const shown = completePartners([own, ...stored])
+    expect(shown.filter(({ name }) => partnerKey(name) === partnerKey('J Group'))).toEqual([own])
+  })
+
+  it('stays empty while the partners are not loaded', () => {
+    expect(completePartners([])).toEqual([])
   })
 })
 

@@ -218,7 +218,7 @@ export const en: Messages = {
     wallEyebrow: 'They trust us',
     wallTitle: 'Brands from every walk of life, one standard',
     wallText:
-      'Pharmacy, beauty salon, braiding salon, consulting firm, association, bakery or children’s products: our partners come from very different worlds. For each of them we build a clear, lasting image, from visual identity to print and social media.',
+      'Pharmacy, beauty salon, braiding salon, consulting firm, association, bakery or children’s products: our partners come from very different worlds. For each of them we build a clear, lasting image, from visual identity to print and social media. For printing, we work in partnership with the print shop J\u00a0Group.',
     wallCta: 'Read their testimonials',
     wallCount: 'brands trust us',
     wallYours: 'Your logo here?',

@@ -15,7 +15,7 @@ import { partnerTestimonials } from '@/lib/partners'
 import { useI18n } from '@/i18n'
 
 // Empty tiles hold the place while the partners load: no invented names.
-const FALLBACK_PARTNERS = Array.from({ length: 10 }, (_, index) => ({ id: -1 - index, name: '', logo_url: '' }))
+const FALLBACK_PARTNERS = Array.from({ length: 11 }, (_, index) => ({ id: -1 - index, name: '', logo_url: '' }))
 const { t } = useI18n()
 const { isMobile } = useViewport()
 const { items: livePartners, loaded: pLoaded, load: loadPartners } = usePartners()
