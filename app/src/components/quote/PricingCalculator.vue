@@ -1,42 +1,44 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef, useId } from 'vue'
 import { useRouter } from 'vue-router'
-import { usePricingItems } from '@/composables/useEditable'
+import { usePricingGrid } from '@/composables/usePricingGrid'
 import { track } from '@/lib/analytics'
-import type { PricingItem } from '@/lib/api'
+import type { CoverageJob } from '@/lib/coverage'
+import type { GridItem } from '@/lib/pricingGrid'
 import {
   DEADLINES,
+  DEFAULT_GROUP_ICON,
   STANDARD_DEADLINE,
   deadlineLabel,
   estimateQuote,
   formatAdjustmentRate,
-  formatPrice,
+  formatRange,
   groupPricingItems,
-  parsePrice,
-  priceBatch,
   type Deadline,
 } from '@/lib/quote'
 import {
-  MAX_QUANTITY,
   STARTERS,
+  addLine,
   clampQuantity,
-  quantityStep,
   starterLines,
   type CalculatorLine,
   type Starter,
+  type StarterId,
 } from '@/lib/pricingCalculator'
+import type { PrintJob } from '@/lib/printArea'
 import { saveQuoteDraft } from '@/lib/quoteDraft'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NPill from '@/components/base/NPill.vue'
+import CoveragePicker from './CoveragePicker.vue'
+import PricingRow from './PricingRow.vue'
 import QuoteEstimatePanel from './QuoteEstimatePanel.vue'
 import QuoteStep from './QuoteStep.vue'
 import { useI18n } from '@/i18n'
 
-// "Combien coûte votre projet ?": a typical project fills the list from the
-// pricing grid, then everything is adjustable — quantities, lines removed or
-// added, needs outside the grid. The estimate follows each change, and the list
-// becomes a quote request on the contact page, already filled in.
+// The price list as a calculator: every prestation is added where it is read, with
+// its quantity or its size, and the estimate follows. The list then becomes a quote
+// request on the contact page, already filled in.
 
 const EXTRA_MAX_LENGTH = 80
 const QUOTE_SECTION_HASH = '#devis'
@@ -44,101 +46,96 @@ const QUOTE_SECTION_HASH = '#devis'
 const { t, localePath } = useI18n()
 const c = computed(() => t.value.calculator)
 const router = useRouter()
+const tabsId = useId()
 
-const { items, frenchItems, load } = usePricingItems()
+const { items, frenchItems, loaded, load } = usePricingGrid()
 onMounted(load)
 
-const itemsById = computed(() => new Map(items.value.map((item) => [item.id, item])))
 const groups = computed(() => groupPricingItems(items.value))
+const itemsById = computed(() => new Map<number, GridItem>(items.value.map((item) => [item.id, item])))
 
-const starter = shallowRef<Starter>(STARTERS[0])
+const activeIndex = ref(0)
+const starterId = ref<StarterId | null>(null)
 const deadline = shallowRef<Deadline>(STANDARD_DEADLINE)
 const lines = ref<CalculatorLine[]>([])
 const extras = ref<string[]>([])
 const newExtra = ref('')
-// Once the visitor has touched the list, a late refresh of the grid leaves it alone.
-const edited = ref(false)
 
-function startWith(next: Starter) {
-  starter.value = next
-  lines.value = starterLines(next, frenchItems.value)
-  edited.value = false
-}
-
-watch(
-  frenchItems,
-  () => {
-    if (!edited.value) lines.value = starterLines(starter.value, frenchItems.value)
-  },
-  { immediate: true },
-)
-
-interface Row {
-  line: CalculatorLine
-  item: PricingItem
-}
-
-const rows = computed<Row[]>(() =>
+const rows = computed(() =>
   lines.value.flatMap((line) => {
     const item = itemsById.value.get(line.id)
     return item ? [{ line, item }] : []
   }),
 )
-
 const estimate = computed(() =>
   estimateQuote(
     [
-      ...rows.value.map(({ line, item }) => ({ ...item, quantity: line.quantity })),
+      ...rows.value.map(({ line, item }) => ({ ...item, quantity: line.quantity, print: line.print, coverage: line.coverage })),
       // No price in the grid: listed and priced in the quote.
       ...extras.value.map((name) => ({ name, price: '' })),
     ],
     deadline.value,
   ),
 )
-const rowPrices = computed(() => estimate.value.lines.slice(0, rows.value.length).map(({ price }) => price))
+const prices = computed(() => new Map(rows.value.map(({ line }, index) => [line.id, estimate.value.lines[index].price])))
 const hasList = computed(() => rows.value.length > 0 || extras.value.length > 0)
+const panelIcon = computed(() => groups.value[activeIndex.value]?.icon ?? DEFAULT_GROUP_ICON)
 
-const addableGroups = computed(() =>
-  groups.value
-    .map((group) => ({ ...group, items: group.items.filter(({ id }) => !lines.value.some((line) => line.id === id)) }))
-    .filter((group) => group.items.length),
-)
+const lineOf = (id: number) => lines.value.find((line) => line.id === id)
+const pickedIn = (group: { items: GridItem[] }) => group.items.filter(({ id }) => lineOf(id)).length
+const coverageIn = (group: { items: GridItem[] }) => group.items.filter(({ coveragePlan }) => coveragePlan)
+const rowsIn = (group: { items: GridItem[] }) => group.items.filter(({ coveragePlan }) => !coveragePlan)
 
-function unitPrice(item: PricingItem): string {
-  const price = parsePrice(item.price)
-  if (price.kind === 'onQuote') return formatPrice(price)
-  const batch = priceBatch(item.price)
-  return batch ? c.value.perBatch(formatPrice(price), `${batch.size} ${batch.unit}`) : c.value.each(formatPrice(price))
+function add(item: GridItem) {
+  lines.value = addLine(lines.value, item, itemsById.value)
 }
 
-function setQuantity(row: Row, quantity: number) {
-  row.line.quantity = clampQuantity(quantity, row.item.price)
-  edited.value = true
-}
-
-function step(row: Row, direction: 1 | -1) {
-  setQuantity(row, row.line.quantity + direction * quantityStep(row.item.price))
-}
-
-function onQuantityInput(row: Row, event: Event) {
-  const input = event.target as HTMLInputElement
-  setQuantity(row, input.valueAsNumber)
-  // The field shows the kept value, even when the typed one was out of bounds.
-  input.value = String(row.line.quantity)
-}
-
-function removeLine(id: number) {
+function remove(id: number) {
   lines.value = lines.value.filter((line) => line.id !== id)
-  edited.value = true
 }
 
-function addLine(event: Event) {
-  const select = event.target as HTMLSelectElement
-  const item = itemsById.value.get(Number(select.value))
-  select.value = ''
+function update(id: number, change: Partial<CalculatorLine>) {
+  lines.value = lines.value.map((line) => (line.id === id ? { ...line, ...change } : line))
+}
+
+function setQuantity(item: GridItem, quantity: number) {
+  update(item.id, { quantity: clampQuantity(quantity, item) })
+}
+
+function setPrint(item: GridItem, print: PrintJob) {
+  update(item.id, { print })
+}
+
+function setCoverage(item: GridItem, coverage: CoverageJob) {
+  update(item.id, { coverage })
+}
+
+function openCategoryOf(itemId: number | undefined) {
+  const index = groups.value.findIndex((group) => group.items.some(({ id }) => id === itemId))
+  if (index >= 0) activeIndex.value = index
+}
+
+function startWith(starter: Starter) {
+  starterId.value = starter.id
+  lines.value = starterLines(starter, frenchItems.value)
+  openCategoryOf(lines.value[0]?.id)
+}
+
+/** Adds a prestation from elsewhere on the page and brings the visitor to it. */
+async function pick(itemId: number) {
+  const item = itemsById.value.get(itemId)
   if (!item) return
-  lines.value = [...lines.value, { id: item.id, quantity: quantityStep(item.price) }]
-  edited.value = true
+  add(item)
+  openCategoryOf(itemId)
+  await nextTick()
+  tabList.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+defineExpose({ pick })
+
+function clear() {
+  starterId.value = null
+  lines.value = []
+  extras.value = []
 }
 
 function addExtra() {
@@ -152,14 +149,27 @@ function removeExtra(extra: string) {
   extras.value = extras.value.filter((existing) => existing !== extra)
 }
 
+// Tabs pattern: the arrows move from one category to the next.
+const tabList = ref<HTMLElement>()
+const tabs = ref<HTMLButtonElement[]>([])
+function moveTab(offset: number) {
+  activeIndex.value = (activeIndex.value + offset + groups.value.length) % groups.value.length
+  tabs.value[activeIndex.value]?.focus()
+}
+
+const panel = ref<HTMLElement>()
+function showEstimate() {
+  panel.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 function turnIntoQuote() {
   saveQuoteDraft({
-    items: rows.value.map(({ line }) => ({ id: line.id, quantity: line.quantity })),
+    items: rows.value.map(({ line }) => ({ ...line })),
     extras: extras.value,
     deadline: deadline.value.id,
   })
   track('pricing_calculator_to_quote', {
-    starter: starter.value.id,
+    starter: starterId.value ?? 'none',
     line_count: rows.value.length,
     extra_count: extras.value.length,
     deadline_adjustment_rate: deadline.value.priceAdjustmentRate,
@@ -170,24 +180,80 @@ function turnIntoQuote() {
 
 <template>
   <div
-    class="grid grid-cols-1 desk:grid-cols-[minmax(0,60fr)_minmax(0,40fr)] rounded-[24px] overflow-clip border border-line bg-nova-surface shadow-nova-md"
+    class="grid grid-cols-1 desk:grid-cols-[minmax(0,64fr)_minmax(0,36fr)] rounded-[24px] overflow-clip border border-line bg-nova-surface shadow-nova-md"
   >
-    <div class="p-5 tab:p-8 flex flex-col gap-8 min-w-0">
-      <QuoteStep :number="1" :title="c.stepStart">
-        <div class="flex gap-2 flex-wrap">
-          <NPill
-            v-for="option in STARTERS"
-            :key="option.id"
-            type="button"
-            :active="option === starter"
-            :aria-pressed="option === starter"
-            @click="startWith(option)"
-          >{{ c.starters[option.id].label }}</NPill>
-        </div>
-        <p class="m-0 text-[13.5px] text-fg-2 flex items-start gap-2">
-          <NIcon :name="starter.icon" :size="16" class="text-nova-teal shrink-0 mt-0.5" />
-          {{ c.starters[starter.id].hint }}
-        </p>
+    <div class="relative p-4 tab:p-8 flex flex-col gap-9 min-w-0">
+      <QuoteStep :number="1" :title="c.stepPick">
+        <p v-if="!groups.length && !loaded" class="text-fg-3 text-center text-[13px] py-10 m-0">{{ t.pricing.loading }}</p>
+        <template v-else>
+          <div
+            ref="tabList"
+            class="grid grid-cols-2 tab:grid-cols-3 gap-2 scroll-mt-[calc(var(--nav-h)+20px)]"
+            role="tablist"
+            :aria-label="c.categories"
+          >
+            <button
+              v-for="(group, index) in groups"
+              :id="`${tabsId}-tab-${index}`"
+              :key="group.title"
+              ref="tabs"
+              type="button"
+              role="tab"
+              :aria-selected="index === activeIndex"
+              :aria-controls="`${tabsId}-panel-${index}`"
+              :tabindex="index === activeIndex ? 0 : -1"
+              class="relative flex items-center gap-2.5 min-h-[54px] rounded-md border px-3 py-2 text-left text-[13.5px] leading-tight font-semibold cursor-pointer transition-colors duration-nova"
+              :class="
+                index === activeIndex
+                  ? 'bg-nova-navy border-nova-navy text-white'
+                  : 'bg-nova-surface border-line-strong text-fg-1 hover:border-nova-teal'
+              "
+              @click="activeIndex = index"
+              @keydown.right.prevent="moveTab(1)"
+              @keydown.left.prevent="moveTab(-1)"
+            >
+              <NIcon :name="group.icon" :size="18" class="shrink-0" :class="index === activeIndex ? 'text-nova-lime' : 'text-nova-teal dark:text-nova-teal-300'" />
+              <span class="min-w-0 flex-1">{{ group.title }}</span>
+              <span
+                v-if="pickedIn(group)"
+                class="shrink-0 min-w-5 h-5 px-1 rounded-full grid place-items-center text-[11px] font-bold bg-nova-lime text-[#042b16] tabular-nums"
+              >{{ pickedIn(group) }}</span>
+            </button>
+          </div>
+
+          <!-- Every category stays in the page, hidden or not: search engines read all the prices. -->
+          <div
+            v-for="(group, index) in groups"
+            v-show="index === activeIndex"
+            :id="`${tabsId}-panel-${index}`"
+            :key="group.title"
+            role="tabpanel"
+            :aria-labelledby="`${tabsId}-tab-${index}`"
+          >
+            <CoveragePicker
+              v-if="coverageIn(group).length"
+              :items="coverageIn(group)"
+              :line="coverageIn(group).map(({ id }) => lineOf(id)).find(Boolean)"
+              :price="coverageIn(group).map(({ id }) => prices.get(id)).find(Boolean)"
+              @add="add"
+              @remove="remove"
+              @coverage="setCoverage"
+            />
+            <ul v-if="rowsIn(group).length" class="list-none m-0 p-0 flex flex-col gap-2.5" :class="{ 'mt-2.5': coverageIn(group).length }">
+              <PricingRow
+                v-for="item in rowsIn(group)"
+                :key="item.id"
+                :item="item"
+                :line="lineOf(item.id)"
+                :price="prices.get(item.id)"
+                @add="add(item)"
+                @remove="remove(item.id)"
+                @quantity="setQuantity(item, $event)"
+                @print="setPrint(item, $event)"
+              />
+            </ul>
+          </div>
+        </template>
       </QuoteStep>
 
       <QuoteStep :number="2" :title="t.quote.stepDeadline">
@@ -206,218 +272,98 @@ function turnIntoQuote() {
         </div>
       </QuoteStep>
 
-      <QuoteStep :number="3" :title="c.stepList">
-        <div class="hidden tab:grid grid-cols-[minmax(0,1fr)_auto_8.5rem_2.25rem] gap-4 text-[11px] font-semibold tracking-wider uppercase text-fg-3 border-b border-line pb-2">
-          <span>{{ c.service }}</span>
-          <span class="w-[156px] text-center">{{ c.quantity }}</span>
-          <span class="text-right">{{ c.price }}</span>
-          <span />
-        </div>
-
-        <TransitionGroup
-          tag="ul"
-          class="relative list-none m-0 p-0"
-          move-class="transition-transform duration-300 ease-nova"
-          enter-active-class="transition duration-300 ease-nova-out"
-          leave-active-class="absolute inset-x-0 transition duration-200 ease-nova"
-          enter-from-class="opacity-0 -translate-y-1"
-          leave-to-class="opacity-0"
-        >
-          <li
-            v-for="(row, index) in rows"
-            :key="row.line.id"
-            class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 py-4 border-b border-line bg-nova-surface tab:grid-cols-[minmax(0,1fr)_auto_8.5rem_2.25rem] tab:gap-x-4 tab:items-center"
-          >
-            <div class="min-w-0">
-              <div class="font-semibold text-[14.5px] text-fg-1 leading-snug">{{ row.item.name }}</div>
-              <div class="text-[12px] font-medium text-nova-teal mt-1">{{ unitPrice(row.item) }}</div>
-            </div>
-
-            <button
-              type="button"
-              class="row-start-1 col-start-2 justify-self-end tab:row-start-auto tab:col-start-auto tab:order-last w-9 h-9 rounded-full grid place-items-center text-fg-3 bg-transparent border-0 cursor-pointer transition-colors duration-nova hover:bg-nova-fog hover:text-err"
-              :aria-label="c.remove(row.item.name)"
-              @click="removeLine(row.line.id)"
-            >
-              <NIcon name="x" :size="16" />
-            </button>
-
-            <div class="flex items-center gap-1.5 tab:w-[156px] tab:justify-center">
-              <button
-                type="button"
-                class="calculator__step"
-                :disabled="row.line.quantity <= quantityStep(row.item.price)"
-                :aria-label="c.decrease(row.item.name)"
-                @click="step(row, -1)"
-              >−</button>
-              <input
-                type="number"
-                inputmode="numeric"
-                :min="quantityStep(row.item.price)"
-                :max="MAX_QUANTITY"
-                :step="quantityStep(row.item.price)"
-                :value="row.line.quantity"
-                :aria-label="c.quantityOf(row.item.name)"
-                class="calculator__quantity"
-                @change="onQuantityInput(row, $event)"
-              />
-              <button
-                type="button"
-                class="calculator__step"
-                :disabled="row.line.quantity >= MAX_QUANTITY"
-                :aria-label="c.increase(row.item.name)"
-                @click="step(row, 1)"
-              >+</button>
-              <span v-if="priceBatch(row.item.price)" class="text-[12px] text-fg-3">{{ priceBatch(row.item.price)?.unit }}</span>
-            </div>
-
-            <div class="text-right font-bold text-[15px] text-fg-1 tabular-nums self-center">
-              {{ rowPrices[index] ? formatPrice(rowPrices[index]) : '' }}
-            </div>
-          </li>
-
+      <QuoteStep :number="3" :title="c.addOther" :hint="t.common.optional">
+        <form class="flex gap-2" @submit.prevent="addExtra">
+          <input
+            v-model="newExtra"
+            type="text"
+            :maxlength="EXTRA_MAX_LENGTH"
+            :aria-label="c.addOther"
+            :placeholder="c.addOtherPlaceholder"
+            class="calculator__field flex-1 min-w-0"
+          />
+          <button
+            type="submit"
+            class="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-nova-navy bg-nova-navy text-white font-semibold text-[13px] px-4 cursor-pointer transition-opacity duration-nova disabled:opacity-40 disabled:cursor-not-allowed"
+            :disabled="!newExtra.trim()"
+          ><NIcon name="plus" :size="15" /> {{ c.add }}</button>
+        </form>
+        <ul v-if="extras.length" class="list-none m-0 p-0 flex flex-wrap gap-2" :aria-label="c.extraHint">
           <li
             v-for="extra in extras"
-            :key="`extra-${extra}`"
-            class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 py-4 border-b border-line bg-nova-surface tab:grid-cols-[minmax(0,1fr)_auto_8.5rem_2.25rem] tab:gap-x-4 tab:items-center"
+            :key="extra"
+            class="inline-flex items-center gap-1 max-w-full rounded-full border border-nova-teal bg-nova-fog pl-3.5 pr-1 py-1 text-[13px] font-semibold text-fg-1"
           >
-            <div class="min-w-0">
-              <div class="font-semibold text-[14.5px] text-fg-1 leading-snug break-words">{{ extra }}</div>
-              <div class="text-[12.5px] text-fg-3 mt-0.5">{{ c.extraHint }}</div>
-            </div>
+            <span class="truncate">{{ extra }}</span>
             <button
               type="button"
-              class="row-start-1 col-start-2 justify-self-end tab:row-start-auto tab:col-start-auto tab:order-last w-9 h-9 rounded-full grid place-items-center text-fg-3 bg-transparent border-0 cursor-pointer transition-colors duration-nova hover:bg-nova-fog hover:text-err"
+              class="grid place-items-center w-7 h-7 shrink-0 rounded-full border-0 bg-transparent text-fg-3 cursor-pointer hover:text-err"
               :aria-label="c.remove(extra)"
               @click="removeExtra(extra)"
-            >
-              <NIcon name="x" :size="16" />
-            </button>
-            <span class="hidden tab:block tab:w-[156px]" />
-            <div class="col-span-2 tab:col-span-1 text-right font-semibold text-[13.5px] text-fg-3">{{ t.quote.onQuote }}</div>
+            ><NIcon name="x" :size="14" /></button>
           </li>
-        </TransitionGroup>
-
-        <p v-if="!hasList" class="m-0 py-6 text-center text-[13.5px] text-fg-3 border-b border-line">{{ c.empty }}</p>
-
-        <div class="grid gap-3 tab:grid-cols-2 pt-2">
-          <label class="flex flex-col gap-1.5 min-w-0">
-            <span class="text-[12px] font-semibold text-fg-2">{{ c.addFromGrid }}</span>
-            <select class="calculator__field cursor-pointer" :disabled="!addableGroups.length" @change="addLine">
-              <option value="">{{ c.addFromGridPlaceholder }}</option>
-              <optgroup v-for="group in addableGroups" :key="group.title" :label="group.title">
-                <option v-for="item in group.items" :key="item.id" :value="item.id">
-                  {{ item.name }} · {{ formatPrice(parsePrice(item.price)) }}
-                </option>
-              </optgroup>
-            </select>
-          </label>
-          <form class="flex flex-col gap-1.5 min-w-0" @submit.prevent="addExtra">
-            <label for="calculator-extra" class="text-[12px] font-semibold text-fg-2">{{ c.addOther }}</label>
-            <div class="flex gap-2">
-              <input
-                id="calculator-extra"
-                v-model="newExtra"
-                type="text"
-                :maxlength="EXTRA_MAX_LENGTH"
-                :placeholder="c.addOtherPlaceholder"
-                class="calculator__field flex-1 min-w-0"
-              />
-              <button
-                type="submit"
-                class="shrink-0 inline-flex items-center gap-1.5 rounded-sm border border-nova-navy bg-nova-navy text-white font-semibold text-[13px] px-3.5 cursor-pointer transition-opacity duration-nova disabled:opacity-40 disabled:cursor-not-allowed"
-                :disabled="!newExtra.trim()"
-              >
-                <NIcon name="plus" :size="15" /> {{ c.add }}
-              </button>
-            </div>
-          </form>
-        </div>
+        </ul>
+        <p v-if="extras.length" class="m-0 text-[12.5px] text-fg-3">{{ c.extraHint }}</p>
       </QuoteStep>
+
+      <!-- One column: the estimate is below the list, so the total follows the scroll. -->
+      <div
+        v-if="hasList"
+        class="desk:hidden sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-full bg-nova-navy-900 text-white pl-5 pr-1.5 py-1.5 shadow-nova-lg"
+      >
+        <span class="font-bold text-[15px] tabular-nums truncate">{{ estimate.total ? formatRange(estimate.total) : t.quote.onQuote }}</span>
+        <button
+          type="button"
+          class="shrink-0 h-10 rounded-full border-0 bg-nova-lime text-[#042b16] font-semibold text-[13px] px-4 cursor-pointer"
+          @click="showEstimate"
+        >{{ c.seeEstimate }}</button>
+      </div>
     </div>
 
-    <QuoteEstimatePanel :estimate="estimate" :deadline="deadline" :icon="starter.icon">
-      <div class="flex flex-col gap-2.5 pt-2">
-        <NButton
-          variant="accent"
-          size="lg"
-          icon="arrow-right"
-          block
-          class="!rounded-full disabled:opacity-50 disabled:cursor-not-allowed"
-          :disabled="!hasList"
-          @click="turnIntoQuote"
-        >
-          {{ c.toQuote }}
-        </NButton>
-        <p class="m-0 text-[12.5px] text-fg-on-dark-3">{{ c.toQuoteHint }}</p>
-      </div>
-    </QuoteEstimatePanel>
+    <div ref="panel" class="grid scroll-mt-[var(--nav-h)]">
+      <QuoteEstimatePanel :estimate="estimate" :deadline="deadline" :icon="panelIcon">
+        <div v-if="hasList" class="flex flex-col gap-2.5 pt-2">
+          <NButton variant="accent" size="lg" icon="arrow-right" block class="!rounded-full !whitespace-normal" @click="turnIntoQuote">
+            {{ c.toQuote }}
+          </NButton>
+          <p class="m-0 text-[12.5px] text-fg-on-dark-3">{{ c.toQuoteHint }}</p>
+          <button
+            type="button"
+            class="self-start p-0 py-1 border-0 bg-transparent text-[13px] font-semibold text-fg-on-dark-2 underline underline-offset-4 cursor-pointer hover:text-white"
+            @click="clear"
+          >{{ c.clear }}</button>
+        </div>
+        <div v-else class="flex flex-col gap-3 pt-2">
+          <p class="m-0 text-[13.5px] text-fg-on-dark-2">{{ c.startFrom }}</p>
+          <button
+            v-for="starter in STARTERS"
+            :key="starter.id"
+            type="button"
+            class="flex items-center gap-3 min-h-12 rounded-md border border-white/15 bg-white/5 px-4 text-left text-white text-[14px] font-semibold cursor-pointer transition-colors duration-nova hover:border-nova-lime"
+            @click="startWith(starter)"
+          >
+            <NIcon :name="starter.icon" :size="17" class="text-nova-lime shrink-0" />
+            {{ c.starters[starter.id] }}
+          </button>
+        </div>
+      </QuoteEstimatePanel>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.calculator__step {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  border: 1px solid var(--color-line-strong);
-  background: var(--color-nova-surface);
-  color: var(--color-fg-1);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  transition: border-color 150ms, background-color 150ms, scale 150ms;
-}
-.calculator__step:hover:not(:disabled) {
-  border-color: var(--color-nova-teal);
-  background: var(--color-nova-fog);
-}
-.calculator__step:active:not(:disabled) {
-  scale: 0.94;
-}
-.calculator__step:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.calculator__quantity {
-  width: 72px;
-  height: 36px;
-  box-sizing: border-box;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 8px;
-  background: var(--color-nova-paper);
-  color: var(--color-fg-1);
-  font: 600 14px/1 var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  outline: none;
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-.calculator__quantity::-webkit-inner-spin-button,
-.calculator__quantity::-webkit-outer-spin-button {
-  appearance: none;
-  margin: 0;
-}
-
 .calculator__field {
-  height: 42px;
+  height: 44px;
   box-sizing: border-box;
   border: 1px solid var(--color-line-strong);
   border-radius: 8px;
   background: var(--color-nova-paper);
   color: var(--color-fg-1);
   font: 400 14px/1.2 var(--font-sans);
-  padding: 0 12px;
+  padding: 0 14px;
   outline: none;
   transition: border-color 150ms, box-shadow 150ms;
 }
-
-.calculator__quantity:focus,
 .calculator__field:focus {
   border-color: var(--color-nova-lime);
   box-shadow: 0 0 0 3px rgba(12, 242, 93, 0.18);

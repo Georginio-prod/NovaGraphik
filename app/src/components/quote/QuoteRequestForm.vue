@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { usePricingItems } from '@/composables/useEditable'
+import { usePricingGrid } from '@/composables/usePricingGrid'
 import { mailtoHref } from '@/composables/useContacts'
 import { captureError, track } from '@/lib/analytics'
 import {
@@ -17,7 +17,8 @@ import {
   type PricingGroup,
 } from '@/lib/quote'
 import { MAX_ATTACHMENT_BYTES, QUOTE_INBOX, sendQuoteRequest, type QuoteRequest } from '@/lib/quoteRequest'
-import { takeQuoteDraft } from '@/lib/quoteDraft'
+import type { GridItem } from '@/lib/pricingGrid'
+import { takeQuoteDraft, type QuoteDraftItem } from '@/lib/quoteDraft'
 import NButton from '@/components/base/NButton.vue'
 import NField from '@/components/base/NField.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -31,8 +32,8 @@ import { useI18n } from '@/i18n'
 // "Demander un devis": the visitor composes the project from the public pricing
 // grid (the estimate follows each choice), then leaves contact details. The
 // request is emailed with the estimate recap. Coming from the pricing page's
-// calculator, it opens with that list: prestations, quantities, deadline, and
-// the needs outside the grid in the notes.
+// calculator, it opens with that list: prestations, quantities, print sizes, event
+// coverage, deadline, and the needs outside the grid in the notes.
 
 type Status = 'editing' | 'sending' | 'sent' | 'failed'
 interface FormErrors {
@@ -47,7 +48,7 @@ const CHOICE_STEP_COUNT = 2
 const RESET_DELAY_MS = 5000
 
 const { t, locale } = useI18n()
-const { items: pricingItems, loaded: pricingLoaded, load: loadPricing } = usePricingItems()
+const { items: pricingItems, loaded: pricingLoaded, load: loadPricing } = usePricingGrid()
 onMounted(loadPricing)
 
 const groups = computed(() => groupPricingItems(pricingItems.value))
@@ -55,7 +56,7 @@ const isLoadingChoices = computed(() => !pricingLoaded.value && !groups.value.le
 const firstDetailsStep = computed(() => (groups.value.length || isLoadingChoices.value ? CHOICE_STEP_COUNT + 1 : 1))
 
 const activeGroupTitle = ref('')
-const activeGroup = computed<PricingGroup | undefined>({
+const activeGroup = computed<PricingGroup<GridItem> | undefined>({
   get: () => groups.value.find((group) => group.title === activeGroupTitle.value) ?? groups.value[0],
   set: (group) => {
     activeGroupTitle.value = group?.title ?? ''
@@ -63,13 +64,14 @@ const activeGroup = computed<PricingGroup | undefined>({
 })
 
 const selectedIds = ref<number[]>([])
-// Quantities set in the calculator; a prestation without one counts once (or one batch).
-const quantities = ref<Record<number, number>>({})
+// What was set in the calculator (quantity, print size, event coverage); a prestation
+// without it counts once, or one batch, one square metre, the package as it is.
+const draftItems = ref<Record<number, QuoteDraftItem>>({})
 const deadline = shallowRef<Deadline>(STANDARD_DEADLINE)
 const selectedItems = computed(() =>
   pricingItems.value
     .filter((item) => selectedIds.value.includes(item.id))
-    .map((item) => ({ ...item, quantity: quantities.value[item.id] })),
+    .map((item) => ({ ...item, ...draftItems.value[item.id] })),
 )
 const hasSelection = computed(() => selectedItems.value.length > 0)
 const estimate = computed(() => estimateQuote(selectedItems.value, deadline.value))
@@ -82,7 +84,7 @@ const notes = ref('')
 const draft = takeQuoteDraft()
 if (draft) {
   selectedIds.value = draft.items.map(({ id }) => id)
-  quantities.value = Object.fromEntries(draft.items.map(({ id, quantity }) => [id, quantity]))
+  draftItems.value = Object.fromEntries(draft.items.map((item) => [item.id, item]))
   deadline.value = DEADLINES.find(({ id }) => id === draft.deadline) ?? STANDARD_DEADLINE
   if (draft.extras.length) notes.value = t.value.quote.extrasNote(draft.extras.join(', '))
 }
@@ -193,7 +195,7 @@ function reset() {
   errors.value = {}
   activeGroupTitle.value = ''
   selectedIds.value = defaultSelection()
-  quantities.value = {}
+  draftItems.value = {}
   deadline.value = STANDARD_DEADLINE
 }
 </script>

@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { articleCategories, filterByCategory, hasReadableDate, newspaperLayout, pullQuote, sortNewestFirst } from './blog'
+import {
+  articleCategories,
+  articleEyebrow,
+  articleParagraphs,
+  codeArticle,
+  completeArticles,
+  coverRatio,
+  filterByCategory,
+  hasReadableDate,
+  pullQuote,
+  sortNewestFirst,
+} from './blog'
+import { CHRISTMAS_ARTICLE } from './christmas'
 import type { Article } from './api'
 
 const article = (overrides: Partial<Article>): Article => ({
@@ -81,37 +93,72 @@ describe('filterByCategory', () => {
   })
 })
 
-describe('newspaperLayout', () => {
-  const sentence = (word: string) => `${word} ${'x'.repeat(40)}.`
+describe('completeArticles', () => {
+  const stored = [article({ id: 1, slug: 'un', date: '15 déc. 2026' }), article({ id: 2, slug: 'deux', date: '06 juin 2026' })]
 
-  it('puts one paragraph on each side of the photo when they are alike', () => {
-    expect(newspaperLayout([sentence('Un'), sentence('Deux')])).toEqual({
-      left: [sentence('Un')],
-      right: [sentence('Deux')],
-      below: [],
-    })
+  it('adds the articles of the code, which lead when they are the newest', () => {
+    const shown = completeArticles(stored)
+    expect(sortNewestFirst(shown, shown).map(({ slug }) => slug)).toEqual([CHRISTMAS_ARTICLE.slug, 'un', 'deux'])
   })
 
-  it('cuts a paragraph between two sentences to balance the columns', () => {
-    const long = [sentence('Un'), sentence('Deux'), sentence('Trois'), sentence('Quatre')].join(' ')
-    expect(newspaperLayout([long])).toEqual({
-      left: [`${sentence('Un')} ${sentence('Deux')}`],
-      right: [`${sentence('Trois')} ${sentence('Quatre')}`],
-      below: [],
-    })
+  it('leaves the head of the blog to a newer dashboard article', () => {
+    const newer = article({ id: 3, slug: 'trois', date: '02 janv. 2027' })
+    const shown = completeArticles([...stored, newer])
+    expect(sortNewestFirst(shown, shown)[0]).toBe(newer)
   })
 
-  it('sends what does not fit beside the photo below it, keeping every sentence in order', () => {
-    const paragraphs = Array.from({ length: 40 }, (_, index) => `${sentence(`P${index}`)} ${sentence(`Q${index}`)}`)
-    const { left, right, below } = newspaperLayout(paragraphs)
-    expect(left.join(' ').length).toBeLessThanOrEqual(960)
-    expect(right.join(' ').length).toBeLessThanOrEqual(960)
-    expect(below.length).toBeGreaterThan(0)
-    expect([...left, ...right, ...below].join(' ')).toBe(paragraphs.join(' '))
+  it('leaves the place to a dashboard article at the same address', () => {
+    const own = article({ id: 20, slug: CHRISTMAS_ARTICLE.slug })
+    expect(completeArticles([own, ...stored])).toEqual([own, ...stored])
   })
 
-  it('leaves every column empty for an empty article', () => {
-    expect(newspaperLayout([])).toEqual({ left: [], right: [], below: [] })
+  it('stays empty while the articles are not loaded', () => {
+    expect(completeArticles([])).toEqual([])
+  })
+})
+
+describe('codeArticle', () => {
+  it('finds an article of the code by its address', () => {
+    expect(codeArticle(CHRISTMAS_ARTICLE.slug)).toBe(CHRISTMAS_ARTICLE)
+    expect(codeArticle('inconnu')).toBeNull()
+  })
+})
+
+describe('articleEyebrow', () => {
+  it('joins the category and the date', () => {
+    expect(articleEyebrow(article({ category: 'Web & UX/UI ', date: '15 déc. 2026' }))).toBe('Web & UX/UI · 15 déc. 2026')
+  })
+
+  it('leaves out what is not filled in', () => {
+    expect(articleEyebrow(article({ category: '', date: '15 déc. 2026' }))).toBe('15 déc. 2026')
+    expect(articleEyebrow(article({ category: 'Web', date: '' }))).toBe('Web')
+  })
+})
+
+describe('articleParagraphs', () => {
+  it('cuts the text at its blank lines, whatever the line endings', () => {
+    expect(articleParagraphs(article({ body: 'Un.\n\nDeux,\nsuite.\r\n\r\nTrois. ' }))).toEqual(['Un.', 'Deux,\nsuite.', 'Trois.'])
+  })
+
+  it('gives nothing for an article without text', () => {
+    expect(articleParagraphs(article({ body: '' }))).toEqual([])
+  })
+})
+
+describe('coverRatio', () => {
+  it('keeps the format recorded with the cover', () => {
+    expect(coverRatio('/cover.jpg?ar=1181-1417')).toBeCloseTo(0.833, 3)
+    expect(coverRatio('/cover.jpg?ar=1131-1600')).toBeCloseTo(0.707, 3)
+  })
+
+  it('crops a landscape cover to a square and a very tall one to a poster', () => {
+    expect(coverRatio('/cover.jpg?ar=16-9')).toBe(1)
+    expect(coverRatio('/cover.jpg?ar=9-16')).toBe(0.7)
+  })
+
+  it('falls back to an upright format when the cover does not say its own', () => {
+    expect(coverRatio('/cover.jpg')).toBeCloseTo(0.833, 3)
+    expect(coverRatio('')).toBeCloseTo(0.833, 3)
   })
 })
 

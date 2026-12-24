@@ -22,7 +22,8 @@ const props = withDefaults(defineProps<{
 
 const { localePath } = useI18n()
 // Internal links follow the current language: to="/contact" leads to /en/contact in English.
-const target = computed(() => props.to && localePath(props.to))
+// RouterLink works out its own address: an href passed along, even undefined, would erase it.
+const destination = computed(() => (props.to ? { to: localePath(props.to) } : { href: props.href }))
 
 const iconSize = computed(() => (props.size === 'lg' ? 18 : 15))
 const tag = computed(() => {
@@ -58,7 +59,7 @@ const classes = computed(() => {
 </script>
 
 <template>
-  <component :is="tag" :to="target" :href="href" :class="classes">
+  <component :is="tag" v-bind="destination" :class="classes">
     <slot />
     <NIcon v-if="icon" :name="icon" :size="iconSize" />
   </component>

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { messagesFor } from '@/i18n'
 import { LOCALES } from '@/i18n/locales'
 import {
+  DEFAULT_OG_IMAGE,
   MAX_DESCRIPTION_LENGTH,
   MAX_TITLE_LENGTH,
   absoluteUrl,
@@ -10,6 +11,7 @@ import {
   metaDescription,
   organizationJsonLd,
   pageTitle,
+  sharedImageUrl,
 } from './seo'
 
 describe('pageTitle', () => {
@@ -24,6 +26,18 @@ describe('pageTitle', () => {
   it('leaves the brand out of a title it would make too long', () => {
     const title = 'Réseaux sociaux : la cohérence qui fait grandir votre marque'
     expect(pageTitle(title, 'Agence')).toBe(title)
+  })
+})
+
+describe('sharedImageUrl', () => {
+  it("gives the site's own images their domain", () => {
+    expect(sharedImageUrl('/assets/blog/affiche.jpg?ar=1410-2000')).toBe(absoluteUrl('/assets/blog/affiche.jpg?ar=1410-2000'))
+  })
+
+  it('keeps a full address and falls back to the brand image', () => {
+    expect(sharedImageUrl('https://cdn.example/photo.jpg')).toBe('https://cdn.example/photo.jpg')
+    expect(sharedImageUrl('')).toBe(DEFAULT_OG_IMAGE)
+    expect(sharedImageUrl(undefined)).toBe(DEFAULT_OG_IMAGE)
   })
 })
 

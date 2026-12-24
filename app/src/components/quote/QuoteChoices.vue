@@ -3,11 +3,11 @@ import {
   DEADLINES,
   deadlineLabel,
   formatAdjustmentRate,
-  formatPrice,
-  parsePrice,
+  formatGridPrice,
   type Deadline,
   type PricingGroup,
 } from '@/lib/quote'
+import { takesPlaceOf, type GridItem } from '@/lib/pricingGrid'
 import NIcon from '@/components/base/NIcon.vue'
 import NPill from '@/components/base/NPill.vue'
 import QuoteStep from './QuoteStep.vue'
@@ -15,8 +15,8 @@ import { useI18n } from '@/i18n'
 
 // Steps 1 and 2 of the quote request: prestations picked from the public pricing
 // grid, then the deadline.
-defineProps<{ groups: PricingGroup[] }>()
-const activeGroup = defineModel<PricingGroup>('activeGroup', { required: true })
+const props = defineProps<{ groups: PricingGroup<GridItem>[] }>()
+const activeGroup = defineModel<PricingGroup<GridItem>>('activeGroup', { required: true })
 const selectedIds = defineModel<number[]>('selectedIds', { required: true })
 const deadline = defineModel<Deadline>('deadline', { required: true })
 const { t } = useI18n()
@@ -25,10 +25,13 @@ function isSelected(id: number) {
   return selectedIds.value.includes(id)
 }
 
-function toggleItem(id: number) {
-  selectedIds.value = isSelected(id)
-    ? selectedIds.value.filter((selectedId) => selectedId !== id)
-    : [...selectedIds.value, id]
+function toggleItem(item: GridItem) {
+  if (isSelected(item.id)) {
+    selectedIds.value = selectedIds.value.filter((id) => id !== item.id)
+    return
+  }
+  const replaced = props.groups.flatMap(({ items }) => items).filter((other) => takesPlaceOf(item, other))
+  selectedIds.value = [...selectedIds.value.filter((id) => !replaced.some((other) => other.id === id)), item.id]
 }
 </script>
 
@@ -56,7 +59,7 @@ function toggleItem(id: number) {
             ? 'bg-nova-navy border-nova-navy text-white'
             : 'bg-nova-surface border-line-strong text-fg-1 hover:border-nova-teal'
         "
-        @click="toggleItem(item.id)"
+        @click="toggleItem(item)"
       >
         <span class="mt-0.5 shrink-0 grid">
           <Transition
@@ -76,7 +79,7 @@ function toggleItem(id: number) {
         <span class="flex flex-col gap-0.5">
           <span class="text-[14px] font-semibold leading-snug">{{ item.name }}</span>
           <span class="text-[12.5px]" :class="isSelected(item.id) ? 'text-fg-on-dark-2' : 'text-fg-2'">
-            {{ formatPrice(parsePrice(item.price)) }}
+            {{ formatGridPrice(item.price) }}
           </span>
         </span>
       </button>

@@ -36,6 +36,12 @@ export function absoluteUrl(path = '/'): string {
   return `${SITE_URL}${clean}`
 }
 
+/** A shared image's full URL: the site's own images ("/assets/…") need its domain. */
+export function sharedImageUrl(image: string | undefined): string {
+  if (!image) return DEFAULT_OG_IMAGE
+  return image.startsWith('/') ? absoluteUrl(image) : image
+}
+
 /**
  * Compose a full <title>: "Page | Nova Graphik Visu". The home page has no page
  * title and uses the brand with its tagline ("Nova Graphik Visu | <homeTagline>").
@@ -112,7 +118,7 @@ export function blogPostingJsonLd(article: {
     inLanguage: article.language,
     url,
     mainEntityOfPage: url,
-    image: article.image || DEFAULT_OG_IMAGE,
+    image: sharedImageUrl(article.image),
     author: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
     publisher: { '@id': ORGANIZATION_ID },
     ...(article.datePublished ? { datePublished: article.datePublished } : {}),

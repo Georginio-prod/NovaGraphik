@@ -1,11 +1,22 @@
 import type { PricingItem } from './api'
 import { getLocale, localeTag, messagesFor } from '@/i18n'
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales'
+import {
+  coverageDetails,
+  coverageExtras,
+  coveragePlan,
+  isUsbKeyBilled,
+  type CoverageJob,
+  type CoveragePlan,
+  type CoveragePlanId,
+} from './coverage'
+import { DEFAULT_PRINT_JOB, billedSquareMeters, formatPrintSize, formatSquareMeters, type PrintJob } from './printArea'
 import type { PriceLine, QuoteEmailEstimate } from '../../../supabase/functions/send-quote/quote-email.ts'
 
 // Instant quote estimate behind the configurator, built from the public pricing
 // grid (/espace-nova/tarifs). Grid prices are free text written by the admin:
-// "25 000", "3 000 – 7 000", "50 000 / 500 ex." or "Sur devis" ("25,000" on the English site).
+// "25 000", "3 000 – 7 000", "50 000 / 500 ex.", "2 000 / m²" or "Sur devis" ("25,000" on
+// the English site).
 
 export interface PriceRange {
   min: number
@@ -14,10 +25,10 @@ export interface PriceRange {
 
 export type Price = { kind: 'range'; range: PriceRange } | { kind: 'onQuote' }
 
-export interface PricingGroup {
+export interface PricingGroup<Item extends PricingItem = PricingItem> {
   title: string
   icon: string
-  items: PricingItem[]
+  items: Item[]
 }
 
 export interface QuoteLine {
@@ -32,6 +43,15 @@ export interface QuoteLine {
   baseQuantity: number
   /** Unit of the copies ("ex.") when the grid price is given per batch; empty otherwise. */
   unit: string
+  /** The size printed, when the grid price is given per square metre. */
+  print: PrintedArea | null
+  /** The event coverage: its package, and the job as the client adjusted it. */
+  coverage: { plan: CoveragePlan; job: CoverageJob } | null
+}
+
+export interface PrintedArea extends PrintJob {
+  /** Surface billed for all the copies. */
+  squareMeters: number
 }
 
 /** The batch a grid price is given for: "50 000 / 500 ex." → 500 "ex.". */
@@ -80,6 +100,7 @@ export const DEADLINES: Deadline[] = [WEEK_DEADLINE, STANDARD_DEADLINE, EXPRESS_
 // Thousand separators: spaces in French, commas in the automatic English ("25,000").
 const AMOUNT_PATTERN = /\d[\d\s  .,]*/g
 const UNIT_SEPARATOR = '/'
+const SQUARE_METER_PATTERN = /^\s*m[²2]\s*$/i
 // Deadline adjustments are rounded to the nearest 100 FCFA, like the grid itself.
 const ROUNDING_FCFA = 100
 const PERCENT = 100
@@ -95,8 +116,8 @@ export function deadlineLabel({ id }: Deadline, locale: Locale = getLocale()): s
 }
 
 /** Groups the flat pricing grid rows by their group title, keeping the grid order. */
-export function groupPricingItems(items: PricingItem[]): PricingGroup[] {
-  const groups = new Map<string, PricingGroup>()
+export function groupPricingItems<Item extends PricingItem>(items: Item[]): PricingGroup<Item>[] {
+  const groups = new Map<string, PricingGroup<Item>>()
   for (const item of items) {
     const title = item.group_title || messagesFor().quote.otherServices
     const group = groups.get(title) ?? { title, icon: item.group_icon || DEFAULT_GROUP_ICON, items: [] }
@@ -115,16 +136,37 @@ export function parsePrice(label: string): Price {
 
 /** Null when the price is for one prestation, not for a batch of copies. */
 export function priceBatch(label: string): PriceBatch | null {
+  if (isAreaPrice(label)) return null
   const [, unitPart] = label.split(UNIT_SEPARATOR)
   const size = toAmount(unitPart?.match(AMOUNT_PATTERN)?.[0] ?? '')
   if (!size) return null
   return { size, unit: unitPart.replace(AMOUNT_PATTERN, '').trim() }
 }
 
+/** The price is for one square metre: "2 000 / m²". */
+export function isAreaPrice(label: string): boolean {
+  return SQUARE_METER_PATTERN.test(label.split(UNIT_SEPARATOR)[1] ?? '')
+}
+
+/** A grid price with its currency and unit: "25 000 FCFA", "50 000 FCFA / 500 ex.", "2 000 FCFA / m²". */
+export function formatGridPrice(label: string, locale: Locale = getLocale()): string {
+  const price = parsePrice(label)
+  const unit = label.split(UNIT_SEPARATOR)[1]?.trim()
+  const amount = formatPrice(price, locale)
+  return unit && price.kind === 'range' ? `${amount} / ${unit}` : amount
+}
+
 export type QuoteItem = Pick<PricingItem, 'name' | 'price'> &
   Partial<Pick<PricingItem, 'group_week_discount'>> & {
     /** Prestations, or copies for a batch price; the grid's own quantity when left out. */
     quantity?: number
+    /** Size of one copy, for a price per square metre; one square metre when left out. */
+    print?: PrintJob
+    /** FCFA per square metre when the print is cut to shape. */
+    cuttingRate?: number
+    coveragePlan?: CoveragePlanId
+    /** The coverage as adjusted; what the package includes when left out. */
+    coverage?: CoverageJob
   }
 
 /**
@@ -143,13 +185,21 @@ export function estimateQuote(items: QuoteItem[], deadline: Deadline): QuoteEsti
     subtotal,
     adjustment,
     total: subtotal && adjustment ? addRanges(subtotal, adjustment) : subtotal,
-    hasOnQuote: lines.some(({ price }) => price.kind === 'onQuote'),
+    hasOnQuote: lines.some(isPartlyOnQuote),
     linesWithoutDiscount: isDiscount ? lines.filter(({ hasWeekDiscount }) => !hasWeekDiscount) : [],
   }
 }
 
+// The USB stick asked for with the Basic coverage has no price in the grid either.
+function isPartlyOnQuote({ price, coverage }: QuoteLine): boolean {
+  return price.kind === 'onQuote' || Boolean(coverage && isUsbKeyBilled(coverage.plan, coverage.job))
+}
+
 // A batch price is spread over its copies: 1 000 flyers at "50 000 / 500 ex." cost 100 000.
-function toQuoteLine({ name, price, group_week_discount = true, quantity }: QuoteItem): QuoteLine {
+function toQuoteLine(item: QuoteItem): QuoteLine {
+  if (isAreaPrice(item.price)) return toPrintLine(item)
+  if (item.coveragePlan) return toCoverageLine(item, item.coveragePlan)
+  const { name, price, group_week_discount = true, quantity } = item
   const batch = priceBatch(price)
   const baseQuantity = batch?.size ?? 1
   const count = quantity ?? baseQuantity
@@ -160,7 +210,47 @@ function toQuoteLine({ name, price, group_week_discount = true, quantity }: Quot
     quantity: count,
     baseQuantity,
     unit: batch?.unit ?? '',
+    print: null,
+    coverage: null,
   }
+}
+
+// A price per square metre follows the surface of all the copies, cutting included.
+function toPrintLine({ name, price, group_week_discount = true, quantity = 1, print, cuttingRate = 0 }: QuoteItem): QuoteLine {
+  const job = print ?? DEFAULT_PRINT_JOB
+  const isCut = job.isCut && cuttingRate > 0
+  const squareMeters = billedSquareMeters(job, quantity)
+  return {
+    name,
+    price: scalePrice(addToPrice(parsePrice(price), isCut ? cuttingRate : 0), squareMeters),
+    hasWeekDiscount: group_week_discount,
+    quantity,
+    baseQuantity: 1,
+    unit: '',
+    print: { ...job, isCut, squareMeters },
+    coverage: null,
+  }
+}
+
+// One event, at the price of the package and of what the client added to it.
+function toCoverageLine({ name, price, group_week_discount = true, coverage }: QuoteItem, planId: CoveragePlanId): QuoteLine {
+  const plan = coveragePlan(planId)
+  const job = coverage ?? plan.includes
+  return {
+    name,
+    price: addToPrice(parsePrice(price), coverageExtras(plan, job)),
+    hasWeekDiscount: group_week_discount,
+    quantity: 1,
+    baseQuantity: 1,
+    unit: '',
+    print: null,
+    coverage: { plan, job },
+  }
+}
+
+function addToPrice(price: Price, amount: number): Price {
+  if (price.kind === 'onQuote') return price
+  return { kind: 'range', range: { min: price.range.min + amount, max: price.range.max + amount } }
 }
 
 function scalePrice(price: Price, factor: number): Price {
@@ -174,9 +264,25 @@ export function quantityLabel({ quantity, unit }: Pick<QuoteLine, 'quantity' | '
   return unit ? `${formatAmount(quantity, locale)} ${unit}` : `× ${formatAmount(quantity, locale)}`
 }
 
-/** The line's name, with its quantity when it is not the grid's own: "Visuel réseaux sociaux (× 3)". */
+/**
+ * The line's name, with its quantity when it is not the grid's own ("Visuel réseaux
+ * sociaux (× 3)"), or what is printed ("Impression sur bâche (3 × 2 m, × 2, 12 m²)").
+ */
 export function lineLabel(line: QuoteLine, locale: Locale = getLocale()): string {
+  if (line.print) return `${line.name} (${printDetails(line, line.print, locale)})`
+  if (line.coverage) return `${line.name} (${coverageDetails(line.coverage.plan, line.coverage.job, locale)})`
   return line.quantity === line.baseQuantity ? line.name : `${line.name} (${quantityLabel(line, locale)})`
+}
+
+function printDetails(line: QuoteLine, print: PrintedArea, locale: Locale): string {
+  return [
+    formatPrintSize(print, locale),
+    line.quantity > 1 && quantityLabel(line, locale),
+    formatSquareMeters(print.squareMeters, locale),
+    print.isCut && messagesFor(locale).quote.withCutting,
+  ]
+    .filter(Boolean)
+    .join(', ')
 }
 
 function sumPricedLines(lines: QuoteLine[]): PriceRange | null {

@@ -3,6 +3,8 @@ import { api } from '@/lib/api'
 import { readCache, writeCache } from '@/lib/cache'
 import { getLocale } from '@/i18n'
 import { localizeRows, type Translatable } from '@/i18n/content'
+import { completeArticles } from '@/lib/blog'
+import { completePartners } from '@/lib/partners'
 import type {
   NavItem,
   Service,
@@ -47,11 +49,28 @@ function makeLoader<T extends Translatable>(path: string) {
 
 export const useNav = makeLoader<NavItem>('/nav')
 export const useServices = makeLoader<Service>('/services')
-export const useArticles = makeLoader<Article>('/articles')
-export const usePartners = makeLoader<Partner>('/partners')
 export const useTestimonials = makeLoader<Testimonial>('/testimonials')
 export const usePricingItems = makeLoader<PricingItem>('/pricing-items')
 export const usePricingFormulas = makeLoader<PricingFormula>('/pricing-formulas')
 export const usePromotions = makeLoader<Promotion>('/promotions')
 export const useFaq = makeLoader<FaqItem>('/faq')
 export const useReviews = makeLoader<Review>('/reviews')
+
+const useStoredArticles = makeLoader<Article>('/articles')
+
+/** The dashboard's articles, completed with those kept in the code. */
+export function useArticles() {
+  const { frenchItems: stored, loaded, load } = useStoredArticles()
+  const frenchItems = computed(() => completeArticles(stored.value))
+  const items = computed(() => localizeRows(frenchItems.value, getLocale()))
+  return { items, frenchItems, loaded, load }
+}
+
+const useStoredPartners = makeLoader<Partner>('/partners')
+
+/** The dashboard's partners, completed with those kept in the code. */
+export function usePartners() {
+  const { items: stored, loaded, load } = useStoredPartners()
+  const items = computed(() => completePartners(stored.value))
+  return { items, loaded, load }
+}
