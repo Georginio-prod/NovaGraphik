@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useContacts } from '@/composables/useContacts'
 import { useSettings } from '@/composables/useSettings'
-import { EXPRESS_DEADLINE, WEEK_DEADLINE, formatAdjustmentRate } from '@/lib/quote'
+import { QUOTE_SECTION_ID } from '@/lib/quoteDraft'
 import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NIcon from '@/components/base/NIcon.vue'
@@ -14,8 +14,6 @@ import { useI18n } from '@/i18n'
 const { get, load } = useSettings()
 const { t, localePath } = useI18n()
 onMounted(load)
-
-const QUOTE_SECTION_ID = 'devis'
 
 const { contacts } = useContacts()
 const socials = computed<[string, string][]>(() =>
@@ -51,7 +49,7 @@ const socials = computed<[string, string][]>(() =>
           class="grid grid-cols-1 items-start gap-10 desk:gap-x-14 desk:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] desk:grid-rows-[auto_1fr]"
         >
           <div class="flex flex-col gap-4 desk:col-start-1 desk:row-start-1">
-            <NEyebrow>{{ t.contact.estimateEyebrow }}</NEyebrow>
+            <NEyebrow>{{ t.contact.formEyebrow }}</NEyebrow>
             <h2
               id="quote-request-title"
               class="m-0 font-display font-semibold text-[clamp(32px,4.2vw,52px)] leading-[1.02] tracking-tight text-fg-1"
@@ -60,14 +58,8 @@ const socials = computed<[string, string][]>(() =>
               {{ t.contact.lead }}
             </p>
             <p class="m-0 text-[14px] leading-relaxed text-fg-2">
-              {{ t.contact.pricesFrom }}
-              <RouterLink :to="localePath('/grille-tarifaire')" class="text-nova-teal font-semibold">{{ t.contact.pricingLink }}</RouterLink
-              >{{
-                t.contact.deadlinePricing(
-                  formatAdjustmentRate(EXPRESS_DEADLINE.priceAdjustmentRate),
-                  formatAdjustmentRate(WEEK_DEADLINE.priceAdjustmentRate),
-                )
-              }}
+              {{ t.contact.priceQuestion }}
+              <RouterLink :to="localePath('/grille-tarifaire')" class="text-nova-teal font-semibold">{{ t.contact.pricingLink }}</RouterLink>
             </p>
           </div>
 

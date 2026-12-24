@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEADLINES,
+  deadlineById,
   deadlineLabel,
   describeTotalChange,
   estimateQuote,
@@ -131,6 +132,10 @@ describe('DEADLINES', () => {
   it('goes from one week (-10 %) to the standard 48 h to express 24 h (+20 %)', () => {
     expect(DEADLINES.map((deadline) => deadline.priceAdjustmentRate)).toEqual([-0.1, 0, 0.2])
   })
+
+  it('finds a deadline by its id', () => {
+    expect(deadlineById('express')).toBe(EXPRESS_DEADLINE)
+  })
 })
 
 describe('formatting', () => {
@@ -221,8 +226,8 @@ describe('quoteServices', () => {
     expect(quoteServices(estimate)).toBe('Logo professionnel, Charte graphique complète')
   })
 
-  it('shows a dash when nothing is selected', () => {
-    expect(quoteServices(estimateQuote([], NO_RUSH))).toBe('Aucune prestation')
+  it('refers to the message when nothing is selected', () => {
+    expect(quoteServices(estimateQuote([], NO_RUSH))).toBe('Décrit dans son message')
   })
 })
 

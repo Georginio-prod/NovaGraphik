@@ -3,9 +3,13 @@ import { DEFAULT_PRINT_JOB, MAX_SIDE_CM, type PrintJob } from './printArea'
 import { DEADLINES, type DeadlineId } from './quote'
 
 // The pricing page's calculator hands its list over to the quote request form on
-// the contact page: the form opens with the same prestations, quantities,
-// print sizes, event coverage and deadline, and the needs outside the grid in its notes. The draft lives in the
-// tab's session and is read once.
+// the contact page, and gets it back when the visitor wants to change it: the
+// prestations, quantities, print sizes, event coverage, needs outside the grid and
+// deadline. The draft lives in the tab's session and is read once.
+
+/** Where each end of the handover lives, on the contact and the pricing pages. */
+export const QUOTE_SECTION_ID = 'devis'
+export const CALCULATOR_SECTION_ID = 'calculatrice'
 
 export interface QuoteDraftItem {
   id: number
@@ -29,11 +33,11 @@ export function saveQuoteDraft(draft: QuoteDraft): void {
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
   } catch {
-    // Storage refused (private mode): the form simply opens empty.
+    // Storage refused (private mode): the page simply opens without the list.
   }
 }
 
-/** The draft left by the calculator, if any; it is removed as it is read. */
+/** The draft left by the other page, if any; it is removed as it is read. */
 export function takeQuoteDraft(): QuoteDraft | null {
   try {
     const stored = sessionStorage.getItem(STORAGE_KEY)
