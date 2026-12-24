@@ -79,7 +79,6 @@ export const en: Messages = {
     subscribed: "Thank you, you're subscribed!",
     invalidEmail: 'Invalid email address.',
     pages: 'Site pages',
-    vtc: 'Websites for private drivers',
     faq: 'FAQ',
     privacy: 'Privacy policy',
     copyright: (siteTitle: string) => `© 2026 ${siteTitle}. All rights reserved.`,
