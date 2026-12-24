@@ -35,6 +35,7 @@ export const en: Messages = {
       rental: { title: 'Equipment rental', description: 'Nova Graphik Visu’s photo, video, lighting and sound equipment, soon available for rent.' },
       vtc: { title: 'Websites for private hire drivers', description: 'Websites for private hire and chauffeur drivers: direct bookings, a strong brand image and visibility on Google.' },
       faq: { title: 'Frequently asked questions', description: 'Quotes, turnaround times, prices, services: answers to the most frequent questions about Nova Graphik Visu.' },
+      notFound: { title: 'Page not found', description: 'This page does not exist, or its address has changed.' },
       privacy: { title: 'Privacy policy', description: 'How Nova Graphik Visu collects, uses and protects your personal data, and how to exercise your rights.' },
     },
   },
@@ -178,7 +179,6 @@ export const en: Messages = {
   },
   project: {
     back: 'All projects',
-    notFound: 'Project not found',
     viewOnline: 'View the project online',
     similar: 'Start a similar project',
   },
@@ -198,9 +198,41 @@ export const en: Messages = {
     back: 'All articles',
     badge: 'The Blog',
     comingSoon: 'Article coming soon.',
-    notFound: 'Article not found',
-    notFoundText: 'This article does not exist or has been removed.',
-    backToArticles: 'Back to the articles',
+  },
+  notFound: {
+    accent: 'its bearings',
+    mascot: 'I sniffed\neverywhere,\nnothing here.',
+    page: {
+      title: 'This page has lost its bearings.',
+      text: "The address may contain a typo, or the page has moved. Let's get back on course together.",
+      back: 'Back to home',
+    },
+    article: {
+      title: 'This article has lost its bearings.',
+      text: 'It does not exist, or we took it off the blog. The others are waiting for you there.',
+      back: 'Back to the articles',
+    },
+    project: {
+      title: 'This project has lost its bearings.',
+      text: 'It does not exist, or we took it out of the portfolio. The others are waiting for you there.',
+      back: 'All projects',
+    },
+    member: {
+      title: 'This profile has lost its bearings.',
+      text: 'It does not exist, or we removed it. The Nova team, however, is right here.',
+      back: 'Back to the team',
+    },
+    promotion: {
+      title: 'This promotion has lost its bearings.',
+      text: 'It has probably ended, or its address has changed. Have a look at the current offers instead.',
+      back: 'All promotions',
+    },
+    maybe: 'Perhaps you were looking for:',
+    suggestions: [
+      { label: 'our prices', path: '/grille-tarifaire' },
+      { label: 'the blog', path: '/blogs' },
+      { label: 'a quote', path: '/contact' },
+    ],
   },
   christmas: {
     title: 'Merry Christmas to you!',
@@ -213,7 +245,6 @@ export const en: Messages = {
   member: {
     back: 'Back to the team',
     eyebrow: 'Nova team',
-    notFound: 'Member not found',
     about: 'About',
     bioComingSoon: 'Introduction coming soon.',
     workWithUs: 'Work with us',
@@ -588,8 +619,6 @@ export const en: Messages = {
     ],
   },
   promotion: {
-    notFound: 'Promotion not found',
-    backToPromotions: '← Back to the promotions',
     allPromotions: 'All promotions',
     validUntil: (date: string) => `Valid until ${date}`,
     imageLabel: 'Promotion',

@@ -10,6 +10,7 @@ import NContainer from '@/components/base/NContainer.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
+import NotFoundHero from '@/components/sections/NotFoundHero.vue'
 import ArticleSpread from '@/components/blog/ArticleSpread.vue'
 import { useJsonLd } from '@/composables/useJsonLd'
 import { useSeo } from '@/composables/useSeo'
@@ -142,17 +143,9 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
       <NContainer><p class="py-24 text-center text-fg-3">{{ t.common.loading }}</p></NContainer>
     </section>
 
-    <section v-else class="bg-nova-paper">
-      <NContainer>
-        <div class="py-24 text-center">
-          <h1 class="font-display text-3xl font-semibold text-fg-1 mb-3">{{ t.article.notFound }}</h1>
-          <p class="text-fg-3 mb-6">{{ t.article.notFoundText }}</p>
-          <NButton variant="ghost" icon="arrow-left" to="/blogs">{{ t.article.backToArticles }}</NButton>
-        </div>
-      </NContainer>
-    </section>
+    <NotFoundHero v-else content="article" />
 
-    <CtaBand plain />
+    <CtaBand v-if="!notFound" plain />
     <MediaLightbox v-if="isPhotoOpen && article?.cover_image" :src="article.cover_image" @close="isPhotoOpen = false" />
   </div>
 </template>

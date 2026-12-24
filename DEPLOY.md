@@ -60,7 +60,7 @@ en production, les autres branches en preview. Tout le build est décrit dans
 - install `npm ci`, build `npm run build`, sortie `app/dist` ;
 - les pages pré-rendues sont servies telles quelles ; le dashboard (`/espace-nova`) et
   les contenus publiés depuis le dernier build passent par `spa.html`, l’app vide ;
-- toute autre URL reçoit `404.html`, avec un statut 404 ;
+- toute autre URL reçoit `404.html`, avec un statut 404, et l'app y affiche la page 404 de Nova ;
 - cache immuable d'un an sur `/assets/*` (fichiers hashés par Vite).
 
 Le Chrome de Puppeteer ne démarre pas sur l'image de build Vercel (bibliothèques

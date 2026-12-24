@@ -9,6 +9,7 @@ import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
+import NotFoundHero from '@/components/sections/NotFoundHero.vue'
 import MediaLightbox from '@/components/base/MediaLightbox.vue'
 import VideoPlayer from '@/components/base/VideoPlayer.vue'
 import { useJsonLd } from '@/composables/useJsonLd'
@@ -61,7 +62,8 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
 
 <template>
   <div>
-    <section class="bg-nova-navy-900 relative overflow-hidden">
+    <NotFoundHero v-if="notFound" content="project" />
+    <section v-else class="bg-nova-navy-900 relative overflow-hidden">
       <img src="/assets/compass-mark-white.png" alt="" class="absolute -right-[60px] -top-[60px] w-[320px] opacity-[0.08] pointer-events-none" />
       <NContainer>
         <div class="py-12 tab:py-16 relative">
@@ -72,7 +74,6 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
             <NEyebrow on-dark class="mb-3">{{ item.category }}</NEyebrow>
             <h1 class="font-display font-semibold text-white text-[clamp(36px,5vw,64px)] leading-[1.05] m-0 max-w-[760px]">{{ item.title }}</h1>
           </template>
-          <h1 v-else-if="!loading" class="font-display text-white text-4xl m-0">{{ t.project.notFound }}</h1>
         </div>
       </NContainer>
     </section>
@@ -147,7 +148,7 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
       </NContainer>
     </section>
 
-    <CtaBand />
+    <CtaBand v-if="!notFound" />
 
     <MediaLightbox v-if="lightboxSrc" :src="lightboxSrc" @close="lightboxSrc = null" />
   </div>

@@ -26,6 +26,7 @@ interface PublicPage {
   path: string
   component: () => Promise<RouteComponent>
   seoPage?: SeoPage
+  noindex?: boolean
 }
 
 const PUBLIC_PAGES: PublicPage[] = [
@@ -44,15 +45,17 @@ const PUBLIC_PAGES: PublicPage[] = [
   { name: 'confidentialite', path: '/politique-de-confidentialite', component: () => import('./pages/PrivacyPolicyPage.vue'), seoPage: 'privacy' },
   { name: 'member', path: '/equipe/:slug', component: () => import('./pages/MemberPage.vue') },
   { name: 'project', path: '/portfolio/:slug', component: () => import('./pages/ProjectPage.vue') },
+  // Any other address. The router ranks this pattern last, wherever it is listed.
+  { name: 'not-found', path: '/:pathMatch(.*)*', component: () => import('./pages/NotFoundPage.vue'), seoPage: 'notFound', noindex: true },
 ]
 
 // Every public page exists once per language: /grille-tarifaire and /en/pricing.
 const publicRoutes: RouteRecordRaw[] = LOCALES.flatMap((locale) =>
-  PUBLIC_PAGES.map(({ name, path, component, seoPage }) => ({
+  PUBLIC_PAGES.map(({ name, path, component, seoPage, noindex }) => ({
     name: locale === DEFAULT_LOCALE ? name : `${name}-${locale}`,
     path: localePath(path, locale),
     component,
-    meta: { locale, seoPage },
+    meta: { locale, seoPage, noindex },
   })),
 )
 
@@ -90,15 +93,9 @@ const adminRoutes: RouteRecordRaw[] = [
   },
 ]
 
-// Unknown URLs land on the home page of their language.
-const fallbackRoutes: RouteRecordRaw[] = [
-  { path: `${localePath('/', 'en')}/:pathMatch(.*)*`, redirect: localePath('/', 'en') },
-  { path: '/:pathMatch(.*)*', redirect: '/' },
-]
-
 export const router = createRouter({
   history: createWebHistory(),
-  routes: [...publicRoutes, ...adminRoutes, ...fallbackRoutes],
+  routes: [...publicRoutes, ...adminRoutes],
   scrollBehavior(to, from, savedPosition) {
     // Anchor links (e.g. /#equipe) scroll to the target. The element may render
     // after async content loads, so poll briefly until it exists. Coming from

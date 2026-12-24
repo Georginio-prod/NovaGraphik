@@ -52,6 +52,7 @@ export const fr = {
       rental: { title: 'Location de matériel', description: 'Le matériel photo, vidéo, éclairage et son de Nova Graphik Visu, bientôt disponible à la location.' },
       vtc: { title: 'Création de site web pour VTC', description: 'Création de sites web pour chauffeurs VTC et chauffeurs privés : réservation directe, image de marque et visibilité sur Google.' },
       faq: { title: 'Questions fréquentes', description: 'Devis, délais, prix, prestations : les réponses aux questions les plus fréquentes sur Nova Graphik Visu.' },
+      notFound: { title: 'Page introuvable', description: "Cette page n'existe pas, ou son adresse a changé." },
       privacy: { title: 'Politique de confidentialité', description: 'Comment Nova Graphik Visu collecte, utilise et protège vos données personnelles, et comment exercer vos droits.' },
     },
   },
@@ -197,7 +198,6 @@ export const fr = {
   },
   project: {
     back: 'Tous les projets',
-    notFound: 'Réalisation introuvable',
     viewOnline: 'Voir le projet en ligne',
     similar: 'Lancer un projet similaire',
   },
@@ -217,9 +217,44 @@ export const fr = {
     back: 'Tous les articles',
     badge: 'Le Blog',
     comingSoon: 'Article à venir.',
-    notFound: 'Article introuvable',
-    notFoundText: "Cet article n'existe pas ou a été retiré.",
-    backToArticles: 'Retour aux articles',
+  },
+  /** The 404 page, and what the content pages show when their content is gone. */
+  notFound: {
+    /** Words of every title below set in lime italic. */
+    accent: 'le nord',
+    /** Said by the mascot, in a small bubble: three short lines. */
+    mascot: "J'ai flairé\npartout,\nrien ici.",
+    page: {
+      title: 'Cette page a perdu le nord.',
+      text: "L'adresse contient peut-être une erreur, ou la page a changé de place. Reprenons le cap ensemble.",
+      back: "Retour à l'accueil",
+    },
+    article: {
+      title: 'Cet article a perdu le nord.',
+      text: "Il n'existe pas, ou nous l'avons retiré du blog. Les autres vous y attendent.",
+      back: 'Retour aux articles',
+    },
+    project: {
+      title: 'Ce projet a perdu le nord.',
+      text: "Il n'existe pas, ou nous l'avons retiré du portfolio. Les autres vous y attendent.",
+      back: 'Tous les projets',
+    },
+    member: {
+      title: 'Ce profil a perdu le nord.',
+      text: "Il n'existe pas, ou nous l'avons retiré. L'équipe Nova, elle, est bien là.",
+      back: "Retour à l'équipe",
+    },
+    promotion: {
+      title: 'Cette promotion a perdu le nord.',
+      text: 'Elle est sans doute terminée, ou son adresse a changé. Voyez plutôt les offres du moment.',
+      back: 'Toutes les promotions',
+    },
+    maybe: 'Vous cherchiez peut-être :',
+    suggestions: [
+      { label: 'nos tarifs', path: '/grille-tarifaire' },
+      { label: 'le blog', path: '/blogs' },
+      { label: 'un devis', path: '/contact' },
+    ],
   },
   christmas: {
     title: 'Joyeux Noël à vous !',
@@ -232,7 +267,6 @@ export const fr = {
   member: {
     back: "Retour à l'équipe",
     eyebrow: 'Équipe Nova',
-    notFound: 'Membre introuvable',
     about: 'À propos',
     bioComingSoon: 'Présentation à venir.',
     workWithUs: 'Travailler avec nous',
@@ -612,8 +646,6 @@ export const fr = {
     ],
   },
   promotion: {
-    notFound: 'Promotion introuvable',
-    backToPromotions: '← Retour aux promotions',
     allPromotions: 'Toutes les promotions',
     validUntil: (date: string) => `Valable jusqu'au ${date}`,
     imageLabel: 'Promotion',

@@ -7,6 +7,7 @@ import NContainer from '@/components/base/NContainer.vue'
 import NEyebrow from '@/components/base/NEyebrow.vue'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
+import NotFoundHero from '@/components/sections/NotFoundHero.vue'
 import { useSeo } from '@/composables/useSeo'
 import { useI18n, useLocalizedRow } from '@/i18n'
 
@@ -43,7 +44,8 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
 
 <template>
   <div>
-    <section class="bg-nova-navy-900 relative overflow-hidden">
+    <NotFoundHero v-if="notFound" content="member" />
+    <section v-else class="bg-nova-navy-900 relative overflow-hidden">
       <img src="/assets/compass-mark-white.png" alt="" class="absolute -right-[60px] -top-[60px] w-[320px] opacity-[0.08] pointer-events-none" />
       <NContainer>
         <div class="py-12 tab:py-16 relative">
@@ -55,7 +57,6 @@ watch(() => route.params.slug, (s) => s && load(String(s)))
             <h1 class="font-display font-semibold text-white text-[clamp(36px,5vw,60px)] leading-[1.05] m-0">{{ member.name }}</h1>
             <div class="font-glyphic text-[12px] tracking-[0.22em] uppercase text-nova-lime mt-3">{{ member.role }}</div>
           </template>
-          <h1 v-else-if="!loading" class="font-display text-white text-4xl m-0">{{ t.member.notFound }}</h1>
         </div>
       </NContainer>
     </section>

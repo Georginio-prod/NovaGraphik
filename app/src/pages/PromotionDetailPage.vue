@@ -15,6 +15,7 @@ import NPlaceholder from '@/components/base/NPlaceholder.vue'
 import NQrCode from '@/components/base/NQrCode.vue'
 import PhoneInput from '@/components/base/PhoneInput.vue'
 import CtaBand from '@/components/sections/CtaBand.vue'
+import NotFoundHero from '@/components/sections/NotFoundHero.vue'
 import { useSeo } from '@/composables/useSeo'
 import { useI18n, useLocalizedRow } from '@/i18n'
 
@@ -128,10 +129,7 @@ async function submit() {
   <div>
     <div v-if="loading" class="py-32 text-center text-fg-3">{{ t.common.loading }}</div>
 
-    <div v-else-if="notFound" class="py-32 text-center">
-      <h1 class="font-display text-3xl font-semibold text-fg-1 mb-3">{{ t.promotion.notFound }}</h1>
-      <RouterLink :to="localePath('/promotions')" class="text-nova-teal font-semibold">{{ t.promotion.backToPromotions }}</RouterLink>
-    </div>
+    <NotFoundHero v-else-if="notFound" content="promotion" />
 
     <template v-else-if="promo">
       <!-- Hero -->
