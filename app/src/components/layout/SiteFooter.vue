@@ -16,14 +16,10 @@ const { get, getText, load } = useSettings()
 const { t, localePath } = useI18n()
 onMounted(load)
 
-// Every page, always in the HTML: on phones the navbar only renders its links once
+// The navbar's pages, always in the HTML: on phones the navbar only renders its links once
 // opened, and search engines, which read the phone version, would not find them.
 const { links: navLinks, load: loadNavLinks } = useNavLinks()
 onMounted(loadNavLinks)
-const pageLinks = computed(() => [
-  ...navLinks.value,
-  { label: t.value.footer.vtc, path: localePath('/site-web-vtc') },
-])
 
 // Newsletter signup — stores the email in Supabase (`subscribers`); the agency
 // exports the list to send their latest projects. Anonymous insert is allowed
@@ -147,7 +143,7 @@ const copyright = computed(() => getText('footer_copyright', t.value.footer.copy
         :class="isMobile ? 'mt-9' : 'mt-14'"
       >
         <RouterLink
-          v-for="page in pageLinks"
+          v-for="page in navLinks"
           :key="page.path"
           :to="page.path"
           class="text-[13px] text-fg-on-dark-2 no-underline transition-colors duration-nova hover:text-white"

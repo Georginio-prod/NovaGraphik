@@ -98,7 +98,6 @@ export const fr = {
     subscribed: 'Merci, vous êtes inscrit !',
     invalidEmail: 'Adresse e-mail invalide.',
     pages: 'Pages du site',
-    vtc: 'Site web pour VTC',
     faq: 'FAQ',
     privacy: 'Politique de confidentialité',
     copyright: (siteTitle: string) => `© 2026 ${siteTitle}. Tous droits réservés.`,
