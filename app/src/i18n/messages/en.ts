@@ -188,7 +188,7 @@ export const en: Messages = {
     accent: 'inspiration',
     allArticles: 'All articles',
     intro: 'Tips, behind the scenes and trends in graphic design and visual communication.',
-    featured: 'Featured',
+    featured: 'Read the latest',
     readMore: 'Read the article',
     allCategories: 'All',
     filterLabel: 'Filter by category',
@@ -196,7 +196,7 @@ export const en: Messages = {
   },
   article: {
     back: 'All articles',
-    masthead: 'The Blog',
+    badge: 'The Blog',
     comingSoon: 'Article coming soon.',
     notFound: 'Article not found',
     notFoundText: 'This article does not exist or has been removed.',

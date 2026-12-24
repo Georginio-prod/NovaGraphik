@@ -207,7 +207,7 @@ export const fr = {
     accent: 'inspirations',
     allArticles: 'Tous les articles',
     intro: 'Conseils, coulisses et tendances autour du design graphique et de la communication visuelle.',
-    featured: 'À la une',
+    featured: 'À\u00a0la une',
     readMore: "Lire l'article",
     allCategories: 'Tous',
     filterLabel: 'Filtrer par catégorie',
@@ -215,7 +215,7 @@ export const fr = {
   },
   article: {
     back: 'Tous les articles',
-    masthead: 'Le Blog',
+    badge: 'Le Blog',
     comingSoon: 'Article à venir.',
     notFound: 'Article introuvable',
     notFoundText: "Cet article n'existe pas ou a été retiré.",

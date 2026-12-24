@@ -1,5 +1,6 @@
 import type { Article } from './api'
 import { parseFrenchDate } from './frenchDate'
+import { aspectCss } from './media'
 
 // The blog lists articles newest first and filters them by category. Article
 // dates are French labels typed in /espace-nova/blogs (see frenchDate.ts); the English
@@ -39,60 +40,30 @@ function sortKey(time: number): number {
   return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time
 }
 
-/** An article laid out like a newspaper page around its photo. */
-export interface NewspaperLayout {
-  /** Paragraphs in the column left of the photo. */
-  left: string[]
-  /** Paragraphs in the column right of the photo. */
-  right: string[]
-  /** What does not fit beside the photo, across the page below it. */
-  below: string[]
+/** Category and date, above an article's title. */
+export function articleEyebrow({ category, date }: Pick<Article, 'category' | 'date'>): string {
+  return [category, date].map((part) => part.trim()).filter(Boolean).join(' · ')
 }
 
-/** Most text a column beside the photo holds before the rest goes below it. */
-const SIDE_COLUMN_MAX_CHARS = 900
+/** An article's text, cut at its blank lines. */
+export function articleParagraphs({ body }: Pick<Article, 'body'>): string[] {
+  return (body || '').split(/\r?\n\s*\r?\n/).map((paragraph) => paragraph.trim()).filter(Boolean)
+}
+
+/** Format of a cover that does not say its own (width / height). */
+const COVER_RATIO_DEFAULT = 5 / 6
+/** Beside the text, a cover goes from a poster (A4 upright) to a square; the rest is cropped. */
+const COVER_RATIO_MIN = 0.7
+const COVER_RATIO_MAX = 1
+
+/** Width / height of the frame that shows a cover beside the article's text. */
+export function coverRatio(coverUrl: string | undefined | null): number {
+  const [width, height] = aspectCss(coverUrl).split('/').map(Number)
+  if (!width || !height) return COVER_RATIO_DEFAULT
+  return Math.min(Math.max(width / height, COVER_RATIO_MIN), COVER_RATIO_MAX)
+}
+
 const SENTENCE_END = /(?<=[.!?…»])\s+/
-
-/**
- * Shares an article's paragraphs out like a newspaper: about as much text in
- * the column on each side of the photo (half the article each, up to
- * SIDE_COLUMN_MAX_CHARS), then the rest across the page below. A paragraph may
- * carry on from one column to the next, cut between two sentences.
- */
-export function newspaperLayout(paragraphs: readonly string[]): NewspaperLayout {
-  const sentences = paragraphs.flatMap((paragraph, paragraphIndex) =>
-    paragraph
-      .split(SENTENCE_END)
-      .filter(Boolean)
-      .map((text) => ({ text, paragraphIndex })),
-  )
-  const totalChars = sentences.reduce((sum, { text }) => sum + text.length, 0)
-  const sideBudget = Math.min(Math.ceil(totalChars / 2), SIDE_COLUMN_MAX_CHARS)
-
-  const parts: { text: string; paragraphIndex: number }[][] = [[], [], []]
-  let part = 0
-  let partChars = 0
-  for (const sentence of sentences) {
-    // Moves on to the next column at the sentence break closest to the budget.
-    if (part < 2 && partChars > 0 && partChars + sentence.text.length / 2 > sideBudget) {
-      part += 1
-      partChars = 0
-    }
-    parts[part]!.push(sentence)
-    partChars += sentence.text.length
-  }
-
-  const toParagraphs = (part: { text: string; paragraphIndex: number }[]) =>
-    part.reduce<{ index: number; texts: string[] }[]>((grouped, { text, paragraphIndex }) => {
-      const last = grouped.at(-1)
-      if (last?.index === paragraphIndex) last.texts.push(text)
-      else grouped.push({ index: paragraphIndex, texts: [text] })
-      return grouped
-    }, []).map(({ texts }) => texts.join(' '))
-
-  const [left, right, below] = parts.map(toParagraphs)
-  return { left: left!, right: right!, below: below! }
-}
 
 /** Bounds of a sentence worth quoting at the foot of an article. */
 const PULL_QUOTE_MIN_CHARS = 40
