@@ -9,6 +9,7 @@ import {
   DEADLINES,
   DEFAULT_GROUP_ICON,
   STANDARD_DEADLINE,
+  deadlineById,
   deadlineLabel,
   estimateQuote,
   formatAdjustmentRate,
@@ -20,13 +21,14 @@ import {
   STARTERS,
   addLine,
   clampQuantity,
+  quoteItems,
   starterLines,
   type CalculatorLine,
   type Starter,
   type StarterId,
 } from '@/lib/pricingCalculator'
 import type { PrintJob } from '@/lib/printArea'
-import { saveQuoteDraft } from '@/lib/quoteDraft'
+import { QUOTE_SECTION_ID, saveQuoteDraft, takeQuoteDraft } from '@/lib/quoteDraft'
 import NButton from '@/components/base/NButton.vue'
 import NIcon from '@/components/base/NIcon.vue'
 import NPill from '@/components/base/NPill.vue'
@@ -38,10 +40,9 @@ import { useI18n } from '@/i18n'
 
 // The price list as a calculator: every prestation is added where it is read, with
 // its quantity or its size, and the estimate follows. The list then becomes a quote
-// request on the contact page, already filled in.
+// request on the contact page, and can come back from it to be changed.
 
 const EXTRA_MAX_LENGTH = 80
-const QUOTE_SECTION_HASH = '#devis'
 
 const { t, localePath } = useI18n()
 const c = computed(() => t.value.calculator)
@@ -56,9 +57,10 @@ const itemsById = computed(() => new Map<number, GridItem>(items.value.map((item
 
 const activeIndex = ref(0)
 const starterId = ref<StarterId | null>(null)
-const deadline = shallowRef<Deadline>(STANDARD_DEADLINE)
-const lines = ref<CalculatorLine[]>([])
-const extras = ref<string[]>([])
+const draft = takeQuoteDraft()
+const deadline = shallowRef<Deadline>(draft ? deadlineById(draft.deadline) : STANDARD_DEADLINE)
+const lines = ref<CalculatorLine[]>(draft?.items ?? [])
+const extras = ref<string[]>(draft?.extras ?? [])
 const newExtra = ref('')
 
 const rows = computed(() =>
@@ -67,16 +69,7 @@ const rows = computed(() =>
     return item ? [{ line, item }] : []
   }),
 )
-const estimate = computed(() =>
-  estimateQuote(
-    [
-      ...rows.value.map(({ line, item }) => ({ ...item, quantity: line.quantity, print: line.print, coverage: line.coverage })),
-      // No price in the grid: listed and priced in the quote.
-      ...extras.value.map((name) => ({ name, price: '' })),
-    ],
-    deadline.value,
-  ),
-)
+const estimate = computed(() => estimateQuote(quoteItems(lines.value, extras.value, itemsById.value), deadline.value))
 const prices = computed(() => new Map(rows.value.map(({ line }, index) => [line.id, estimate.value.lines[index].price])))
 const hasList = computed(() => rows.value.length > 0 || extras.value.length > 0)
 const panelIcon = computed(() => groups.value[activeIndex.value]?.icon ?? DEFAULT_GROUP_ICON)
@@ -114,6 +107,7 @@ function openCategoryOf(itemId: number | undefined) {
   const index = groups.value.findIndex((group) => group.items.some(({ id }) => id === itemId))
   if (index >= 0) activeIndex.value = index
 }
+if (draft) openCategoryOf(draft.items[0]?.id)
 
 function startWith(starter: Starter) {
   starterId.value = starter.id
@@ -174,7 +168,7 @@ function turnIntoQuote() {
     extra_count: extras.value.length,
     deadline_adjustment_rate: deadline.value.priceAdjustmentRate,
   })
-  router.push({ path: localePath('/contact'), hash: QUOTE_SECTION_HASH })
+  router.push({ path: localePath('/contact'), hash: `#${QUOTE_SECTION_ID}` })
 }
 </script>
 

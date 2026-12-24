@@ -7,7 +7,7 @@ import { usePricingFormulas, usePricingItems } from './useEditable'
 
 /**
  * The public price list, completed for the calculator (see lib/pricingGrid): the
- * pricing page and the quote request form offer the same prestations.
+ * pricing page and the list attached to a quote request read the same prestations.
  */
 export function usePricingGrid() {
   const { frenchItems: rows, loaded, load: loadRows } = usePricingItems()

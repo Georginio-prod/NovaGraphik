@@ -20,8 +20,8 @@ import NIcon from '@/components/base/NIcon.vue'
 import NOdometer from '@/components/base/NOdometer.vue'
 import { useI18n } from '@/i18n'
 
-// Dark side of the quote request: the estimate follows each choice and stays in
-// view while the visitor fills the form. It can also leave straight on WhatsApp.
+// Dark side of the calculator: the estimate follows each choice and stays in view
+// while the visitor goes through the list. It can also leave straight on WhatsApp.
 // The default slot holds the main action, above the WhatsApp link.
 const props = defineProps<{ estimate: QuoteEstimate; deadline: Deadline; icon: string }>()
 

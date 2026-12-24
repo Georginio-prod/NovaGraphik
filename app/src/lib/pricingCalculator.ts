@@ -1,7 +1,7 @@
 import { nameKey, takesPlaceOf, type GridItem } from './pricingGrid'
 import { coveragePlan, moveToPlan, type CoverageJob } from './coverage'
 import { DEFAULT_PRINT_JOB, type PrintJob } from './printArea'
-import { isAreaPrice, priceBatch } from './quote'
+import { isAreaPrice, priceBatch, type QuoteItem } from './quote'
 
 // The pricing page's calculator: the lines the visitor picks in the price list, and
 // the typical projects that pick several at once. Their prestations are found by
@@ -113,6 +113,22 @@ export function addLine(lines: readonly CalculatorLine[], item: GridItem, items:
     line.coverage = moveToPlan(coveragePlan(previousPlan), coveragePlan(item.coveragePlan), replaced.coverage)
   }
   return lines.map((existing) => (existing.id === replaced.id ? line : existing))
+}
+
+/**
+ * What the estimate prices, in the list's order: the rows still in the grid, then
+ * the needs outside it, which have no price and are left to the quote.
+ */
+export function quoteItems(
+  lines: readonly CalculatorLine[],
+  extras: readonly string[],
+  items: ReadonlyMap<number, GridItem>,
+): QuoteItem[] {
+  const picked = lines.flatMap((line) => {
+    const item = items.get(line.id)
+    return item ? [{ ...item, ...line }] : []
+  })
+  return [...picked, ...extras.map((name) => ({ name, price: '' }))]
 }
 
 /** Copies start at the grid's batch (100 cards, 500 flyers), prestations at one. */

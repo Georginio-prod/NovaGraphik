@@ -13,7 +13,7 @@ import {
 import { DEFAULT_PRINT_JOB, billedSquareMeters, formatPrintSize, formatSquareMeters, type PrintJob } from './printArea'
 import type { PriceLine, QuoteEmailEstimate } from '../../../supabase/functions/send-quote/quote-email.ts'
 
-// Instant quote estimate behind the configurator, built from the public pricing
+// Instant quote estimate behind the calculator, built from the public pricing
 // grid (/espace-nova/tarifs). Grid prices are free text written by the admin:
 // "25 000", "3 000 – 7 000", "50 000 / 500 ex.", "2 000 / m²" or "Sur devis" ("25,000" on
 // the English site).
@@ -96,6 +96,10 @@ export const WEEK_DEADLINE: Deadline = { id: 'week', priceAdjustmentRate: WEEK_D
 export const EXPRESS_DEADLINE: Deadline = { id: 'express', priceAdjustmentRate: EXPRESS_SURCHARGE_RATE }
 
 export const DEADLINES: Deadline[] = [WEEK_DEADLINE, STANDARD_DEADLINE, EXPRESS_DEADLINE]
+
+export function deadlineById(deadlineId: DeadlineId): Deadline {
+  return DEADLINES.find(({ id }) => id === deadlineId) ?? STANDARD_DEADLINE
+}
 
 // Thousand separators: spaces in French, commas in the automatic English ("25,000").
 const AMOUNT_PATTERN = /\d[\d\s  .,]*/g

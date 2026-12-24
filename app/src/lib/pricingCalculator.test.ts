@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_QUANTITY, STARTERS, clampQuantity, minQuantity, newLine, quantityStep, starterLines } from './pricingCalculator'
+import { MAX_QUANTITY, STARTERS, clampQuantity, minQuantity, newLine, quantityStep, quoteItems, starterLines } from './pricingCalculator'
+import type { GridItem } from './pricingGrid'
 
 const GRID = [
   { id: 1, name: 'Logo professionnel', price: '25 000' },
@@ -28,6 +29,27 @@ describe('starterLines', () => {
 
   it('matches names whatever their accents or case', () => {
     expect(starterLines(starter('brand'), [{ id: 9, name: 'LOGO PROFESSIONNEL', price: '25 000' }])).toEqual([{ id: 9, quantity: 1 }])
+  })
+})
+
+describe('quoteItems', () => {
+  const itemsById = new Map(GRID.map((item) => [item.id, item as GridItem]))
+
+  it('prices the rows with the quantity set in the list, in its order', () => {
+    const items = quoteItems([{ id: 11, quantity: 3 }, { id: 1, quantity: 1 }], [], itemsById)
+    expect(items.map(({ name, quantity }) => [name, quantity])).toEqual([
+      ['Visuel réseaux sociaux', 3],
+      ['Logo professionnel', 1],
+    ])
+  })
+
+  it('leaves out a row the grid no longer has', () => {
+    expect(quoteItems([{ id: 404, quantity: 1 }], [], itemsById)).toEqual([])
+  })
+
+  it('lists the needs outside the grid last, without a price', () => {
+    const items = quoteItems([{ id: 1, quantity: 1 }], ['Enseigne lumineuse'], itemsById)
+    expect(items.at(-1)).toEqual({ name: 'Enseigne lumineuse', price: '' })
   })
 })
 

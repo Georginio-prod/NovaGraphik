@@ -44,7 +44,7 @@ const studioClock = computed(() => clockParts(now.value, STUDIO_TIME_ZONE))
     </template>
 
     <template #actions>
-      <NButton variant="accent" size="lg" icon="chevron-down" :to="formAnchor" class="!rounded-full">{{ t.contact.startQuote }}</NButton>
+      <NButton variant="accent" size="lg" icon="chevron-down" :to="formAnchor" class="!rounded-full">{{ t.common.requestQuote }}</NButton>
       <NButton variant="ghostDark" size="lg" icon="phone" :href="telHref(phone)" class="!rounded-full">{{ t.contact.callUs }}</NButton>
     </template>
 
