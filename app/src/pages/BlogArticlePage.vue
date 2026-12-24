@@ -3,7 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { api, type Article } from '@/lib/api'
 import { novaGrad } from '@/lib/gradients'
-import { articleEyebrow, articleParagraphs, coverRatio, pullQuote } from '@/lib/blog'
+import { articleEyebrow, articleParagraphs, codeArticle, coverRatio, pullQuote } from '@/lib/blog'
 import { bindPunctuation } from '@/lib/typography'
 import MediaLightbox from '@/components/base/MediaLightbox.vue'
 import NContainer from '@/components/base/NContainer.vue'
@@ -75,7 +75,8 @@ async function load(slug: string) {
     const d = await api.get<{ item: Article }>(`/articles/${slug}`)
     row.value = d.item
   } catch {
-    notFound.value = true
+    row.value = codeArticle(slug)
+    notFound.value = !row.value
   } finally {
     loading.value = false
   }

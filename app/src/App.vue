@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, defineAsyncComponent, onMounted } from 'vue'
 import { useRoute, RouterView } from 'vue-router'
 import NavBar from '@/components/layout/NavBar.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
@@ -11,13 +11,17 @@ import { useJsonLd } from '@/composables/useJsonLd'
 import { useSeo } from '@/composables/useSeo'
 import { useSettings } from '@/composables/useSettings'
 import { useI18n } from '@/i18n'
+import { isChristmasGreetingDue } from '@/lib/christmas'
 import { organizationJsonLd } from '@/lib/seo'
+
+const ChristmasGreeting = defineAsyncComponent(() => import('@/components/layout/ChristmasGreeting.vue'))
 
 const route = useRoute()
 const bare = computed(() => route.meta.bare === true)
 // An article reads with the plain cursor, without the compass following it.
 const isArticle = computed(() => route.name === 'article' || route.name === 'article-en')
 const { t } = useI18n()
+const isGreetingDue = isChristmasGreetingDue()
 
 // Keep document class in sync when theme changes (also used by NavBar toggle).
 useTheme()
@@ -61,5 +65,6 @@ useJsonLd(() =>
     <RouterView />
     <SiteFooter v-if="!bare" />
     <CompassCursor v-if="!isArticle" />
+    <ChristmasGreeting v-if="isGreetingDue" />
   </UApp>
 </template>

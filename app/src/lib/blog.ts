@@ -1,4 +1,5 @@
 import type { Article } from './api'
+import { CHRISTMAS_ARTICLE } from './christmas'
 import { parseFrenchDate } from './frenchDate'
 import { aspectCss } from './media'
 
@@ -7,6 +8,25 @@ import { aspectCss } from './media'
 // site shows translated dates, so the order always comes from the French rows.
 
 type DatedArticle = Pick<Article, 'id' | 'date'>
+
+/** Articles kept in the code. Their negative ids never meet a stored row's. */
+const CODE_ARTICLES: readonly Article[] = [CHRISTMAS_ARTICLE]
+
+/**
+ * The articles to show: those of the code and the dashboard's. A dashboard
+ * article at the same address takes the place of the code's. Nothing is added to
+ * an empty list: the articles are not loaded yet.
+ */
+export function completeArticles(stored: readonly Article[]): Article[] {
+  if (!stored.length) return []
+  const known = new Set(stored.map(({ slug }) => slug))
+  return [...CODE_ARTICLES.filter(({ slug }) => !known.has(slug)), ...stored]
+}
+
+/** The article of the code at this address, or null. */
+export function codeArticle(slug: string): Article | null {
+  return CODE_ARTICLES.find((article) => article.slug === slug) ?? null
+}
 
 /**
  * `articles` newest first, by the date of their French row in `frenchArticles`.

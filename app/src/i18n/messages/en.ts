@@ -202,6 +202,14 @@ export const en: Messages = {
     notFoundText: 'This article does not exist or has been removed.',
     backToArticles: 'Back to the articles',
   },
+  christmas: {
+    title: 'Merry Christmas to you!',
+    text: 'Our mascot dropped by to see you, with a sack full of ideas. The whole Nova team wishes you a wonderful holiday season with the people you love.',
+    readMessage: 'Read our message',
+    dismiss: 'Thank you, on to the site',
+    posterAlt:
+      'Nova Graphik Visu Christmas poster: the mascot, in a red suit, waves hello with a sack full of creative tools over its shoulder.',
+  },
   member: {
     back: 'Back to the team',
     eyebrow: 'Nova team',

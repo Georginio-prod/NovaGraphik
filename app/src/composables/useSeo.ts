@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useHead, useSeoMeta } from '@unhead/vue'
 import { useRoute } from 'vue-router'
-import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, metaDescription, pageTitle } from '@/lib/seo'
+import { SITE_NAME, absoluteUrl, metaDescription, pageTitle, sharedImageUrl } from '@/lib/seo'
 import { useI18n } from '@/i18n'
 import { INTERNATIONAL_LOCALE, LOCALES, OG_LOCALES, localePath } from '@/i18n/locales'
 
@@ -10,7 +10,7 @@ export interface SeoInput {
   title?: MaybeRefOrGetter<string | undefined>
   /** Meta description, shortened when too long. Falls back to the brand default. */
   description?: MaybeRefOrGetter<string | undefined>
-  /** Absolute image URL for social cards. Falls back to the brand OG image. */
+  /** Image of the social cards. Falls back to the brand OG image. */
   image?: MaybeRefOrGetter<string | undefined>
   /** Canonical path; defaults to the current route path. */
   path?: MaybeRefOrGetter<string | undefined>
@@ -31,7 +31,7 @@ export function useSeo(input: SeoInput = {}): void {
 
   const title = computed(() => pageTitle(toValue(input.title), t.value.seo.homeTitle))
   const description = computed(() => metaDescription(toValue(input.description) || t.value.seo.defaultDescription))
-  const image = computed(() => toValue(input.image) || DEFAULT_OG_IMAGE)
+  const image = computed(() => sharedImageUrl(toValue(input.image)))
   const path = computed(() => toValue(input.path) ?? route.path)
   const canonical = computed(() => absoluteUrl(path.value))
   const robots = computed(() => (toValue(input.noindex) ? 'noindex, nofollow' : 'index, follow'))

@@ -17,6 +17,8 @@ export const SITE_URL = 'https://novagraphikvisu.com'
 export const STATIC_PAGES = [
   '/', '/portfolios', '/blogs', '/promotions', '/contact', '/partenaires', '/grille-tarifaire',
   '/location', '/site-web-vtc', '/faq', '/politique-de-confidentialite',
+  // The article kept in the code (app/src/lib/christmas.ts).
+  '/blogs/joyeux-noel-2026',
 ]
 
 /** English URL of a French site path: "/grille-tarifaire" → "/en/pricing". */

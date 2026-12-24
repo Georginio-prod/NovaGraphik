@@ -221,6 +221,14 @@ export const fr = {
     notFoundText: "Cet article n'existe pas ou a été retiré.",
     backToArticles: 'Retour aux articles',
   },
+  christmas: {
+    title: 'Joyeux Noël à vous !',
+    text: "Notre mascotte est passée vous voir, la hotte pleine d'idées. Toute l'équipe Nova vous souhaite de très belles fêtes, auprès de ceux que vous aimez.",
+    readMessage: 'Lire notre message',
+    dismiss: 'Merci, je continue ma visite',
+    posterAlt:
+      "Affiche de Noël de Nova Graphik Visu : la mascotte, en costume rouge, salue de la main, une hotte pleine d'outils de création sur l'épaule.",
+  },
   member: {
     back: "Retour à l'équipe",
     eyebrow: 'Équipe Nova',

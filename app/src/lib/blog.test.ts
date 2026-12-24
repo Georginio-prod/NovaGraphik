@@ -3,12 +3,15 @@ import {
   articleCategories,
   articleEyebrow,
   articleParagraphs,
+  codeArticle,
+  completeArticles,
   coverRatio,
   filterByCategory,
   hasReadableDate,
   pullQuote,
   sortNewestFirst,
 } from './blog'
+import { CHRISTMAS_ARTICLE } from './christmas'
 import type { Article } from './api'
 
 const article = (overrides: Partial<Article>): Article => ({
@@ -87,6 +90,37 @@ describe('filterByCategory', () => {
 
   it('keeps only the chosen category', () => {
     expect(filterByCategory([web, print], 'Print')).toEqual([print])
+  })
+})
+
+describe('completeArticles', () => {
+  const stored = [article({ id: 1, slug: 'un', date: '15 déc. 2026' }), article({ id: 2, slug: 'deux', date: '06 juin 2026' })]
+
+  it('adds the articles of the code, which lead when they are the newest', () => {
+    const shown = completeArticles(stored)
+    expect(sortNewestFirst(shown, shown).map(({ slug }) => slug)).toEqual([CHRISTMAS_ARTICLE.slug, 'un', 'deux'])
+  })
+
+  it('leaves the head of the blog to a newer dashboard article', () => {
+    const newer = article({ id: 3, slug: 'trois', date: '02 janv. 2027' })
+    const shown = completeArticles([...stored, newer])
+    expect(sortNewestFirst(shown, shown)[0]).toBe(newer)
+  })
+
+  it('leaves the place to a dashboard article at the same address', () => {
+    const own = article({ id: 20, slug: CHRISTMAS_ARTICLE.slug })
+    expect(completeArticles([own, ...stored])).toEqual([own, ...stored])
+  })
+
+  it('stays empty while the articles are not loaded', () => {
+    expect(completeArticles([])).toEqual([])
+  })
+})
+
+describe('codeArticle', () => {
+  it('finds an article of the code by its address', () => {
+    expect(codeArticle(CHRISTMAS_ARTICLE.slug)).toBe(CHRISTMAS_ARTICLE)
+    expect(codeArticle('inconnu')).toBeNull()
   })
 })
 
